@@ -10,6 +10,7 @@ use App\Http\Controllers\Api\Student\MyTeamController;
 use App\Http\Controllers\Api\Student\PasswordResetController;
 use App\Http\Controllers\Api\Student\ProfileController;
 use App\Http\Controllers\Api\Student\SupervisorController;
+use App\Http\Controllers\Api\Student\SupervisorNoteController;
 use App\Http\Controllers\Api\Student\TaskController;
 use App\Http\Controllers\Api\Student\TeamController;
 
@@ -92,5 +93,12 @@ Route::prefix('student')->group(function () {
         Route::post('deadlines/{id}/submissions', [DeadlineController::class, 'submit'])
             ->whereNumber('id')->middleware('throttle:10,1');
         Route::get('submissions/{id}/download', [DeadlineController::class, 'download'])->whereNumber('id');
+
+        // ملاحظات المشرف
+        Route::get('team/notes', [SupervisorNoteController::class, 'index']);
+        Route::get('team/notes/{id}', [SupervisorNoteController::class, 'show'])->whereNumber('id');
+        Route::post('team/notes/{id}/replies', [SupervisorNoteController::class, 'reply'])
+            ->whereNumber('id')->middleware('throttle:20,1');
+        Route::patch('team/notes/{id}/resolve', [SupervisorNoteController::class, 'resolve'])->whereNumber('id');
     });
 });

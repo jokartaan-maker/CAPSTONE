@@ -64,6 +64,11 @@ class Team extends Model
         return $this->hasMany(Submission::class);
     }
 
+    public function supervisorNotes(): HasMany
+    {
+        return $this->hasMany(SupervisorNote::class);
+    }
+
     public function leader(): HasOne
     {
         return $this->hasOne(TeamMember::class)->where('role', 'leader');
