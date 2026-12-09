@@ -3,6 +3,7 @@
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\Api\Student\AuthController;
+use App\Http\Controllers\Api\Student\DashboardController;
 use App\Http\Controllers\Api\Student\DeadlineController;
 use App\Http\Controllers\Api\Student\IdeaController;
 use App\Http\Controllers\Api\Student\JoinRequestController;
@@ -41,6 +42,9 @@ Route::prefix('student')->group(function () {
     Route::middleware(['auth:sanctum', 'abilities:student'])->group(function () {
         Route::get('me', [AuthController::class, 'me']);
         Route::post('logout', [AuthController::class, 'logout']);
+
+        // لوحة الطالب
+        Route::get('dashboard', [DashboardController::class, 'show']);
 
         // الملف الشخصي
         Route::get('profile', [ProfileController::class, 'show']);
