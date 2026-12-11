@@ -80,17 +80,18 @@ class DeadlineController extends Controller
             return $this->notFound('الموعد غير موجود');
         }
 
-        // 1) انتهى الموعد ولا يُقبل التأخير
-        if (! $deadline->acceptsSubmissions()) {
-            return $this->fail('انتهى موعد التسليم ولا يُقبل التسليم المتأخر لهذه المرحلة');
-        }
-
-        // 2) إذا قُيّم آخر إصدار، لا يُرفع إصدار جديد
         $latest = Submission::where('deadline_id', $deadline->id)
             ->where('team_id', $membership->team_id)
             ->orderByDesc('version')
             ->first();
 
+        // 1) انتهى الموعد ولا يُقبل التأخير
+        //    (إلا إذا أعاد المشرف التسليم للتعديل: يُسمح بالرفع حتى بعد الموعد)
+        if (! $deadline->acceptsSubmissions() && ! $latest?->isReturned()) {
+            return $this->fail('انتهى موعد التسليم ولا يُقبل التسليم المتأخر لهذه المرحلة');
+        }
+
+        // 2) إذا قُيّم آخر إصدار، لا يُرفع إصدار جديد
         if ($latest?->isGraded()) {
             return $this->fail('تم تقييم هذا التسليم من المشرف، لا يمكن رفع إصدار جديد');
         }

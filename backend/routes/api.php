@@ -17,6 +17,7 @@ use App\Http\Controllers\Api\Student\TeamController;
 use App\Http\Controllers\Api\Supervisor\AuthController as SupervisorAuthController;
 use App\Http\Controllers\Api\Supervisor\PasswordResetController as SupervisorPasswordResetController;
 use App\Http\Controllers\Api\Supervisor\ProfileController as SupervisorProfileController;
+use App\Http\Controllers\Api\Supervisor\SubmissionController as SupervisorSubmissionController;
 use App\Http\Controllers\Api\Supervisor\TeamController as SupervisorTeamController;
 
 Route::get('/user', function (Request $request) {
@@ -149,5 +150,12 @@ Route::prefix('supervisor')->group(function () {
         Route::get('teams/{id}', [SupervisorTeamController::class, 'show'])->whereNumber('id');
         Route::post('teams/{id}/approve', [SupervisorTeamController::class, 'approve'])->whereNumber('id');
         Route::post('teams/{id}/reject', [SupervisorTeamController::class, 'reject'])->whereNumber('id');
+
+        // تقييم التسليمات
+        Route::get('submissions', [SupervisorSubmissionController::class, 'index']);
+        Route::get('submissions/{id}', [SupervisorSubmissionController::class, 'show'])->whereNumber('id');
+        Route::get('submissions/{id}/download', [SupervisorSubmissionController::class, 'download'])->whereNumber('id');
+        Route::post('submissions/{id}/grade', [SupervisorSubmissionController::class, 'grade'])->whereNumber('id');
+        Route::post('submissions/{id}/return', [SupervisorSubmissionController::class, 'returnForRevision'])->whereNumber('id');
     });
 });
