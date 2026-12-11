@@ -59,6 +59,9 @@ class DashboardController extends Controller
             'team'             => [
                 'id'         => $team->id,
                 'name'       => $team->name,
+                'status'           => $team->status,
+                'status_label'     => $team->statusLabel(),
+                'rejection_reason' => $team->rejection_reason,
                 'my_role'    => $membership->role,
                 'is_leader'  => $isLeader,
                 'members'    => $team->members_count,

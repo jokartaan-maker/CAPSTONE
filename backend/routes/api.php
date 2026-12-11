@@ -17,6 +17,7 @@ use App\Http\Controllers\Api\Student\TeamController;
 use App\Http\Controllers\Api\Supervisor\AuthController as SupervisorAuthController;
 use App\Http\Controllers\Api\Supervisor\PasswordResetController as SupervisorPasswordResetController;
 use App\Http\Controllers\Api\Supervisor\ProfileController as SupervisorProfileController;
+use App\Http\Controllers\Api\Supervisor\TeamController as SupervisorTeamController;
 
 Route::get('/user', function (Request $request) {
     return $request->user();
@@ -142,5 +143,11 @@ Route::prefix('supervisor')->group(function () {
         Route::get('profile', [SupervisorProfileController::class, 'show']);
         Route::put('profile/password', [SupervisorProfileController::class, 'changePassword'])
             ->middleware('throttle:5,1');
+
+        // فرقي
+        Route::get('teams', [SupervisorTeamController::class, 'index']);
+        Route::get('teams/{id}', [SupervisorTeamController::class, 'show'])->whereNumber('id');
+        Route::post('teams/{id}/approve', [SupervisorTeamController::class, 'approve'])->whereNumber('id');
+        Route::post('teams/{id}/reject', [SupervisorTeamController::class, 'reject'])->whereNumber('id');
     });
 });
