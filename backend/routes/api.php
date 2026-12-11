@@ -15,6 +15,7 @@ use App\Http\Controllers\Api\Student\SupervisorNoteController;
 use App\Http\Controllers\Api\Student\TaskController;
 use App\Http\Controllers\Api\Student\TeamController;
 use App\Http\Controllers\Api\Supervisor\AuthController as SupervisorAuthController;
+use App\Http\Controllers\Api\Supervisor\DashboardController as SupervisorDashboardController;
 use App\Http\Controllers\Api\Supervisor\NoteController as SupervisorNoteManageController;
 use App\Http\Controllers\Api\Supervisor\PasswordResetController as SupervisorPasswordResetController;
 use App\Http\Controllers\Api\Supervisor\ProfileController as SupervisorProfileController;
@@ -141,6 +142,9 @@ Route::prefix('supervisor')->group(function () {
     Route::middleware(['auth:sanctum', 'abilities:supervisor'])->group(function () {
         Route::get('me', [SupervisorAuthController::class, 'me']);
         Route::post('logout', [SupervisorAuthController::class, 'logout']);
+
+        // لوحة المشرف
+        Route::get('dashboard', [SupervisorDashboardController::class, 'show']);
 
         // الملف الشخصي (عرض فقط) + تغيير كلمة المرور
         Route::get('profile', [SupervisorProfileController::class, 'show']);
