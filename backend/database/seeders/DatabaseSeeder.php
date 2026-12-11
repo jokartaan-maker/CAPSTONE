@@ -18,6 +18,7 @@ class DatabaseSeeder extends Seeder
             TaskSeeder::class,           // بعد الفرق: مهام تجريبية
             DeadlineSeeder::class,       // مواعيد التسليم في الفصل الحالي
             SubmissionSeeder::class,     // بعد المواعيد والفرق: تسليمات تجريبية
+            SupervisorNoteSeeder::class, // بعد التسليمات والمهام: ملاحظات المشرف
         ]);
     }
 }

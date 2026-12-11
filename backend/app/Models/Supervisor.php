@@ -14,11 +14,13 @@ class Supervisor extends Authenticatable
     protected $fillable = [
         'name',
         'email',
+        'employee_number',
         'password',
         'phone',
         'academic_title',
         'department',
         'specialization',
+        'research_interests',
         'max_teams',
         'registration_status',
         'is_active',
@@ -32,10 +34,11 @@ class Supervisor extends Authenticatable
     protected function casts(): array
     {
         return [
-            'password'          => 'hashed',
-            'max_teams'         => 'integer',
-            'is_active'         => 'boolean',
-            'email_verified_at' => 'datetime',
+            'password'           => 'hashed',
+            'research_interests' => 'array',
+            'max_teams'          => 'integer',
+            'is_active'          => 'boolean',
+            'email_verified_at'  => 'datetime',
         ];
     }
 
@@ -43,6 +46,22 @@ class Supervisor extends Authenticatable
     public function academicTitleLabel(): string
     {
         return config('staff.academic_titles')[$this->academic_title] ?? $this->academic_title;
+    }
+
+    // حالة التسجيل بالعربي
+    public function registrationStatusLabel(): string
+    {
+        return [
+            'pending'  => 'بانتظار موافقة الإدارة',
+            'approved' => 'مقبول',
+            'rejected' => 'مرفوض',
+        ][$this->registration_status] ?? $this->registration_status;
+    }
+
+    // هل يستطيع الدخول؟ (مقبول ومفعّل)
+    public function canLogin(): bool
+    {
+        return $this->registration_status === 'approved' && $this->is_active;
     }
 
     public function ideas(): HasMany

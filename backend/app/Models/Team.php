@@ -17,12 +17,18 @@ class Team extends Model
         'academic_term_id',
         'capacity',
         'status',
+        'rejection_reason',
+        'reviewed_at',
     ];
+
+    // أقل عدد أعضاء ليعتمد المشرف الفريق
+    public const MIN_MEMBERS_TO_APPROVE = 2;
 
     protected function casts(): array
     {
         return [
-            'capacity' => 'integer',
+            'capacity'    => 'integer',
+            'reviewed_at' => 'datetime',
         ];
     }
 
@@ -62,6 +68,11 @@ class Team extends Model
     public function submissions(): HasMany
     {
         return $this->hasMany(Submission::class);
+    }
+
+    public function supervisorNotes(): HasMany
+    {
+        return $this->hasMany(SupervisorNote::class);
     }
 
     public function leader(): HasOne
@@ -105,6 +116,17 @@ class Team extends Model
         $total = $this->tasks()->count();
 
         return $total === 0 ? 0 : (int) round($this->tasks()->where('status', 'done')->count() * 100 / $total);
+    }
+
+    // حالة المراجعة بالعربي
+    public function statusLabel(): string
+    {
+        return [
+            'forming'  => 'قيد مراجعة المشرف',
+            'active'   => 'معتمد',
+            'rejected' => 'مرفوض',
+            'closed'   => 'مغلق',
+        ][$this->status] ?? $this->status;
     }
 
     // حالة الفريق كما يراها طالب معيّن: your_team / full / open

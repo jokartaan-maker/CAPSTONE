@@ -18,7 +18,10 @@ class MyTeamResource extends JsonResource
         return [
             'id'            => $this->id,
             'name'          => $this->name,
-            'status'        => $this->status,                       // forming / active / closed
+            'status'           => $this->status,                    // forming / active / rejected / closed
+            'status_label'     => $this->statusLabel(),
+            'rejection_reason' => $this->rejection_reason,          // سبب رفض المشرف (إن وُجد)
+            'reviewed_at'      => $this->reviewed_at?->toDateTimeString(),
             'members_count' => $this->members->count(),
             'capacity'      => $this->capacity,
             'free_seats'    => max(0, $this->capacity - $this->members->count()),

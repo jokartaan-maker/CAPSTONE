@@ -94,6 +94,11 @@ class TaskController extends Controller
             return $this->notFound('المهمة غير موجودة');
         }
 
+        // مهمة أنشأها المشرف: القائد يغيّر حالتها فقط، ولا يعدّلها
+        if ($task->created_by_supervisor_id !== null) {
+            return $this->forbidden('هذه المهمة أنشأها المشرف، يمكنك تغيير حالتها فقط');
+        }
+
         $task->update($request->validated());
 
         return response()->json([
@@ -147,6 +152,11 @@ class TaskController extends Controller
 
         if (! $task) {
             return $this->notFound('المهمة غير موجودة');
+        }
+
+        // مهمة أنشأها المشرف: لا يحذفها القائد
+        if ($task->created_by_supervisor_id !== null) {
+            return $this->forbidden('هذه المهمة أنشأها المشرف، لا يمكن حذفها');
         }
 
         $task->delete();

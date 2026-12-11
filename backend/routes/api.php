@@ -3,6 +3,7 @@
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\Api\Student\AuthController;
+use App\Http\Controllers\Api\Student\DashboardController;
 use App\Http\Controllers\Api\Student\DeadlineController;
 use App\Http\Controllers\Api\Student\IdeaController;
 use App\Http\Controllers\Api\Student\JoinRequestController;
@@ -10,8 +11,17 @@ use App\Http\Controllers\Api\Student\MyTeamController;
 use App\Http\Controllers\Api\Student\PasswordResetController;
 use App\Http\Controllers\Api\Student\ProfileController;
 use App\Http\Controllers\Api\Student\SupervisorController;
+use App\Http\Controllers\Api\Student\SupervisorNoteController;
 use App\Http\Controllers\Api\Student\TaskController;
 use App\Http\Controllers\Api\Student\TeamController;
+use App\Http\Controllers\Api\Supervisor\AuthController as SupervisorAuthController;
+use App\Http\Controllers\Api\Supervisor\DashboardController as SupervisorDashboardController;
+use App\Http\Controllers\Api\Supervisor\NoteController as SupervisorNoteManageController;
+use App\Http\Controllers\Api\Supervisor\PasswordResetController as SupervisorPasswordResetController;
+use App\Http\Controllers\Api\Supervisor\ProfileController as SupervisorProfileController;
+use App\Http\Controllers\Api\Supervisor\SubmissionController as SupervisorSubmissionController;
+use App\Http\Controllers\Api\Supervisor\TaskController as SupervisorTaskController;
+use App\Http\Controllers\Api\Supervisor\TeamController as SupervisorTeamController;
 
 Route::get('/user', function (Request $request) {
     return $request->user();
@@ -40,6 +50,9 @@ Route::prefix('student')->group(function () {
     Route::middleware(['auth:sanctum', 'abilities:student'])->group(function () {
         Route::get('me', [AuthController::class, 'me']);
         Route::post('logout', [AuthController::class, 'logout']);
+
+        // لوحة الطالب
+        Route::get('dashboard', [DashboardController::class, 'show']);
 
         // الملف الشخصي
         Route::get('profile', [ProfileController::class, 'show']);
@@ -92,5 +105,82 @@ Route::prefix('student')->group(function () {
         Route::post('deadlines/{id}/submissions', [DeadlineController::class, 'submit'])
             ->whereNumber('id')->middleware('throttle:10,1');
         Route::get('submissions/{id}/download', [DeadlineController::class, 'download'])->whereNumber('id');
+
+        // ملاحظات المشرف
+        Route::get('team/notes', [SupervisorNoteController::class, 'index']);
+        Route::get('team/notes/{id}', [SupervisorNoteController::class, 'show'])->whereNumber('id');
+        Route::post('team/notes/{id}/replies', [SupervisorNoteController::class, 'reply'])
+            ->whereNumber('id')->middleware('throttle:20,1');
+        Route::patch('team/notes/{id}/resolve', [SupervisorNoteController::class, 'resolve'])->whereNumber('id');
+    });
+});
+
+// =========================================================================
+//  المشرف
+// =========================================================================
+Route::prefix('supervisor')->group(function () {
+    // عام: أي زائر
+    Route::get('register-options', [SupervisorAuthController::class, 'registerOptions']);
+
+    Route::post('register', [SupervisorAuthController::class, 'register'])
+        ->middleware('throttle:5,1');
+
+    Route::post('login', [SupervisorAuthController::class, 'login'])
+        ->middleware('throttle:5,1');
+
+    // استعادة كلمة المرور بـ OTP
+    Route::post('forgot-password', [SupervisorPasswordResetController::class, 'forgot'])
+        ->middleware('throttle:5,1');
+
+    Route::post('verify-otp', [SupervisorPasswordResetController::class, 'verifyOtp'])
+        ->middleware('throttle:10,1');
+
+    Route::post('reset-password', [SupervisorPasswordResetController::class, 'reset'])
+        ->middleware('throttle:5,1');
+
+    // محمي: يحتاج token مشرف صالح
+    Route::middleware(['auth:sanctum', 'abilities:supervisor'])->group(function () {
+        Route::get('me', [SupervisorAuthController::class, 'me']);
+        Route::post('logout', [SupervisorAuthController::class, 'logout']);
+
+        // لوحة المشرف
+        Route::get('dashboard', [SupervisorDashboardController::class, 'show']);
+
+        // الملف الشخصي (عرض فقط) + تغيير كلمة المرور
+        Route::get('profile', [SupervisorProfileController::class, 'show']);
+        Route::put('profile/password', [SupervisorProfileController::class, 'changePassword'])
+            ->middleware('throttle:5,1');
+
+        // فرقي
+        Route::get('teams', [SupervisorTeamController::class, 'index']);
+        Route::get('teams/{id}', [SupervisorTeamController::class, 'show'])->whereNumber('id');
+        Route::post('teams/{id}/approve', [SupervisorTeamController::class, 'approve'])->whereNumber('id');
+        Route::post('teams/{id}/reject', [SupervisorTeamController::class, 'reject'])->whereNumber('id');
+
+        // تقييم التسليمات
+        Route::get('submissions', [SupervisorSubmissionController::class, 'index']);
+        Route::get('submissions/{id}', [SupervisorSubmissionController::class, 'show'])->whereNumber('id');
+        Route::get('submissions/{id}/download', [SupervisorSubmissionController::class, 'download'])->whereNumber('id');
+        Route::post('submissions/{id}/grade', [SupervisorSubmissionController::class, 'grade'])->whereNumber('id');
+        Route::post('submissions/{id}/return', [SupervisorSubmissionController::class, 'returnForRevision'])->whereNumber('id');
+
+        // الملاحظات
+        Route::get('notes', [SupervisorNoteManageController::class, 'index']);
+        Route::post('teams/{teamId}/notes', [SupervisorNoteManageController::class, 'store'])
+            ->whereNumber('teamId')->middleware('throttle:30,1');
+        Route::get('notes/{id}', [SupervisorNoteManageController::class, 'show'])->whereNumber('id');
+        Route::patch('notes/{id}', [SupervisorNoteManageController::class, 'update'])->whereNumber('id');
+        Route::delete('notes/{id}', [SupervisorNoteManageController::class, 'destroy'])->whereNumber('id');
+        Route::post('notes/{id}/replies', [SupervisorNoteManageController::class, 'reply'])
+            ->whereNumber('id')->middleware('throttle:30,1');
+        Route::patch('notes/{id}/resolve', [SupervisorNoteManageController::class, 'resolve'])->whereNumber('id');
+        Route::patch('notes/{id}/reopen', [SupervisorNoteManageController::class, 'reopen'])->whereNumber('id');
+
+        // مهام الفرق
+        Route::get('teams/{teamId}/tasks', [SupervisorTaskController::class, 'index'])->whereNumber('teamId');
+        Route::post('teams/{teamId}/tasks', [SupervisorTaskController::class, 'store'])
+            ->whereNumber('teamId')->middleware('throttle:30,1');
+        Route::patch('tasks/{id}', [SupervisorTaskController::class, 'update'])->whereNumber('id');
+        Route::delete('tasks/{id}', [SupervisorTaskController::class, 'destroy'])->whereNumber('id');
     });
 });

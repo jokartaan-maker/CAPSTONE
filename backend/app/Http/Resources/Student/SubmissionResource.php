@@ -29,6 +29,11 @@ class SubmissionResource extends JsonResource
             'graded_by'     => $this->grader?->name,
             'graded_at'     => $this->graded_at?->toDateTimeString(),
 
+            // إعادة للتعديل (من المشرف)
+            'is_returned'   => $this->isReturned(),
+            'return_reason' => $this->return_reason,
+            'returned_at'   => $this->returned_at?->toDateTimeString(),
+
             'download_url'  => url("/api/student/submissions/{$this->id}/download"),
         ];
     }

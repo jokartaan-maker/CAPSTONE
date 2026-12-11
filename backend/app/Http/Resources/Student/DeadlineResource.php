@@ -26,16 +26,18 @@ class DeadlineResource extends JsonResource
             'is_past'             => $this->isPast(),
             'days_left'           => $this->isPast() ? 0 : (int) now()->diffInDays($this->due_at),
             'allow_late'          => $this->allow_late,
-            'accepts_submissions' => $this->acceptsSubmissions() && ! ($latest?->isGraded()),
+            // يُقبل الرفع: قبل الموعد (أو متأخراً إن سُمح)، أو إذا أعاده المشرف للتعديل، وبشرط ألا يكون مُقيَّماً
+            'accepts_submissions' => ($this->acceptsSubmissions() || (bool) $latest?->isReturned()) && ! ($latest?->isGraded()),
             'max_score'           => $this->max_score,
 
-            'status'              => $status,                            // not_submitted / missed / submitted / late / graded
+            'status'              => $status,                            // not_submitted / missed / submitted / late / graded / returned
             'status_label'        => [
                 'not_submitted' => 'لم يُسلَّم',
                 'missed'        => 'فات الموعد',
                 'submitted'     => 'مُسلَّم',
                 'late'          => 'مُسلَّم متأخراً',
                 'graded'        => 'مُقيَّم',
+                'returned'      => 'مُعاد للتعديل',
             ][$status],
             'versions_count'      => $versions->count(),
             'latest_submission'   => $latest ? new SubmissionResource($latest) : null,
@@ -51,6 +53,10 @@ class DeadlineResource extends JsonResource
 
         if ($latest->isGraded()) {
             return 'graded';
+        }
+
+        if ($latest->isReturned()) {
+            return 'returned';
         }
 
         return $latest->is_late ? 'late' : 'submitted';

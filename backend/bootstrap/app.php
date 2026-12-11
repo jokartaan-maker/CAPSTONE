@@ -6,6 +6,7 @@ use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
 use Illuminate\Http\Exceptions\ThrottleRequestsException;
 use Laravel\Sanctum\Exceptions\MissingAbilityException;
+use Symfony\Component\HttpKernel\Exception\AccessDeniedHttpException;
 
 return Application::configure(basePath: dirname(__DIR__))
     ->withRouting(
@@ -50,7 +51,9 @@ return Application::configure(basePath: dirname(__DIR__))
         });
 
         // 403: الـ token صحيح لكنه لا يملك الصلاحية (مثلاً token مشرف على رابط طالب)
-        $exceptions->render(function (MissingAbilityException $e, $request) {
+        // Laravel يحوّل MissingAbilityException إلى AccessDeniedHttpException قبل الوصول لهنا،
+        // لذلك نلتقط الاثنين
+        $exceptions->render(function (MissingAbilityException|AccessDeniedHttpException $e, $request) {
             if ($request->is('api/*')) {
                 return response()->json([
                     'message' => 'ليس لديك صلاحية للوصول إلى هذا المورد',
