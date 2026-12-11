@@ -1,0 +1,30 @@
+<?php
+
+namespace App\Http\Resources\Supervisor;
+
+use Illuminate\Http\Request;
+use Illuminate\Http\Resources\Json\JsonResource;
+
+// بيانات المشرف كما يراها هو (بدون كلمة المرور)
+class SupervisorResource extends JsonResource
+{
+    public function toArray(Request $request): array
+    {
+        return [
+            'id'                        => $this->id,
+            'name'                      => $this->name,
+            'email'                     => $this->email,
+            'employee_number'           => $this->employee_number,
+            'phone'                     => $this->phone,
+            'academic_title'            => $this->academic_title,
+            'academic_title_label'      => $this->academicTitleLabel(),
+            'department'                => $this->department,
+            'specialization'            => $this->specialization,
+            'research_interests'        => $this->research_interests ?? [],
+            'max_teams'                 => $this->max_teams,
+            'registration_status'       => $this->registration_status,
+            'registration_status_label' => $this->registrationStatusLabel(),
+            'is_active'                 => $this->is_active,
+        ];
+    }
+}

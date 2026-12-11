@@ -14,6 +14,7 @@ use App\Http\Controllers\Api\Student\SupervisorController;
 use App\Http\Controllers\Api\Student\SupervisorNoteController;
 use App\Http\Controllers\Api\Student\TaskController;
 use App\Http\Controllers\Api\Student\TeamController;
+use App\Http\Controllers\Api\Supervisor\AuthController as SupervisorAuthController;
 
 Route::get('/user', function (Request $request) {
     return $request->user();
@@ -104,5 +105,25 @@ Route::prefix('student')->group(function () {
         Route::post('team/notes/{id}/replies', [SupervisorNoteController::class, 'reply'])
             ->whereNumber('id')->middleware('throttle:20,1');
         Route::patch('team/notes/{id}/resolve', [SupervisorNoteController::class, 'resolve'])->whereNumber('id');
+    });
+});
+
+// =========================================================================
+//  المشرف
+// =========================================================================
+Route::prefix('supervisor')->group(function () {
+    // عام: أي زائر
+    Route::get('register-options', [SupervisorAuthController::class, 'registerOptions']);
+
+    Route::post('register', [SupervisorAuthController::class, 'register'])
+        ->middleware('throttle:5,1');
+
+    Route::post('login', [SupervisorAuthController::class, 'login'])
+        ->middleware('throttle:5,1');
+
+    // محمي: يحتاج token مشرف صالح
+    Route::middleware(['auth:sanctum', 'abilities:supervisor'])->group(function () {
+        Route::get('me', [SupervisorAuthController::class, 'me']);
+        Route::post('logout', [SupervisorAuthController::class, 'logout']);
     });
 });
