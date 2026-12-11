@@ -590,3 +590,14 @@
   text-decoration: none;
   color: #fff;
 }
+
+/* ── Card header link ── */
+.db-card-link {
+  font-size: 11px;
+  font-weight: 700;
+  color: #1a4a73;
+  text-decoration: none;
+  flex-shrink: 0;
+  transition: color .15s;
+}
+.db-card-link:hover { color: #0b1f35; text-decoration: underline; }

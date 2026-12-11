@@ -2,8 +2,9 @@ import { useState, useEffect, useRef, type FormEvent } from 'react'
 import { Link } from 'react-router-dom'
 import './IdeasPage.css'
 import { ideasApi } from '../../api/ideas'
+import { supervisorsApi } from '../../api/supervisors'
 import { ApiError } from '../../api/client'
-import type { Idea, IdeaFilters } from '../../types/api'
+import type { Idea, IdeaFilters, Supervisor, StoreIdeaPayload } from '../../types/api'
 import { CapstoneLogotype } from '../../components/ui/CapstoneLogotype'
 import { IdeasPageSkeleton } from '../../components/ui/Skeleton'
 import { Alert } from '../../components/ui/Alert'
@@ -105,7 +106,7 @@ function TagsInput({
 }
 
 /* ================================================================
-   Submit Idea Modal — طرح فكرة (local فقط — لا endpoint بعد)
+   Submit Idea Modal — مربوط بـ POST /student/ideas + GET /supervisors
    ================================================================ */
 const MAJORS = ['هندسة البرمجيات', 'هندسة الحاسوب', 'نظم المعلومات', 'الذكاء الاصطناعي', 'أمن المعلومات', 'إنترنت الأشياء']
 
@@ -154,19 +155,28 @@ function ModalDropdown({ options, value, onChange, placeholder }: {
   )
 }
 
-function SubmitIdeaModal({ onClose }: { onClose: () => void }) {
-  const [title, setTitle]             = useState('')
-  const [field, setField]             = useState('')
-  const [description, setDescription] = useState('')
-  const [problem, setProblem]         = useState('')
-  const [features, setFeatures]       = useState<string[]>([])
+function SubmitIdeaModal({ onClose, onSubmitted }: {
+  onClose: () => void
+  onSubmitted: () => void
+}) {
+  const [title,        setTitle]        = useState('')
+  const [field,        setField]        = useState('')
+  const [description,  setDescription]  = useState('')
+  const [problem,      setProblem]      = useState('')
+  const [features,     setFeatures]     = useState<string[]>([])
   const [requirements, setRequirements] = useState<string[]>([])
-  const [techStack, setTechStack]     = useState<string[]>([])
-  const [errors, setErrors]           = useState<Record<string, string>>({})
-  const [submitted, setSubmitted]     = useState(false)
-  const [step, setStep]               = useState<1 | 2>(1)
+  const [techStack,    setTechStack]    = useState<string[]>([])
+  const [supervisorId, setSupervisorId] = useState<number | null>(null)
+  const [supervisors,  setSupervisors]  = useState<Supervisor[]>([])
+  const [errors,       setErrors]       = useState<Record<string, string>>({})
+  const [formError,    setFormError]    = useState('')
+  const [submitted,    setSubmitted]    = useState(false)
+  const [submitting,   setSubmitting]   = useState(false)
+  const [step,         setStep]         = useState<1 | 2>(1)
 
+  /* جلب المشرفين */
   useEffect(() => {
+    void supervisorsApi.index().then(r => setSupervisors(r.supervisors)).catch(() => null)
     const h = (e: KeyboardEvent) => { if (e.key === 'Escape') onClose() }
     window.addEventListener('keydown', h)
     return () => window.removeEventListener('keydown', h)
@@ -195,11 +205,28 @@ function SubmitIdeaModal({ onClose }: { onClose: () => void }) {
     setErrors({}); setStep(2)
   }
 
-  const handleSubmit = (ev: FormEvent) => {
+  const handleSubmit = async (ev: FormEvent) => {
     ev.preventDefault()
     const e = validate2()
     if (Object.keys(e).length) { setErrors(e); return }
-    setSubmitted(true)
+    setSubmitting(true); setFormError('')
+    const payload: StoreIdeaPayload = {
+      title:        title.trim(),
+      field,
+      description:  description.trim(),
+      problem:      problem.trim(),
+      features,
+      requirements,
+      tech_stack:   techStack,
+      supervisor_id: supervisorId ?? undefined,
+    }
+    try {
+      await ideasApi.store(payload)
+      setSubmitted(true)
+      onSubmitted()
+    } catch (err) {
+      setFormError(err instanceof ApiError ? err.message : 'تعذّر إرسال الفكرة، حاول مرة أخرى')
+    } finally { setSubmitting(false) }
   }
 
   if (submitted) return (
@@ -299,6 +326,25 @@ function SubmitIdeaModal({ onClose }: { onClose: () => void }) {
                 <TagsInput label="التقنيات المقترحة *"
                   placeholder="مثال: React، Node.js، PostgreSQL..."
                   value={techStack} onChange={setTechStack} error={errors.techStack} />
+
+                {/* المشرف المقترح — من الـ API */}
+                {supervisors.length > 0 && (
+                  <div className="field">
+                    <label className="field-label">المشرف المقترح <span style={{color:'#9aabb5',fontWeight:400}}>(اختياري)</span></label>
+                    <div className="pi-dropdown-wrap">
+                      <ModalDropdown
+                        options={['', ...supervisors.map(s => s.name)]}
+                        value={supervisors.find(s => s.id === supervisorId)?.name ?? ''}
+                        onChange={v => setSupervisorId(supervisors.find(s => s.name === v)?.id ?? null)}
+                        placeholder="— اختر المشرف المقترح —"
+                      />
+                    </div>
+                    <span className="field-hint">الاختيار النهائي يعتمده مسؤول القسم</span>
+                  </div>
+                )}
+
+                {formError && <Alert variant="error">{formError}</Alert>}
+
                 <div className="pi-info-note">
                   <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor"
                     strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"
@@ -324,7 +370,9 @@ function SubmitIdeaModal({ onClose }: { onClose: () => void }) {
               <>
                 <button type="button" className="btn btn-secondary"
                   onClick={() => { setStep(1); setErrors({}) }}>← السابق</button>
-                <button type="submit" className="btn btn-primary">إرسال الفكرة للمراجعة</button>
+                <button type="submit" className="btn btn-primary" disabled={submitting}>
+                  {submitting ? 'جارٍ الإرسال...' : 'إرسال الفكرة للمراجعة'}
+                </button>
               </>
             )}
           </div>
@@ -487,7 +535,7 @@ export function IdeasPage() {
 
   return (
     <div className="db-wrap">
-      {showModal && <SubmitIdeaModal onClose={() => setShowModal(false)} />}
+      {showModal && <SubmitIdeaModal onClose={() => setShowModal(false)} onSubmitted={() => { setShowModal(false); void fetchIdeas() }} />}
 
       {/* ── Topbar ── */}
       <header className="db-topbar">

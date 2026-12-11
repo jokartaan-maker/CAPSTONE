@@ -1,0 +1,135 @@
+/* MyTeamPage */
+.mt-layout { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; align-items: start; }
+
+.mt-info-card .db-card-body { padding: 16px 22px; }
+
+/* idea box */
+.mt-idea-box {
+  padding: 14px 16px; background: #f7f8fa;
+  border: 1px solid #e8eaed; border-radius: 10px;
+  margin-bottom: 14px;
+}
+.mt-idea-code  { font-size: 10px; font-weight: 700; color: #9aabb5; margin-bottom: 4px; }
+.mt-idea-title { font-size: 14px; font-weight: 800; color: #0b1f35; margin-bottom: 4px; }
+.mt-idea-field { font-size: 11px; font-weight: 700; color: #3b7dd8; margin-bottom: 8px; }
+.mt-idea-tags  { display: flex; flex-wrap: wrap; gap: 5px; }
+
+/* supervisor */
+.mt-supervisor-box {
+  padding: 10px 14px; background: #f7f8fa;
+  border: 1px solid #e8eaed; border-radius: 9px;
+  margin-bottom: 14px;
+}
+.mt-supervisor-label { font-size: 9.5px; font-weight: 700; color: #9aabb5; letter-spacing: .3px; text-transform: uppercase; margin-bottom: 4px; }
+.mt-supervisor-name  { font-size: 13px; font-weight: 700; color: #0b1f35; }
+.mt-supervisor-title { font-size: 11px; color: #6b7c88; margin-top: 2px; }
+
+/* seats */
+.mt-seats-row { display: flex; align-items: center; justify-content: space-between; }
+.mt-seats-label { font-size: 11px; color: #9aabb5; font-weight: 600; }
+.mt-seats-val   { font-size: 13px; font-weight: 800; color: #0b1f35; }
+
+/* status badge */
+.mt-status-badge {
+  font-size: 10.5px; font-weight: 700;
+  padding: 3px 11px; border-radius: 999px; flex-shrink: 0;
+}
+.mt-status-badge.forming  { background: #fef5e6; color: #856404; border: 1px solid #f0d898; }
+.mt-status-badge.active   { background: #e8f5ee; color: #1a7a4a; border: 1px solid #a8dfc5; }
+.mt-status-badge.completed{ background: #f7f8fa; color: #9aabb5; border: 1px solid #e8eaed; }
+
+/* members list */
+.mt-members-list { padding: 8px 22px 14px; display: flex; flex-direction: column; gap: 0; }
+.mt-member {
+  display: flex; align-items: flex-start; gap: 12px;
+  padding: 12px 0; border-bottom: 1px solid #f0f2f5;
+}
+.mt-member:last-child { border-bottom: none; }
+
+.mt-member-avatar {
+  width: 38px; height: 38px; border-radius: 50%;
+  background: linear-gradient(135deg, #0b1f35, #1a4a73);
+  color: #fff; display: grid; place-items: center;
+  font-size: 13px; font-weight: 800; flex-shrink: 0;
+}
+.mt-member-info { flex: 1; min-width: 0; }
+.mt-member-name {
+  font-size: 13px; font-weight: 700; color: #0b1f35;
+  display: flex; align-items: center; gap: 6px;
+}
+.mt-me-badge {
+  font-size: 9px; font-weight: 700; color: #1a4a73;
+  background: #e8f0fb; border: 1px solid #c4d8f0;
+  border-radius: 999px; padding: 1px 7px;
+}
+.mt-member-meta  { font-size: 11px; color: #6b7c88; margin-top: 2px; }
+.mt-member-skills { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 5px; }
+.mt-skill {
+  font-size: 10px; font-weight: 600; color: #1a4a73;
+  background: #e8f0fb; border: 1px solid #c4d8f0;
+  border-radius: 999px; padding: 2px 8px;
+}
+
+.mt-member-actions { display: flex; align-items: center; gap: 7px; flex-shrink: 0; }
+.mt-leader-badge {
+  font-size: 9.5px; font-weight: 700; color: #856404;
+  background: #fef5e6; border: 1px solid #f0d898;
+  border-radius: 999px; padding: 2px 9px;
+}
+.mt-remove-btn {
+  background: none; border: none; cursor: pointer;
+  color: #9aabb5; padding: 4px; border-radius: 6px;
+  transition: color .15s, background .15s;
+}
+.mt-remove-btn:hover { color: #c0392b; background: #fdecea; }
+
+.mt-pending-link {
+  font-size: 11.5px; font-weight: 700; color: #856404;
+  background: #fef5e6; border: 1px solid #f0d898;
+  border-radius: 999px; padding: 3px 11px;
+  text-decoration: none; flex-shrink: 0;
+}
+.mt-leave-wrap {
+  padding: 12px 22px 16px;
+  border-top: 1px solid #f0f2f5;
+}
+
+@media (max-width: 860px) { .mt-layout { grid-template-columns: 1fr; } }
+
+/* ── Invite modal ── */
+.mt-invite-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+}
+
+.mt-invite-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 11px 0;
+  border-bottom: 1px solid #f0f2f5;
+}
+.mt-invite-row:last-child { border-bottom: none; }
+
+.mt-invite-avatar {
+  width: 38px; height: 38px; border-radius: 50%;
+  background: linear-gradient(135deg, #0b1f35, #1a4a73);
+  color: #fff; display: grid; place-items: center;
+  font-size: 13px; font-weight: 800; flex-shrink: 0;
+}
+
+.mt-invite-info { flex: 1; min-width: 0; }
+.mt-invite-name { font-size: 13px; font-weight: 700; color: #0b1f35; }
+.mt-invite-meta { font-size: 11px; color: #6b7c88; margin-top: 2px; }
+
+.mt-invite-action { flex-shrink: 0; }
+.mt-invite-btn { font-size: 12px; padding: 5px 14px; }
+
+.mt-invited-badge {
+  display: inline-flex; align-items: center; gap: 5px;
+  font-size: 11px; font-weight: 700;
+  color: #1a7a4a; background: #e8f5ee;
+  border: 1px solid #a8dfc5; border-radius: 999px;
+  padding: 3px 10px;
+}
