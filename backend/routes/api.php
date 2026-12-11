@@ -15,6 +15,7 @@ use App\Http\Controllers\Api\Student\SupervisorNoteController;
 use App\Http\Controllers\Api\Student\TaskController;
 use App\Http\Controllers\Api\Student\TeamController;
 use App\Http\Controllers\Api\Supervisor\AuthController as SupervisorAuthController;
+use App\Http\Controllers\Api\Supervisor\NoteController as SupervisorNoteManageController;
 use App\Http\Controllers\Api\Supervisor\PasswordResetController as SupervisorPasswordResetController;
 use App\Http\Controllers\Api\Supervisor\ProfileController as SupervisorProfileController;
 use App\Http\Controllers\Api\Supervisor\SubmissionController as SupervisorSubmissionController;
@@ -157,5 +158,17 @@ Route::prefix('supervisor')->group(function () {
         Route::get('submissions/{id}/download', [SupervisorSubmissionController::class, 'download'])->whereNumber('id');
         Route::post('submissions/{id}/grade', [SupervisorSubmissionController::class, 'grade'])->whereNumber('id');
         Route::post('submissions/{id}/return', [SupervisorSubmissionController::class, 'returnForRevision'])->whereNumber('id');
+
+        // الملاحظات
+        Route::get('notes', [SupervisorNoteManageController::class, 'index']);
+        Route::post('teams/{teamId}/notes', [SupervisorNoteManageController::class, 'store'])
+            ->whereNumber('teamId')->middleware('throttle:30,1');
+        Route::get('notes/{id}', [SupervisorNoteManageController::class, 'show'])->whereNumber('id');
+        Route::patch('notes/{id}', [SupervisorNoteManageController::class, 'update'])->whereNumber('id');
+        Route::delete('notes/{id}', [SupervisorNoteManageController::class, 'destroy'])->whereNumber('id');
+        Route::post('notes/{id}/replies', [SupervisorNoteManageController::class, 'reply'])
+            ->whereNumber('id')->middleware('throttle:30,1');
+        Route::patch('notes/{id}/resolve', [SupervisorNoteManageController::class, 'resolve'])->whereNumber('id');
+        Route::patch('notes/{id}/reopen', [SupervisorNoteManageController::class, 'reopen'])->whereNumber('id');
     });
 });
