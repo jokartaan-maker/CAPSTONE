@@ -15,6 +15,8 @@ use App\Http\Controllers\Api\Student\SupervisorNoteController;
 use App\Http\Controllers\Api\Student\TaskController;
 use App\Http\Controllers\Api\Student\TeamController;
 use App\Http\Controllers\Api\Supervisor\AuthController as SupervisorAuthController;
+use App\Http\Controllers\Api\Supervisor\PasswordResetController as SupervisorPasswordResetController;
+use App\Http\Controllers\Api\Supervisor\ProfileController as SupervisorProfileController;
 
 Route::get('/user', function (Request $request) {
     return $request->user();
@@ -121,9 +123,24 @@ Route::prefix('supervisor')->group(function () {
     Route::post('login', [SupervisorAuthController::class, 'login'])
         ->middleware('throttle:5,1');
 
+    // استعادة كلمة المرور بـ OTP
+    Route::post('forgot-password', [SupervisorPasswordResetController::class, 'forgot'])
+        ->middleware('throttle:5,1');
+
+    Route::post('verify-otp', [SupervisorPasswordResetController::class, 'verifyOtp'])
+        ->middleware('throttle:10,1');
+
+    Route::post('reset-password', [SupervisorPasswordResetController::class, 'reset'])
+        ->middleware('throttle:5,1');
+
     // محمي: يحتاج token مشرف صالح
     Route::middleware(['auth:sanctum', 'abilities:supervisor'])->group(function () {
         Route::get('me', [SupervisorAuthController::class, 'me']);
         Route::post('logout', [SupervisorAuthController::class, 'logout']);
+
+        // الملف الشخصي (عرض فقط) + تغيير كلمة المرور
+        Route::get('profile', [SupervisorProfileController::class, 'show']);
+        Route::put('profile/password', [SupervisorProfileController::class, 'changePassword'])
+            ->middleware('throttle:5,1');
     });
 });
