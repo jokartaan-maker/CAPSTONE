@@ -19,6 +19,7 @@ use App\Http\Controllers\Api\Supervisor\NoteController as SupervisorNoteManageCo
 use App\Http\Controllers\Api\Supervisor\PasswordResetController as SupervisorPasswordResetController;
 use App\Http\Controllers\Api\Supervisor\ProfileController as SupervisorProfileController;
 use App\Http\Controllers\Api\Supervisor\SubmissionController as SupervisorSubmissionController;
+use App\Http\Controllers\Api\Supervisor\TaskController as SupervisorTaskController;
 use App\Http\Controllers\Api\Supervisor\TeamController as SupervisorTeamController;
 
 Route::get('/user', function (Request $request) {
@@ -170,5 +171,12 @@ Route::prefix('supervisor')->group(function () {
             ->whereNumber('id')->middleware('throttle:30,1');
         Route::patch('notes/{id}/resolve', [SupervisorNoteManageController::class, 'resolve'])->whereNumber('id');
         Route::patch('notes/{id}/reopen', [SupervisorNoteManageController::class, 'reopen'])->whereNumber('id');
+
+        // مهام الفرق
+        Route::get('teams/{teamId}/tasks', [SupervisorTaskController::class, 'index'])->whereNumber('teamId');
+        Route::post('teams/{teamId}/tasks', [SupervisorTaskController::class, 'store'])
+            ->whereNumber('teamId')->middleware('throttle:30,1');
+        Route::patch('tasks/{id}', [SupervisorTaskController::class, 'update'])->whereNumber('id');
+        Route::delete('tasks/{id}', [SupervisorTaskController::class, 'destroy'])->whereNumber('id');
     });
 });
