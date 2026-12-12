@@ -3,6 +3,7 @@
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\Api\Committee\AuthController as CommitteeAuthController;
+use App\Http\Controllers\Api\Committee\DeadlineController as CommitteeDeadlineController;
 use App\Http\Controllers\Api\Committee\IdeaController as CommitteeIdeaController;
 use App\Http\Controllers\Api\Committee\PasswordResetController as CommitteePasswordResetController;
 use App\Http\Controllers\Api\Committee\ProfileController as CommitteeProfileController;
@@ -222,5 +223,12 @@ Route::prefix('committee')->group(function () {
         Route::get('ideas/{id}', [CommitteeIdeaController::class, 'show'])->whereNumber('id');
         Route::post('ideas/{id}/vote', [CommitteeIdeaController::class, 'vote'])
             ->whereNumber('id')->middleware('throttle:30,1');
+
+        // مراحل التسليم (مواعيد وعلامات)
+        Route::get('deadlines', [CommitteeDeadlineController::class, 'index']);
+        Route::get('deadlines/{id}', [CommitteeDeadlineController::class, 'show'])->whereNumber('id');
+        Route::post('deadlines', [CommitteeDeadlineController::class, 'store'])->middleware('throttle:30,1');
+        Route::patch('deadlines/{id}', [CommitteeDeadlineController::class, 'update'])->whereNumber('id');
+        Route::delete('deadlines/{id}', [CommitteeDeadlineController::class, 'destroy'])->whereNumber('id');
     });
 });

@@ -24,7 +24,7 @@ class ProfileController extends Controller
             'permissions'  => [
                 'review_ideas'           => true,
                 'evaluate_presentations' => true,
-                'manage_deadlines'       => $member->isChair(),
+                'manage_deadlines'       => true,
                 'finalize_grades'        => $member->isChair(),
             ],
             'member_since' => $member->created_at?->toDateString(),
