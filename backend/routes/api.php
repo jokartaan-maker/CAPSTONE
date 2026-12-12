@@ -2,6 +2,10 @@
 
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\Api\Admin\AuthController as AdminAuthController;
+use App\Http\Controllers\Api\Admin\PasswordResetController as AdminPasswordResetController;
+use App\Http\Controllers\Api\Admin\ProfileController as AdminProfileController;
+use App\Http\Controllers\Api\Admin\TermController as AdminTermController;
 use App\Http\Controllers\Api\Committee\AuthController as CommitteeAuthController;
 use App\Http\Controllers\Api\Committee\DeadlineController as CommitteeDeadlineController;
 use App\Http\Controllers\Api\Committee\EvaluationController as CommitteeEvaluationController;
@@ -243,5 +247,42 @@ Route::prefix('committee')->group(function () {
             ->whereNumber('teamId')->middleware('throttle:30,1');
         Route::post('evaluations/teams/{teamId}/finalize', [CommitteeEvaluationController::class, 'finalize'])->whereNumber('teamId');
         Route::post('evaluations/teams/{teamId}/reopen', [CommitteeEvaluationController::class, 'reopen'])->whereNumber('teamId');
+    });
+});
+
+// =========================================================================
+//  الإدارة
+// =========================================================================
+Route::prefix('admin')->group(function () {
+    // عام: أي زائر (لا يوجد تسجيل: الحسابات من الـ Seeder)
+    Route::post('login', [AdminAuthController::class, 'login'])
+        ->middleware('throttle:5,1');
+
+    // استعادة كلمة المرور بـ OTP
+    Route::post('forgot-password', [AdminPasswordResetController::class, 'forgot'])
+        ->middleware('throttle:5,1');
+
+    Route::post('verify-otp', [AdminPasswordResetController::class, 'verifyOtp'])
+        ->middleware('throttle:10,1');
+
+    Route::post('reset-password', [AdminPasswordResetController::class, 'reset'])
+        ->middleware('throttle:5,1');
+
+    // محمي: يحتاج token مدير صالح
+    Route::middleware(['auth:sanctum', 'abilities:admin'])->group(function () {
+        Route::get('me', [AdminAuthController::class, 'me']);
+        Route::post('logout', [AdminAuthController::class, 'logout']);
+
+        // الملف الشخصي + تغيير كلمة المرور
+        Route::get('profile', [AdminProfileController::class, 'show']);
+        Route::put('profile/password', [AdminProfileController::class, 'changePassword'])
+            ->middleware('throttle:5,1');
+
+        // الفصول الدراسية
+        Route::get('terms', [AdminTermController::class, 'index']);
+        Route::post('terms', [AdminTermController::class, 'store']);
+        Route::patch('terms/{id}', [AdminTermController::class, 'update'])->whereNumber('id');
+        Route::post('terms/{id}/activate', [AdminTermController::class, 'activate'])->whereNumber('id');
+        Route::delete('terms/{id}', [AdminTermController::class, 'destroy'])->whereNumber('id');
     });
 });

@@ -9,6 +9,7 @@ class DatabaseSeeder extends Seeder
     public function run(): void
     {
         $this->call([
+            AdminSeeder::class,          // حسابات الإدارة
             StudentSeeder::class,
             AcademicTermSeeder::class,   // قبل الأفكار: كل فكرة تحتاج فصلاً
             SupervisorSeeder::class,     // قبل الأفكار: كل فكرة معتمدة لها مشرف
