@@ -4,10 +4,12 @@ import './MyIdeasPage.css'
 import { ideasApi } from '../../api/ideas'
 import { ApiError } from '../../api/client'
 import type { Idea } from '../../types/api'
-import { CapstoneLogotype } from '../../components/ui/CapstoneLogotype'
+import { HeaderBrand } from '../../components/ui/HeaderBrand'
 import { usePageLoader } from '../../hooks/usePageLoader'
 import { Alert } from '../../components/ui/Alert'
 
+import { EmptyState } from '../../components/ui/EmptyState'
+import { formatDate } from '../../lib/format'
 /* ── Status badge ── */
 function StatusBadge({ status }: { status: Idea['status'] }) {
   if (status === 'approved')
@@ -33,7 +35,7 @@ function IdeaRow({ idea }: { idea: Idea }) {
       <div className="mi-row-footer">
         <span className="mi-row-date">
           {idea.approved_at
-            ? `اعتُمدت ${new Date(idea.approved_at).toLocaleDateString('ar-SY', { year:'numeric', month:'long', day:'numeric' })}`
+            ? `اعتُمدت ${formatDate(idea.approved_at)}`
             : 'في انتظار قرار اللجنة'}
         </span>
         {idea.status === 'approved' && (
@@ -73,7 +75,7 @@ export function MyIdeasPage() {
           <span className="db-topbar-sep">/</span>
           <span className="db-topbar-current">أفكاري</span>
         </div>
-        <CapstoneLogotype height={36} />
+        <HeaderBrand />
       </header>
 
       <div className="db-body">
@@ -103,15 +105,9 @@ export function MyIdeasPage() {
               ))}
             </div>
           ) : ideas.length === 0 ? (
-            <div className="db-card">
-              <div className="db-empty" style={{padding:'52px 16px'}}>
-                <div className="db-empty-emoji">💡</div>
-                <div className="db-empty-text">لم تقترح أي فكرة بعد</div>
-                <Link to="/student/ideas" className="btn btn-primary" style={{marginTop:14}}>
-                  استعراض بنك الأفكار
-                </Link>
-              </div>
-            </div>
+            <EmptyState card art="ideas" title="لم تقترح أي فكرة بعد"
+              text="عندك فكرة مشروع؟ اقترحها من بنك الأفكار لتراجعها اللجنة."
+              action={{ label: 'استعراض بنك الأفكار', to: '/student/ideas' }} />
           ) : (
             <div className="mi-list">
               {ideas.map(idea => <IdeaRow key={idea.id} idea={idea} />)}

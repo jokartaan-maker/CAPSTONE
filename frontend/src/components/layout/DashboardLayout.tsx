@@ -1,6 +1,8 @@
 import { NavLink, Outlet, useNavigate } from 'react-router-dom'
 import { useAuth } from '../../context/AuthContext'
 import { CapstoneLogotype } from '../../components/ui/CapstoneLogotype'
+import { NotificationsProvider } from '../../context/NotificationsContext'
+import { CommandPalette } from '../ui/CommandPalette'
 import './DashboardLayout.css'
 
 const NAV_SECTIONS = [
@@ -8,6 +10,7 @@ const NAV_SECTIONS = [
     title: null,
     links: [
       { to: '/student/dashboard', end: true, label: 'نظرة عامة' },
+      { to: '/student/calendar',             label: 'التقويم والمواعيد' },
     ],
   },
   {
@@ -45,6 +48,8 @@ export function DashboardLayout() {
     : '؟'
 
   return (
+    <NotificationsProvider role="student">
+    <CommandPalette role="student" onLogout={handleLogout} />
     <div className="ds-shell">
 
       {/* ════════ SIDEBAR ════════ */}
@@ -52,7 +57,7 @@ export function DashboardLayout() {
 
         {/* Logo */}
         <div className="ds-logo">
-          <CapstoneLogotype variant="white" height={38} />
+          <CapstoneLogotype variant="white" height={38} tagline="Student Portal" />
         </div>
 
         {/* Nav */}
@@ -109,5 +114,6 @@ export function DashboardLayout() {
       </div>
 
     </div>
+    </NotificationsProvider>
   )
 }

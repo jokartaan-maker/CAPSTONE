@@ -1,0 +1,160 @@
+/* ============================================================
+   CAPSTONE — Theme tokens (light / dark)
+   The active theme is set on <html data-theme="light|dark">
+   by the inline boot script in index.html + ThemeContext.
+   ============================================================ */
+
+:root,
+:root[data-theme='light'] {
+  color-scheme: light;
+
+  /* surfaces */
+  --bg-app:        #f0f2f5;
+  --surface:       #ffffff;
+  --surface-2:     #f7f8fa;
+  --surface-3:     #f0f2f5;
+  --surface-4:     #e8eaed;
+  --surface-5:     #c8d2d9;
+  --glass:         rgba(255, 255, 255, .78);
+
+  /* text */
+  --fg-1:          #0b1f35;
+  --fg-2:          #4a6070;
+  --fg-3:          #6b7c88;
+  --fg-4:          #9aabb5;
+  --fg-5:          #c0ccd4;
+
+  /* lines */
+  --line:          #e8eaed;
+  --line-soft:     #f0f2f5;
+  --line-strong:   #c8d4de;
+
+  /* brand */
+  --primary:       #0b1f35;
+  --primary-hover: #1a4a73;
+  --brand-fg:      #1a4a73;
+  --accent:        #3b7dd8;
+
+  /* status */
+  --success-fg:    #1a7a4a;   --success-bg: #e8f5ee;   --success-line: #a8dfc5;
+  --danger-fg:     #c0392b;   --danger-bg:  #fdecea;   --danger-line:  #f5c6c2;
+  --danger-solid:  #c0392b;
+  --warning-fg:    #856404;   --warning-bg: #fef5e6;   --warning-line: #f0d898;
+  --info-bg:       #e8f0fb;   --info-line:  #c4d8f0;
+  --purple-fg:     #6d28d9;   --purple-bg:  #f0ebfb;   --purple-line:  #d4c4f0;
+  --teal-fg:       #0d6060;   --teal-bg:    #e6f7f7;   --teal-line:    #a8dfe0;
+
+  /* rgb channels for rgba(var(--x-rgb), a) */
+  --shadow-rgb:    13, 34, 52;
+  --tint-rgb:      13, 34, 52;
+  --brand-rgb:     18, 59, 91;
+  --danger-rgb:    192, 57, 43;
+  --success-rgb:   26, 122, 74;
+  --warning-rgb:   133, 100, 4;
+  --teal-rgb:      13, 96, 96;
+
+  --scroll-thumb:  #c8d2d9;
+  --icon-filter:   brightness(0);
+
+  /* brand chrome (sidebar / auth panel / splash) */
+  --chrome-1: #0b1f35;
+  --chrome-2: #0e2d4f;
+  --chrome-3: #071c32;
+  --chrome-glow-a: rgba(59, 130, 246, .14);
+  --chrome-glow-b: rgba(99, 102, 241, .10);
+
+  /* legacy aliases still referenced from inline styles */
+  --navy:        var(--fg-1);
+  --navy-mid:    var(--brand-fg);
+  --text:        var(--fg-1);
+  --text-muted:  var(--fg-3);
+  --text-light:  var(--fg-4);
+  --success:     var(--success-fg);
+  --danger:      var(--danger-fg);
+  --warning:     var(--warning-fg);
+  --border:      var(--line);
+  --white:       #ffffff;
+}
+
+:root[data-theme='dark'] {
+  color-scheme: dark;
+
+  --bg-app:        #060d17;
+  --surface:       #0d1726;
+  --surface-2:     #0a131f;
+  --surface-3:     #142134;
+  --surface-4:     #1b2a3f;
+  --surface-5:     #2a3c55;
+  --glass:         rgba(13, 23, 38, .72);
+
+  --fg-1:          #e9eff7;
+  --fg-2:          #c1cddb;
+  --fg-3:          #93a5b8;
+  --fg-4:          #6b7f95;
+  --fg-5:          #43546a;
+
+  --line:          #1c2a3d;
+  --line-soft:     #152233;
+  --line-strong:   #2b3d55;
+
+  --primary:       #3a7be0;
+  --primary-hover: #5591ec;
+  --brand-fg:      #8bbaf7;
+  --accent:        #6aa5f5;
+
+  --success-fg:    #4fd18b;   --success-bg: rgba(79, 209, 139, .12);  --success-line: rgba(79, 209, 139, .30);
+  --danger-fg:     #ff8a7d;   --danger-bg:  rgba(255, 110, 95, .12);  --danger-line:  rgba(255, 110, 95, .32);
+  --danger-solid:  #e0503f;
+  --warning-fg:    #f5c45e;   --warning-bg: rgba(245, 196, 94, .11);  --warning-line: rgba(245, 196, 94, .30);
+  --info-bg:       rgba(110, 165, 240, .12);  --info-line: rgba(110, 165, 240, .30);
+  --purple-fg:     #bba4ff;   --purple-bg:  rgba(170, 140, 255, .13); --purple-line:  rgba(170, 140, 255, .32);
+  --teal-fg:       #52d8d0;   --teal-bg:    rgba(82, 216, 208, .11);  --teal-line:    rgba(82, 216, 208, .30);
+
+  --shadow-rgb:    0, 0, 0;
+  --tint-rgb:      170, 200, 240;
+  --brand-rgb:     110, 165, 240;
+  --danger-rgb:    255, 120, 105;
+  --success-rgb:   79, 209, 139;
+  --warning-rgb:   245, 196, 94;
+  --teal-rgb:      82, 216, 208;
+
+  --scroll-thumb:  #2a3c55;
+  --icon-filter:   brightness(0) invert(.9);
+
+  --chrome-1: #08131f;
+  --chrome-2: #0b1b2e;
+  --chrome-3: #050c16;
+  --chrome-glow-a: rgba(59, 130, 246, .16);
+  --chrome-glow-b: rgba(139, 92, 246, .12);
+}
+
+/* ── Dark-mode refinements that tokens alone can't express ── */
+:root[data-theme='dark'] .ds-sidebar,
+:root[data-theme='dark'] .sl-sidebar {
+  background: linear-gradient(170deg, #0a1726 0%, #08121f 55%, #050c16 100%);
+  box-shadow: inset 1px 0 0 rgba(255, 255, 255, .04);
+}
+:root[data-theme='dark'] .modal-overlay { background: rgba(0, 0, 0, .62); }
+:root[data-theme='dark'] .db-project-card {
+  background: linear-gradient(145deg, #12305a 0%, #0f2747 50%, #0b1d36 100%);
+  box-shadow: inset 0 0 0 1px rgba(110, 165, 240, .18), 0 10px 40px rgba(0, 0, 0, .35);
+}
+:root[data-theme='dark'] ::selection { background: rgba(110, 165, 240, .35); color: #fff; }
+::selection { background: rgba(26, 74, 115, .18); }
+
+/* ── View-transition theme reveal (circular wipe from the toggle) ── */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+::view-transition-new(root) { z-index: 2; }
+::view-transition-old(root) { z-index: 1; }
+
+/* fallback: gentle cross-fade when view transitions are unsupported */
+html.theme-animating,
+html.theme-animating *,
+html.theme-animating *::before,
+html.theme-animating *::after {
+  transition: background-color .35s ease, border-color .35s ease, color .25s ease, fill .25s ease !important;
+}

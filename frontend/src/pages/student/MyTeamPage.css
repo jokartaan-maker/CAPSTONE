@@ -5,93 +5,100 @@
 
 /* idea box */
 .mt-idea-box {
-  padding: 14px 16px; background: #f7f8fa;
-  border: 1px solid #e8eaed; border-radius: 10px;
+  padding: 14px 16px; background: var(--surface-2);
+  border: 1px solid var(--line); border-radius: 10px;
   margin-bottom: 14px;
 }
-.mt-idea-code  { font-size: 10px; font-weight: 700; color: #9aabb5; margin-bottom: 4px; }
-.mt-idea-title { font-size: 14px; font-weight: 800; color: #0b1f35; margin-bottom: 4px; }
-.mt-idea-field { font-size: 11px; font-weight: 700; color: #3b7dd8; margin-bottom: 8px; }
+.mt-idea-code  { font-size: var(--fs-2xs); font-weight: 600; color: var(--fg-4); margin-bottom: 4px; }
+.mt-idea-title { font-size: var(--fs-md); font-weight: 700; color: var(--fg-1); margin-bottom: 4px; }
+.mt-idea-field { font-size: var(--fs-xs); font-weight: 600; color: var(--brand-fg); margin-bottom: 8px; }
 .mt-idea-tags  { display: flex; flex-wrap: wrap; gap: 5px; }
 
 /* supervisor */
 .mt-supervisor-box {
-  padding: 10px 14px; background: #f7f8fa;
-  border: 1px solid #e8eaed; border-radius: 9px;
+  padding: 10px 14px; background: var(--surface-2);
+  border: 1px solid var(--line); border-radius: 9px;
   margin-bottom: 14px;
 }
-.mt-supervisor-label { font-size: 9.5px; font-weight: 700; color: #9aabb5; letter-spacing: .3px; text-transform: uppercase; margin-bottom: 4px; }
-.mt-supervisor-name  { font-size: 13px; font-weight: 700; color: #0b1f35; }
-.mt-supervisor-title { font-size: 11px; color: #6b7c88; margin-top: 2px; }
+.mt-supervisor-label { font-size: var(--fs-2xs); font-weight: 600; color: var(--fg-4); letter-spacing: .3px; text-transform: uppercase; margin-bottom: 4px; }
+.mt-supervisor-name  { font-size: var(--fs-base); font-weight: 600; color: var(--fg-1); }
+.mt-supervisor-title { font-size: var(--fs-xs); color: var(--fg-3); margin-top: 2px; }
 
 /* seats */
 .mt-seats-row { display: flex; align-items: center; justify-content: space-between; }
-.mt-seats-label { font-size: 11px; color: #9aabb5; font-weight: 600; }
-.mt-seats-val   { font-size: 13px; font-weight: 800; color: #0b1f35; }
+.mt-seats-label { font-size: var(--fs-xs); color: var(--fg-4); font-weight: 600; }
+.mt-seats-val   { font-size: var(--fs-base); font-weight: 700; color: var(--fg-1); }
 
 /* status badge */
 .mt-status-badge {
-  font-size: 10.5px; font-weight: 700;
+  font-size: var(--fs-xs); font-weight: 600;
   padding: 3px 11px; border-radius: 999px; flex-shrink: 0;
 }
-.mt-status-badge.forming  { background: #fef5e6; color: #856404; border: 1px solid #f0d898; }
-.mt-status-badge.active   { background: #e8f5ee; color: #1a7a4a; border: 1px solid #a8dfc5; }
-.mt-status-badge.completed{ background: #f7f8fa; color: #9aabb5; border: 1px solid #e8eaed; }
+.mt-status-badge.forming  { background: var(--warning-bg); color: var(--warning-fg); border: 1px solid var(--warning-line); }
+.mt-status-badge.active   { background: var(--success-bg); color: var(--success-fg); border: 1px solid var(--success-line); }
+.mt-status-badge.rejected { background: var(--danger-bg); color: var(--danger-fg); border: 1px solid var(--danger-line); }
+.mt-status-badge.closed   { background: var(--surface-2); color: var(--fg-4); border: 1px solid var(--line); }
+
+.mt-review-note {
+  font-size: var(--fs-base); line-height: 1.7; color: var(--warning-fg);
+  background: var(--warning-bg); border: 1px solid var(--warning-line); border-radius: 9px;
+  padding: 10px 14px; margin-bottom: 14px;
+}
 
 /* members list */
 .mt-members-list { padding: 8px 22px 14px; display: flex; flex-direction: column; gap: 0; }
 .mt-member {
   display: flex; align-items: flex-start; gap: 12px;
-  padding: 12px 0; border-bottom: 1px solid #f0f2f5;
+  padding: 12px 0; border-bottom: 1px solid var(--line-soft);
 }
 .mt-member:last-child { border-bottom: none; }
 
 .mt-member-avatar {
   width: 38px; height: 38px; border-radius: 50%;
-  background: linear-gradient(135deg, #0b1f35, #1a4a73);
+  background: linear-gradient(135deg, var(--mark-b), var(--mark-a));
   color: #fff; display: grid; place-items: center;
-  font-size: 13px; font-weight: 800; flex-shrink: 0;
+  font-size: var(--fs-base); font-weight: 700; flex-shrink: 0;
 }
 .mt-member-info { flex: 1; min-width: 0; }
 .mt-member-name {
-  font-size: 13px; font-weight: 700; color: #0b1f35;
+  font-size: var(--fs-base); font-weight: 600; color: var(--fg-1);
   display: flex; align-items: center; gap: 6px;
 }
 .mt-me-badge {
-  font-size: 9px; font-weight: 700; color: #1a4a73;
-  background: #e8f0fb; border: 1px solid #c4d8f0;
+  font-size: var(--fs-2xs); font-weight: 600; color: var(--brand-fg);
+  background: var(--info-bg); border: 1px solid var(--info-line);
   border-radius: 999px; padding: 1px 7px;
 }
-.mt-member-meta  { font-size: 11px; color: #6b7c88; margin-top: 2px; }
+.mt-member-meta  { font-size: var(--fs-xs); color: var(--fg-3); margin-top: 2px; }
 .mt-member-skills { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 5px; }
 .mt-skill {
-  font-size: 10px; font-weight: 600; color: #1a4a73;
-  background: #e8f0fb; border: 1px solid #c4d8f0;
+  font-size: var(--fs-2xs); font-weight: 600; color: var(--brand-fg);
+  background: var(--info-bg); border: 1px solid var(--info-line);
   border-radius: 999px; padding: 2px 8px;
 }
 
 .mt-member-actions { display: flex; align-items: center; gap: 7px; flex-shrink: 0; }
 .mt-leader-badge {
-  font-size: 9.5px; font-weight: 700; color: #856404;
-  background: #fef5e6; border: 1px solid #f0d898;
+  font-size: var(--fs-2xs); font-weight: 600; color: var(--warning-fg);
+  background: var(--warning-bg); border: 1px solid var(--warning-line);
   border-radius: 999px; padding: 2px 9px;
 }
 .mt-remove-btn {
   background: none; border: none; cursor: pointer;
-  color: #9aabb5; padding: 4px; border-radius: 6px;
+  color: var(--fg-4); padding: 4px; border-radius: 6px;
   transition: color .15s, background .15s;
 }
-.mt-remove-btn:hover { color: #c0392b; background: #fdecea; }
+.mt-remove-btn:hover { color: var(--danger-fg); background: var(--danger-bg); }
 
 .mt-pending-link {
-  font-size: 11.5px; font-weight: 700; color: #856404;
-  background: #fef5e6; border: 1px solid #f0d898;
+  font-size: var(--fs-sm); font-weight: 600; color: var(--warning-fg);
+  background: var(--warning-bg); border: 1px solid var(--warning-line);
   border-radius: 999px; padding: 3px 11px;
   text-decoration: none; flex-shrink: 0;
 }
 .mt-leave-wrap {
   padding: 12px 22px 16px;
-  border-top: 1px solid #f0f2f5;
+  border-top: 1px solid var(--line-soft);
 }
 
 @media (max-width: 860px) { .mt-layout { grid-template-columns: 1fr; } }
@@ -108,28 +115,76 @@
   align-items: center;
   gap: 12px;
   padding: 11px 0;
-  border-bottom: 1px solid #f0f2f5;
+  border-bottom: 1px solid var(--line-soft);
 }
 .mt-invite-row:last-child { border-bottom: none; }
 
 .mt-invite-avatar {
   width: 38px; height: 38px; border-radius: 50%;
-  background: linear-gradient(135deg, #0b1f35, #1a4a73);
+  background: linear-gradient(135deg, var(--mark-b), var(--mark-a));
   color: #fff; display: grid; place-items: center;
-  font-size: 13px; font-weight: 800; flex-shrink: 0;
+  font-size: var(--fs-base); font-weight: 700; flex-shrink: 0;
 }
 
 .mt-invite-info { flex: 1; min-width: 0; }
-.mt-invite-name { font-size: 13px; font-weight: 700; color: #0b1f35; }
-.mt-invite-meta { font-size: 11px; color: #6b7c88; margin-top: 2px; }
+.mt-invite-name { font-size: var(--fs-base); font-weight: 600; color: var(--fg-1); }
+.mt-invite-meta { font-size: var(--fs-xs); color: var(--fg-3); margin-top: 2px; }
 
 .mt-invite-action { flex-shrink: 0; }
-.mt-invite-btn { font-size: 12px; padding: 5px 14px; }
+.mt-invite-btn { font-size: var(--fs-sm); padding: 5px 14px; }
 
 .mt-invited-badge {
   display: inline-flex; align-items: center; gap: 5px;
-  font-size: 11px; font-weight: 700;
-  color: #1a7a4a; background: #e8f5ee;
-  border: 1px solid #a8dfc5; border-radius: 999px;
+  font-size: var(--fs-xs); font-weight: 600;
+  color: var(--success-fg); background: var(--success-bg);
+  border: 1px solid var(--success-line); border-radius: 999px;
   padding: 3px 10px;
+}
+
+/* ── Add member: tabs (مسجّل / غير مسجّل) ── */
+.mt-tabs {
+  display: grid; grid-template-columns: 1fr 1fr; gap: 4px;
+  padding: 4px; margin-bottom: 14px;
+  background: var(--surface-3); border-radius: 10px;
+}
+.mt-tab {
+  font-family: inherit; font-size: var(--fs-base); font-weight: 600;
+  padding: 8px 10px; border: none; border-radius: 7px;
+  background: transparent; color: var(--fg-3); cursor: pointer;
+  transition: background .15s, color .15s;
+}
+.mt-tab:hover  { color: var(--fg-1); }
+.mt-tab.active { background: var(--surface); color: var(--fg-1); box-shadow: 0 1px 3px rgba(var(--shadow-rgb),.12); }
+
+/* ── External member form ── */
+.mt-external-form { display: flex; flex-direction: column; gap: 12px; }
+.mt-external-note {
+  font-size: var(--fs-sm); line-height: 1.7; color: var(--brand-fg);
+  background: var(--info-bg); border: 1px solid var(--info-line); border-radius: 9px;
+  padding: 10px 14px;
+}
+
+/* ── External member row ── */
+.mt-member-avatar-external {
+  background: var(--surface); color: var(--fg-3);
+  border: 1.5px dashed var(--line-strong);
+}
+.mt-external-badge {
+  font-size: var(--fs-2xs); font-weight: 600; color: var(--warning-fg);
+  background: var(--warning-bg); border: 1px solid var(--warning-line);
+  border-radius: 999px; padding: 1px 8px; margin-inline-start: 6px;
+  vertical-align: middle;
+}
+
+/* ── Transfer leadership / leader leave ── */
+.mt-crown-btn {
+  background: none; border: none; cursor: pointer;
+  color: var(--fg-4); padding: 4px; border-radius: 6px;
+  display: grid; place-items: center;
+  transition: color .15s, background .15s;
+}
+.mt-crown-btn:hover { color: var(--warning-fg); background: var(--warning-bg); }
+.mt-leave-hint {
+  display: flex; align-items: center; gap: 5px; flex-wrap: wrap;
+  font-size: var(--fs-sm); color: var(--fg-3); line-height: 1.6;
 }

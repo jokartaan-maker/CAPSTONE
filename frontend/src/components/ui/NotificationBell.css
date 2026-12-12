@@ -1,0 +1,179 @@
+/* ============================================================
+   Header icon buttons (shared by bell / search) + Notification panel
+   ============================================================ */
+.hb-icon-btn {
+  position: relative;
+  width: 36px; height: 36px;
+  flex-shrink: 0;
+  display: grid; place-items: center;
+  border-radius: 11px;
+  border: 1px solid var(--line);
+  background: var(--surface-2);
+  color: var(--fg-2);
+  cursor: pointer;
+  transition: background .15s, border-color .15s, color .15s, box-shadow .15s;
+}
+.hb-icon-btn:hover,
+.hb-icon-btn.is-active {
+  background: var(--surface-3);
+  border-color: var(--line-strong);
+  color: var(--fg-1);
+}
+.hb-icon-btn.is-active { box-shadow: 0 0 0 3px rgba(var(--brand-rgb), .12); }
+
+.nb-wrap { position: relative; }
+
+.nb-badge {
+  position: absolute;
+  top: -5px; left: -5px;
+  min-width: 18px; height: 18px;
+  padding: 0 5px;
+  display: grid; place-items: center;
+  border-radius: 999px;
+  background: var(--danger-solid);
+  color: #fff;
+  font-size: 10.5px; font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+  box-shadow: 0 0 0 2px var(--surface);
+  animation: nb-pop .35s cubic-bezier(.34, 1.56, .64, 1);
+}
+@keyframes nb-pop { from { transform: scale(0); } to { transform: scale(1); } }
+
+.nb-ring svg { animation: nb-ring .9s ease; transform-origin: 50% 2px; }
+@keyframes nb-ring {
+  0%, 100% { transform: rotate(0); }
+  15% { transform: rotate(16deg); } 30% { transform: rotate(-14deg); }
+  45% { transform: rotate(10deg); } 60% { transform: rotate(-6deg); } 75% { transform: rotate(3deg); }
+}
+
+/* ── Panel ── */
+.nb-panel {
+  position: absolute;
+  top: calc(100% + 10px);
+  left: 0;
+  z-index: 500;
+  width: min(390px, calc(100vw - 24px));
+  display: flex; flex-direction: column;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  box-shadow: 0 2px 6px rgba(var(--shadow-rgb), .06), 0 24px 60px -12px rgba(var(--shadow-rgb), .32);
+  overflow: hidden;
+  transform-origin: top left;
+  animation: nb-in .18s cubic-bezier(.2, .9, .3, 1.1);
+}
+:root[data-theme='dark'] .nb-panel { background: var(--surface); border-color: var(--line-strong); }
+@keyframes nb-in { from { opacity: 0; transform: translateY(-6px) scale(.97); } to { opacity: 1; transform: none; } }
+
+.nb-head {
+  display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  padding: 15px 16px 10px;
+}
+.nb-head-title { display: flex; align-items: center; gap: 8px; font-size: var(--fs-md); font-weight: 700; color: var(--fg-1); }
+.nb-head-count {
+  font-size: var(--fs-2xs); font-weight: 600;
+  color: var(--brand-fg); background: var(--info-bg);
+  padding: 2px 8px; border-radius: 999px;
+}
+.nb-link {
+  display: inline-flex; align-items: center; gap: 4px;
+  font: inherit; font-size: var(--fs-xs); font-weight: 500;
+  color: var(--brand-fg); background: none; border: none; cursor: pointer;
+  padding: 4px 6px; border-radius: 6px;
+}
+.nb-link:hover:not(:disabled) { background: var(--info-bg); }
+.nb-link:disabled { color: var(--fg-4); cursor: default; }
+
+.nb-tabs { display: flex; gap: 4px; padding: 0 12px 10px; border-bottom: 1px solid var(--line); }
+.nb-tabs button {
+  font: inherit; font-size: var(--fs-xs); font-weight: 500;
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 6px 11px; border-radius: 8px;
+  border: none; background: none; color: var(--fg-3); cursor: pointer;
+}
+.nb-tabs button span {
+  font-size: 10.5px; min-width: 18px; padding: 1px 5px; border-radius: 999px;
+  background: var(--surface-3); color: var(--fg-3); font-variant-numeric: tabular-nums;
+}
+.nb-tabs button.is-on { background: var(--surface-3); color: var(--fg-1); }
+.nb-tabs button.is-on span { background: var(--primary); color: #fff; }
+
+.nb-list { max-height: min(420px, 60vh); overflow-y: auto; padding: 6px; }
+
+.nb-item {
+  position: relative;
+  width: 100%;
+  display: flex; align-items: flex-start; gap: 11px;
+  padding: 11px 10px;
+  border: none; border-radius: 11px;
+  background: none;
+  font: inherit; text-align: right; color: inherit;
+  cursor: pointer;
+  transition: background .12s;
+}
+.nb-item:hover { background: var(--surface-2); }
+:root[data-theme='dark'] .nb-item:hover { background: var(--surface-3); }
+.nb-item.is-unread { background: rgba(var(--brand-rgb), .045); }
+.nb-item.is-urgent .nb-item-title::before {
+  content: ''; display: inline-block; width: 6px; height: 6px; border-radius: 50%;
+  background: var(--danger-fg); margin-left: 6px; vertical-align: middle;
+}
+
+.nb-item-icon {
+  width: 34px; height: 34px; flex-shrink: 0;
+  display: grid; place-items: center; border-radius: 10px;
+}
+.tone-blue   { background: var(--info-bg);    color: var(--brand-fg); }
+.tone-amber  { background: var(--warning-bg); color: var(--warning-fg); }
+.tone-green  { background: var(--success-bg); color: var(--success-fg); }
+.tone-purple { background: var(--purple-bg);  color: var(--purple-fg); }
+.tone-teal   { background: var(--teal-bg);    color: var(--teal-fg); }
+.tone-slate  { background: var(--surface-3);  color: var(--fg-2); }
+.tone-red    { background: var(--danger-bg);  color: var(--danger-fg); }
+
+.nb-item-main { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.nb-item-title { font-size: var(--fs-sm); font-weight: 500; color: var(--fg-1); line-height: var(--lh-snug); }
+.nb-item.is-unread .nb-item-title { font-weight: 600; }
+.nb-item-body {
+  font-size: var(--fs-xs); color: var(--fg-3); line-height: var(--lh-snug);
+  overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical;
+}
+.nb-item-time { font-size: var(--fs-2xs); color: var(--fg-4); margin-top: 2px; }
+.nb-item-dot {
+  width: 8px; height: 8px; margin-top: 6px; flex-shrink: 0;
+  border-radius: 50%; background: var(--accent);
+  box-shadow: 0 0 0 3px rgba(var(--brand-rgb), .15);
+}
+
+.nb-empty {
+  display: flex; flex-direction: column; align-items: center; gap: 6px;
+  padding: 34px 16px; text-align: center;
+}
+.nb-empty-icon {
+  width: 50px; height: 50px; display: grid; place-items: center;
+  border-radius: 50%; background: var(--surface-3); color: var(--fg-4); margin-bottom: 4px;
+}
+.nb-empty strong { font-size: var(--fs-sm); font-weight: 600; color: var(--fg-1); }
+.nb-empty span   { font-size: var(--fs-xs); color: var(--fg-4); }
+
+.nb-skel { display: flex; gap: 11px; padding: 12px 10px; }
+.nb-skel span:first-child { width: 34px; height: 34px; border-radius: 10px; background: var(--surface-4); }
+.nb-skel span:last-child  { flex: 1; height: 34px; border-radius: 8px; background: var(--surface-3); }
+
+.nb-foot {
+  display: flex; align-items: center; justify-content: center; gap: 6px;
+  padding: 12px;
+  border: none; border-top: 1px solid var(--line);
+  background: var(--surface-2);
+  font: inherit; font-size: var(--fs-xs); font-weight: 600; color: var(--brand-fg);
+  cursor: pointer;
+}
+.nb-foot:hover { background: var(--surface-3); }
+
+@media (max-width: 540px) {
+  .nb-panel { position: fixed; top: 62px; left: 12px; right: 12px; width: auto; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .nb-panel, .nb-badge, .nb-ring svg { animation: none; }
+}

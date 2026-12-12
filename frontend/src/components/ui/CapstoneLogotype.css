@@ -1,46 +1,86 @@
 /* ============================================================
-   CapstoneLogotype
+   CapstoneLogotype + CapstoneMark
    ============================================================ */
+:root {
+  --mark-a: #2a6aab;
+  --mark-b: #0b1f35;
+  --mark-accent: #5fd39a;
+}
+:root[data-theme='dark'] {
+  --mark-a: #5b9cf2;
+  --mark-b: #1c3f8f;
+  --mark-accent: #6ee4a8;
+}
+
+.cap-mark {
+  display: block;
+  flex-shrink: 0;
+  overflow: visible;
+  filter: drop-shadow(0 2px 6px rgba(var(--brand-rgb), .28));
+  transition: transform .35s cubic-bezier(.34, 1.56, .64, 1), filter .3s ease;
+}
+.cap-logotype:hover .cap-mark {
+  transform: rotate(-6deg) scale(1.06);
+  filter: drop-shadow(0 4px 12px rgba(var(--brand-rgb), .42));
+}
+.cap-mark-check {
+  stroke-dasharray: 16;
+  stroke-dashoffset: 0;
+}
+.cap-logotype:hover .cap-mark-check {
+  animation: cap-check-draw .55s ease both;
+}
+@keyframes cap-check-draw {
+  from { stroke-dashoffset: 16; }
+  to   { stroke-dashoffset: 0; }
+}
+
 .cap-logotype {
   display: inline-flex;
   align-items: center;
-  gap: 9px;
+  gap: 10px;
   flex-shrink: 0;
   user-select: none;
-}
-
-.cap-logotype-img {
-  width: auto;
-  object-fit: contain;
-  display: block;
-  flex-shrink: 0;
+  direction: ltr;
+  text-decoration: none;
 }
 
 .cap-logotype-text {
   display: flex;
   flex-direction: column;
-  gap: 1px;
+  justify-content: center;
+  gap: 3px;
   line-height: 1;
+  text-align: start;
 }
 
 .cap-logotype-name {
-  font-weight: 800;
-  letter-spacing: -0.2px;
-  line-height: 1.1;
+  font-family: var(--font-display);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  line-height: 1;
+  white-space: nowrap;
 }
 
 .cap-logotype-tag {
-  font-weight: 400;
-  letter-spacing: 0.8px;
+  font-family: var(--font);
+  font-weight: 600;
+  letter-spacing: 0.14em;
   text-transform: uppercase;
   line-height: 1;
-  opacity: 0.55;
+  white-space: nowrap;
 }
 
-/* dark variant (on white/light backgrounds) */
-.cap-logotype-dark .cap-logotype-name { color: #0b1f35; }
-.cap-logotype-dark .cap-logotype-tag  { color: #6b7c88; }
+/* themed (light surfaces in light mode, dark surfaces in dark mode) */
+.cap-logotype-dark .cap-logotype-name { color: var(--fg-1); }
+.cap-logotype-dark .cap-logotype-tag  { color: var(--fg-4); }
 
-/* white variant (on dark/navy backgrounds) */
-.cap-logotype-white .cap-logotype-name { color: rgba(255,255,255,.92); }
-.cap-logotype-white .cap-logotype-tag  { color: rgba(180,210,240,.55); }
+/* white — always on a dark brand panel */
+.cap-logotype-white .cap-logotype-name { color: #fff; }
+.cap-logotype-white .cap-logotype-tag  { color: rgba(190, 215, 245, .55); }
+.cap-logotype-white .cap-mark { filter: drop-shadow(0 4px 14px rgba(0, 0, 0, .35)); }
+
+@media (prefers-reduced-motion: reduce) {
+  .cap-mark, .cap-logotype:hover .cap-mark { transition: none; transform: none; }
+  .cap-logotype:hover .cap-mark-check { animation: none; }
+}

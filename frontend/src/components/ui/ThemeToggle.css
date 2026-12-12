@@ -1,0 +1,113 @@
+/* ============================================================
+   ThemeToggle — sun ⇄ moon morph
+   ============================================================ */
+.theme-toggle {
+  position: relative;
+  width: 36px;
+  height: 36px;
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  border-radius: 11px;
+  cursor: pointer;
+  overflow: hidden;
+  isolation: isolate;
+  transition: background .2s ease, border-color .2s ease, color .2s ease, transform .15s ease, box-shadow .2s ease;
+  -webkit-tap-highlight-color: transparent;
+}
+.theme-toggle:active { transform: scale(.92); }
+
+.theme-toggle--surface {
+  background: var(--surface-2);
+  border: 1px solid var(--line);
+  color: #d98b0b;
+}
+.theme-toggle--surface:hover {
+  background: var(--surface-3);
+  border-color: var(--line-strong);
+  box-shadow: 0 4px 14px rgba(var(--shadow-rgb), .10);
+}
+.theme-toggle--surface.is-dark { color: #c7d7ff; }
+
+.theme-toggle--glass {
+  background: rgba(255, 255, 255, .07);
+  border: 1px solid rgba(255, 255, 255, .12);
+  color: #ffd27a;
+}
+.theme-toggle--glass:hover { background: rgba(255, 255, 255, .13); }
+.theme-toggle--glass.is-dark { color: #d6e2ff; }
+
+/* soft halo behind the icon */
+.tt-glow {
+  position: absolute;
+  inset: 4px;
+  z-index: -1;
+  border-radius: 50%;
+  background: radial-gradient(circle, currentColor 0%, transparent 70%);
+  opacity: .16;
+  transition: opacity .3s ease;
+}
+.theme-toggle:hover .tt-glow { opacity: .28; }
+
+.tt-icon { display: block; overflow: visible; }
+
+/* morph parts */
+.tt-core,
+.tt-rays,
+.tt-stars,
+.tt-moon-cut {
+  transform-box: fill-box;
+  transform-origin: center;
+  transition:
+    transform .55s cubic-bezier(.34, 1.56, .64, 1),
+    opacity .35s ease,
+    cx .5s cubic-bezier(.65, 0, .35, 1),
+    cy .5s cubic-bezier(.65, 0, .35, 1),
+    r .5s ease;
+}
+.tt-rays  { transform-origin: 12px 12px; transform-box: view-box; }
+
+/* light → sun */
+.is-light .tt-core     { transform: scale(1); }
+.is-light .tt-moon-cut { cx: 26px; cy: -2px; r: 8px; }
+.is-light .tt-rays     { transform: rotate(0deg) scale(1); opacity: 1; }
+.is-light .tt-stars    { transform: scale(0); opacity: 0; }
+
+/* dark → crescent moon */
+.is-dark .tt-core      { transform: scale(1.55); }
+.is-dark .tt-moon-cut  { cx: 15.4px; cy: 9.3px; r: 4.3px; }
+.is-dark .tt-rays      { transform: rotate(-90deg) scale(.4); opacity: 0; }
+.is-dark .tt-stars     { transform: scale(1); opacity: 1; transition-delay: .15s; }
+
+@media (prefers-reduced-motion: reduce) {
+  .tt-core, .tt-rays, .tt-stars, .tt-moon-cut { transition: none; }
+}
+
+/* ============================================================
+   HeaderBrand — toggle + logo lockup in every page topbar
+   ============================================================ */
+.header-brand {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+.header-brand-sep {
+  width: 1px;
+  height: 26px;
+  margin: 0 6px;
+  background: var(--line);
+}
+.header-brand-logo {
+  display: inline-flex;
+  border-radius: 12px;
+  text-decoration: none;
+  outline-offset: 4px;
+}
+.header-brand-logo:hover { text-decoration: none; }
+
+@media (max-width: 540px) {
+  .header-brand { gap: 10px; }
+  .header-brand-sep { display: none; }
+  .header-brand .cap-logotype-tag { display: none; }
+}

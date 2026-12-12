@@ -1,5 +1,7 @@
 import { type ReactNode } from 'react'
 import { CapstoneLogotype } from '../../components/ui/CapstoneLogotype'
+import { ThemeToggle } from '../../components/ui/ThemeToggle'
+import { Link } from 'react-router-dom'
 import './AuthLayout.css'
 
 interface AuthLayoutProps {
@@ -19,7 +21,7 @@ export function AuthLayout({ children, eyebrow, topLink, footer }: AuthLayoutPro
 
         {/* header: شعار */}
         <div className="al-panel-header">
-          <CapstoneLogotype variant="white" height={38} />
+          <CapstoneLogotype variant="white" height={40} />
         </div>
 
         {/* body: أيقونة + عنوان + وصف */}
@@ -107,8 +109,13 @@ export function AuthLayout({ children, eyebrow, topLink, footer }: AuthLayoutPro
 
         {/* topbar */}
         <div className="al-topbar">
-          <CapstoneLogotype height={36} />
-          <span className="al-topbar-year">العام الأكاديمي 2026–2027</span>
+          <Link to="/" className="al-topbar-logo" aria-label="Capstone — الصفحة الرئيسية">
+            <CapstoneLogotype height={34} />
+          </Link>
+          <div className="al-topbar-end">
+            <span className="al-topbar-year">العام الأكاديمي 2026–2027</span>
+            <ThemeToggle />
+          </div>
         </div>
 
         {/* scrollable area */}
@@ -138,9 +145,9 @@ export function AuthLayout({ children, eyebrow, topLink, footer }: AuthLayoutPro
         <div className="al-page-footer">
           <span>© 2027-2026 Capstone — جميع الحقوق محفوظة</span>
           <div className="al-page-footer-links">
-            <a href="#">سياسة الخصوصية</a>
+            <Link to="/privacy">سياسة الخصوصية</Link>
             <span>·</span>
-            <a href="#">العربية</a>
+            <Link to="/terms">شروط الاستخدام</Link>
           </div>
         </div>
 

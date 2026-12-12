@@ -234,7 +234,11 @@ export interface MyIdeasResponse {
 
 // ===== Teams =====
 
-export type TeamStatus2 = 'forming' | 'active' | 'completed'
+/** حالة مراجعة الفريق من المشرف: forming = قيد المراجعة، active = معتمد، rejected = مرفوض، closed = مغلق */
+export type TeamReviewStatus = 'forming' | 'active' | 'rejected' | 'closed'
+
+/** حالة الفريق كما يراها الطالب في صفحة الاستكشاف */
+export type TeamExploreStatus = 'open' | 'full' | 'your_team'
 
 export interface TeamIdeaSummary {
   id:    number
@@ -253,7 +257,7 @@ export interface TeamMemberSummary {
 export interface Team {
   id:           number
   name:         string
-  status:       TeamStatus2
+  status:       TeamExploreStatus
   members:      number
   capacity:     number
   idea:         TeamIdeaSummary | null
@@ -293,6 +297,24 @@ export interface MyTeamMember {
   joined_at: string
 }
 
+/**
+ * عضو أضافه القائد بالاسم والإيميل دون أن يملك حساباً على المنصة.
+ * يُحسب ضمن سعة الفريق وضمن الحد الأدنى للاعتماد،
+ * وعند تسجيله لاحقاً بنفس الإيميل يُنقل تلقائياً إلى team_members ويُحذف من هنا.
+ */
+export interface ExternalTeamMember {
+  id:       number
+  name:     string
+  email:    string
+  added_at: string
+}
+
+/** POST /student/team/external-members */
+export interface AddExternalMemberPayload {
+  name:  string
+  email: string
+}
+
 export interface MyTeamIdea {
   id:          number
   code:        string
@@ -312,7 +334,10 @@ export interface MyTeamSupervisor {
 export interface MyTeam {
   id:              number
   name:            string
-  status:          TeamStatus2
+  status:          TeamReviewStatus
+  status_label:    string
+  rejection_reason: string | null
+  reviewed_at:     string | null
   members_count:   number
   capacity:        number
   free_seats:      number
@@ -323,6 +348,8 @@ export interface MyTeam {
   idea:            MyTeamIdea | null
   supervisor:      MyTeamSupervisor | null
   team_members:    MyTeamMember[]
+  /** أعضاء غير مسجّلين بالمنصة (اختياري حتى يدعمه الخادم) */
+  external_members?: ExternalTeamMember[]
   pending_requests: number | null
 }
 
@@ -461,18 +488,21 @@ export interface TaskResponse {
   summary?: TaskSummary
 }
 
+/** POST /student/team/tasks — أسماء الحقول مطابقة لـ StoreTaskRequest في الخادم */
 export interface StoreTaskPayload {
   title:        string
   description?: string
-  assignee_id?: number
+  /** رقم الطالب المسؤول (عضو في الفريق) */
+  assigned_to?: number | null
   priority?:    TaskPriority
   due_date?:    string
 }
 
+/** PATCH /student/team/tasks/{id} — كل الحقول اختيارية، والـ null يمسح القيمة */
 export interface UpdateTaskPayload {
   title?:       string
-  description?: string
-  assignee_id?: number | null
+  description?: string | null
+  assigned_to?: number | null
   priority?:    TaskPriority
   due_date?:    string | null
 }
@@ -499,10 +529,13 @@ export interface Submission {
   feedback:      string | null
   graded_by:     string | null
   graded_at:     string | null
+  is_returned:   boolean
+  return_reason: string | null
+  returned_at:   string | null
   download_url:  string
 }
 
-export type DeadlineStatus = 'upcoming' | 'open' | 'submitted' | 'graded' | 'past' | 'no_team'
+export type DeadlineStatus = 'not_submitted' | 'missed' | 'submitted' | 'late' | 'graded' | 'returned'
 
 export interface Deadline {
   id:                  number
@@ -510,7 +543,7 @@ export interface Deadline {
   description:         string | null
   due_at:              string
   is_past:             boolean
-  days_left:           number | null
+  days_left:           number
   allow_late:          boolean
   accepts_submissions: boolean
   max_score:           number | null
@@ -539,4 +572,158 @@ export interface SubmissionResponse {
 export interface StoreSubmissionPayload {
   file:   File
   notes?: string
+}
+
+// ===== Dashboard =====
+
+export interface DashboardStudent {
+  id:       number
+  name:     string
+  greeting: string
+  major:    string | null
+}
+
+export interface DashboardTeam {
+  id:               number
+  name:             string
+  status:           TeamReviewStatus
+  status_label:     string
+  rejection_reason: string | null
+  my_role:          string
+  is_leader:        boolean
+  members:          number
+  capacity:         number
+  idea:             { id: number; code: string; title: string }
+  supervisor:       string | null
+}
+
+export interface DashboardProgress {
+  percent:     number
+  done:        number
+  in_progress: number
+  todo:        number
+  total:       number
+}
+
+export interface DashboardTaskItem {
+  id:             number
+  title:          string
+  status:         string
+  status_label:   string
+  priority:       string
+  priority_label: string
+  due_date:       string | null
+  is_overdue:     boolean
+}
+
+export interface DashboardMyTasks {
+  open_count:    number
+  overdue_count: number
+  items:         DashboardTaskItem[]
+}
+
+export interface DashboardNextDeadline {
+  id:              number
+  title:           string
+  due_at:          string
+  days_left:       number
+  is_submitted:    boolean
+  latest_version:  number | null
+}
+
+export interface DashboardNotes {
+  open_count:   number
+  urgent_count: number
+  latest:       { id: number; title: string; priority: string; priority_label: string; created_at: string }[]
+}
+
+export interface DashboardInvitation {
+  id:         number
+  team:       string
+  idea_title: string | null
+  message:    string | null
+  created_at: string
+}
+
+export interface DashboardMyIdeas {
+  pending:  number
+  approved: number
+  rejected: number
+}
+
+/** GET /student/dashboard — طالب في فريق */
+export interface DashboardWithTeam {
+  student:        DashboardStudent
+  academic_term:  string | null
+  has_team:       true
+  team:           DashboardTeam
+  progress:       DashboardProgress
+  my_tasks:       DashboardMyTasks
+  next_deadline:  DashboardNextDeadline | null
+  notes:          DashboardNotes
+  alerts:         { pending_join_requests: number | null }
+}
+
+/** GET /student/dashboard — طالب بدون فريق */
+export interface DashboardNoTeam {
+  student:          DashboardStudent
+  academic_term:    string | null
+  has_team:         false
+  message:          string
+  available_ideas:  number
+  alerts:           { pending_invitations: number; my_pending_requests: number }
+  invitations:      DashboardInvitation[]
+  my_ideas:         DashboardMyIdeas
+}
+
+export type DashboardResponse = DashboardWithTeam | DashboardNoTeam
+
+// ===== Supervisor Notes =====
+
+export type NotePriority = 'normal' | 'important' | 'urgent'
+export type NoteStatus   = 'open' | 'resolved'
+
+export interface NoteReply {
+  id:          number
+  body:        string
+  author:      string
+  author_type: 'student' | 'supervisor'
+  created_at:  string
+}
+
+export interface SupervisorNote {
+  id:             number
+  title:          string
+  body:           string
+  priority:       NotePriority
+  priority_label: string
+  status:         NoteStatus
+  status_label:   string
+  supervisor:     string | null
+  related:        { type: 'submission' | 'task'; id: number; label: string } | null
+  resolved_at:    string | null
+  resolved_by:    string | null
+  replies_count:  number
+  replies?:       NoteReply[]
+  created_at:     string
+}
+
+export interface NotesResponse {
+  notes:   SupervisorNote[]
+  summary: { open: number; urgent_open: number; resolved: number }
+}
+
+export interface NoteDetailResponse {
+  note: SupervisorNote
+}
+
+export interface NoteReplyResponse {
+  message: string
+  reply:   NoteReply
+}
+
+export interface NoteResolveResponse {
+  message: string
+  note:    SupervisorNote
+  summary: { open: number; urgent_open: number; resolved: number }
 }

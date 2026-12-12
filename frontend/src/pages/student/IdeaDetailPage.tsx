@@ -4,15 +4,13 @@ import './IdeaDetailPage.css'
 import { ideasApi } from '../../api/ideas'
 import { ApiError } from '../../api/client'
 import type { Idea, IdeaTeam } from '../../types/api'
-import { CapstoneLogotype } from '../../components/ui/CapstoneLogotype'
+import { HeaderBrand } from '../../components/ui/HeaderBrand'
 import { IdeaDetailPageSkeleton } from '../../components/ui/Skeleton'
 
-/* ── تنسيق التاريخ بالعربي ── */
-function formatDate(date: string | null | undefined): string {
-  if (!date) return '—'
-  return new Date(date).toLocaleDateString('ar-SY', {
-    year: 'numeric', month: 'long', day: 'numeric',
-  })
+import { formatDate } from '../../lib/format'
+/* ── تنسيق التاريخ بالعربي (عبر lib/format) ── */
+function formatDateOrDash(date: string | null | undefined): string {
+  return date ? formatDate(date) : '—'
 }
 function teamStatusInfo(status: IdeaTeam['status']) {
   if (status === 'your_team') return { label: 'فريقك',  cls: 'idd-team-yours', action: 'عرض الفريق'    }
@@ -51,7 +49,7 @@ function Topbar({ title }: { title?: string }) {
         <span className="db-topbar-sep">/</span>
         <span className="db-topbar-current">{title ?? '...'}</span>
       </div>
-      <CapstoneLogotype height={36} />
+      <HeaderBrand />
     </header>
   )
 }
@@ -144,7 +142,7 @@ export function IdeaDetailPage() {
               <h1 className="idd-title">{idea.title}</h1>
               {idea.approved_at && (
                 <p className="idd-approved-note">
-                  اعتمدتها اللجنة العلمية بتاريخ {formatDate(idea.approved_at)}
+                  اعتمدتها اللجنة العلمية بتاريخ {formatDateOrDash(idea.approved_at)}
                   {idea.approved_by ? ` · ${idea.approved_by}` : ''}
                 </p>
               )}
@@ -259,7 +257,7 @@ export function IdeaDetailPage() {
                 <span>
                   أي تقديم على هذه الفكرة يتم حصراً من خلال فريق معتمد مع توفر مشرف.
                   <strong style={{ display:'block', marginTop:3 }}>
-                    آخر تحديث: {formatDate(idea.approved_at)}
+                    آخر تحديث: {formatDateOrDash(idea.approved_at)}
                   </strong>
                 </span>
               </div>

@@ -44,16 +44,27 @@ export function RegisterPage() {
     e.preventDefault()
     setErrors({})
     setFormError('')
+    
+    // Client-side validation - all required fields
     const ce: Record<string, string> = {}
-    if (!name.trim()) ce.name = 'الاسم مطلوب'
+    if (!name.trim()) ce.name = 'الاسم الكامل مطلوب'
     if (!email.trim()) ce.email = 'البريد الإلكتروني مطلوب'
     if (!password) ce.password = 'كلمة المرور مطلوبة'
-    if (password !== passwordConf) ce.password_confirmation = 'تأكيد كلمة المرور غير مطابق'
-    if (!universityNo) ce.university_number = 'الرقم الجامعي مطلوب'
+    if (!passwordConf) ce.password_confirmation = 'تأكيد كلمة المرور مطلوب'
+    else if (password !== passwordConf) ce.password_confirmation = 'تأكيد كلمة المرور غير مطابق'
+    if (!universityNo.trim()) ce.university_number = 'الرقم الجامعي مطلوب'
     if (!major) ce.major = 'القسم مطلوب'
     if (!studyYear) ce.study_year = 'السنة الدراسية مطلوبة'
-    if (!terms) ce.terms = 'يجب الموافقة على الشروط'
-    if (Object.keys(ce).length) { setErrors(ce); return }
+    if (!terms) ce.terms = 'يجب الموافقة على الشروط والأحكام'
+    
+    if (Object.keys(ce).length) {
+      setErrors(ce)
+      setFormError('يرجى تعبئة جميع الحقول المطلوبة (*)')
+      // Scroll to top to show error message
+      window.scrollTo({ top: 0, behavior: 'smooth' })
+      return
+    }
+    
     setSubmitting(true)
     try {
       const res = await authApi.register({
@@ -65,7 +76,7 @@ export function RegisterPage() {
         terms: true,
       })
       setSession(res.token, res.student)
-      navigate('/student/profile', { replace: true })
+      navigate('/student/account', { replace: true })
     } catch (err) {
       if (err instanceof ApiError) {
         const fe = toFieldErrors(err.errors)
@@ -131,9 +142,9 @@ export function RegisterPage() {
           <SkillsInput label="المهارات" value={skills} onChange={setSkills} maxSkills={options?.max_skills ?? 6} error={errors.skills} />
         </div>
 
-        <Checkbox id="terms" label={<>أوافق على شروط الاستخدام وسياسة الخصوصية للمنصة</>} checked={terms} onChange={e => setTerms(e.target.checked)} error={errors.terms} />
+        <Checkbox id="terms" label={<>أوافق على <a href="/terms" target="_blank" rel="noreferrer" className="legal-link">شروط الاستخدام</a> و<a href="/privacy" target="_blank" rel="noreferrer" className="legal-link">سياسة الخصوصية</a> للمنصة</>} checked={terms} onChange={e => setTerms(e.target.checked)} error={errors.terms} />
 
-        <Button type="submit" loading={submitting} className="btn-block">
+        <Button type="submit" loading={submitting} disabled={submitting} className="btn-block">
           ← إنشاء حساب طالب
         </Button>
       </form>

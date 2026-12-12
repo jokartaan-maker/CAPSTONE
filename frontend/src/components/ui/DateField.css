@@ -1,0 +1,84 @@
+/* ── DateField: حقل اختيار تاريخ بالعربي ── */
+.df { position: relative; }
+
+.df-input-wrap { position: relative; }
+.df-trigger {
+  display: flex; align-items: center; gap: 9px;
+  text-align: start; cursor: pointer;
+  padding-inline: 12px 34px !important;   /* مساحة لزر المسح على اليسار */
+}
+.df-trigger:hover { border-color: var(--line-strong); }
+.df-trigger.is-open { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(var(--brand-rgb), .12); }
+.df-icon { color: var(--fg-4); flex-shrink: 0; }
+.df-trigger.is-open .df-icon { color: var(--brand-fg); }
+.df-value       { color: var(--fg-1); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.df-placeholder { color: var(--fg-4); }
+
+.df-clear {
+  position: absolute; inset-inline-end: 8px; top: 50%; transform: translateY(-50%);
+  width: 22px; height: 22px; border-radius: 6px;
+  display: grid; place-items: center;
+  background: none; border: none; cursor: pointer; color: var(--fg-4);
+}
+.df-clear:hover { color: var(--danger-fg); background: var(--danger-bg); }
+
+/* ── النافذة ── */
+.df-pop {
+  position: fixed; z-index: 1000;   /* داخل body عبر portal؛ top/left تُحسب في الكود */
+  width: 296px; padding: 12px;
+  background: var(--surface); border: 1px solid var(--line-strong); border-radius: 12px;
+  box-shadow: 0 12px 32px rgba(var(--shadow-rgb), .18);
+  animation: df-in .14s ease-out;
+}
+@keyframes df-in { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: none; } }
+
+.df-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; }
+.df-month { font-size: var(--fs-sm); font-weight: 700; color: var(--fg-1); }
+.df-nav {
+  width: 30px; height: 30px; border-radius: 8px;
+  display: grid; place-items: center;
+  background: none; border: none; cursor: pointer; color: var(--fg-3);
+}
+.df-nav:hover { background: var(--surface-3); color: var(--fg-1); }
+
+.df-weekdays, .df-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 2px; }
+.df-weekdays span {
+  font-size: var(--fs-2xs); font-weight: 600; color: var(--fg-4);
+  text-align: center; padding: 4px 0;
+}
+.df-weekdays .is-weekend { color: var(--danger-fg); opacity: .75; }
+
+.df-day {
+  height: 34px; border-radius: 8px; border: 1px solid transparent;
+  background: none; cursor: pointer;
+  font-family: inherit; font-size: var(--fs-sm); color: var(--fg-1);
+  font-variant-numeric: tabular-nums;
+  transition: background .12s;
+}
+.df-day:hover:not(:disabled) { background: var(--surface-3); }
+.df-day:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+.df-day.is-out     { color: var(--fg-5); }
+.df-day.is-weekend:not(.is-selected):not(:disabled) { color: var(--danger-fg); }
+.df-day.is-out.is-weekend:not(.is-selected) { opacity: .55; }
+.df-day.is-today   { border-color: var(--accent); font-weight: 700; }
+.df-day.is-selected { background: var(--primary); color: #fff; font-weight: 700; border-color: var(--primary); }
+.df-day.is-selected:hover { background: var(--primary-hover); }
+.df-day:disabled   { color: var(--fg-5); cursor: not-allowed; text-decoration: line-through; text-decoration-color: var(--line-strong); }
+
+.df-foot {
+  display: flex; justify-content: space-between; align-items: center;
+  margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--line-soft);
+}
+.df-link {
+  font-family: inherit; font-size: var(--fs-sm); font-weight: 700;
+  color: var(--brand-fg); background: none; border: none; cursor: pointer;
+  padding: 4px 8px; border-radius: 6px;
+}
+.df-link:hover:not(:disabled) { background: var(--info-bg); }
+.df-link:disabled { color: var(--fg-5); cursor: not-allowed; }
+.df-link-muted { color: var(--fg-3); }
+.df-link-muted:hover { background: var(--surface-3) !important; }
+
+@media (max-width: 480px) {
+  .df-pop { width: min(296px, calc(100vw - 32px)); }
+}

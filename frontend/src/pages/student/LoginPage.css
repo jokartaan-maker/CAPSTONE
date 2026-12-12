@@ -13,8 +13,8 @@
   display: inline-flex;
   align-items: center;
   gap: 7px;
-  font-size: 12px;
-  color: #6b7c88;
+  font-size: var(--fs-sm);
+  color: var(--fg-3);
   cursor: pointer;
   user-select: none;
 }
@@ -27,13 +27,13 @@
 }
 
 .auth-forgot {
-  font-size: 12px;
+  font-size: var(--fs-sm);
   font-weight: 600;
-  color: #1a4a73;
+  color: var(--brand-fg);
   text-decoration: none;
   transition: color .15s;
 }
 .auth-forgot:hover {
-  color: #0d2234;
+  color: var(--fg-1);
   text-decoration: underline;
 }

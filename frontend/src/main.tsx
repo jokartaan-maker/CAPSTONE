@@ -3,17 +3,25 @@ import { createRoot } from 'react-dom/client'
 import { BrowserRouter } from 'react-router-dom'
 import { App } from './App'
 import { AuthProvider } from './context/AuthContext'
+import { SupervisorAuthProvider } from './context/SupervisorAuthContext'
+import { ThemeProvider } from './context/ThemeContext'
+import { Toaster } from './components/ui/Toast'
 import './index.css'
 
 const root = createRoot(document.getElementById('root')!)
 
 root.render(
   <StrictMode>
+    <ThemeProvider>
     <BrowserRouter>
       <AuthProvider>
-        <App />
+        <SupervisorAuthProvider>
+          <App />
+        </SupervisorAuthProvider>
       </AuthProvider>
     </BrowserRouter>
+      <Toaster />
+    </ThemeProvider>
   </StrictMode>,
 )
 

@@ -4,10 +4,13 @@ import './JoinRequestsPage.css'
 import { joinRequestsApi } from '../../api/joinRequests'
 import { ApiError } from '../../api/client'
 import type { JoinRequest } from '../../types/api'
-import { CapstoneLogotype } from '../../components/ui/CapstoneLogotype'
+import { HeaderBrand } from '../../components/ui/HeaderBrand'
 import { usePageLoader } from '../../hooks/usePageLoader'
+import { useToastMessage } from '../../components/ui/Toast'
 import { Alert } from '../../components/ui/Alert'
 
+import { EmptyState } from '../../components/ui/EmptyState'
+import { formatDayMonth } from '../../lib/format'
 type Tab = 'sent' | 'received' | 'team'
 
 function StatusBadge({ status }: { status: JoinRequest['status'] }) {
@@ -57,7 +60,7 @@ function RequestCard({ req, onAccept, onReject, onCancel, showActions }: {
 
       <div className="jr-card-footer">
         <span className="jr-date">
-          {new Date(req.created_at).toLocaleDateString('ar-SY', { month:'long', day:'numeric' })}
+          {formatDayMonth(req.created_at)}
         </span>
         {req.status === 'pending' && showActions === 'accept-reject' && (
           <div className="jr-actions">
@@ -73,15 +76,12 @@ function RequestCard({ req, onAccept, onReject, onCancel, showActions }: {
   )
 }
 
-function EmptyList({ msg }: { msg: string }) {
-  return (
-    <div className="db-card">
-      <div className="db-empty" style={{padding:'40px 16px'}}>
-        <div className="db-empty-emoji">📭</div>
-        <div className="db-empty-text">{msg}</div>
-      </div>
-    </div>
-  )
+function EmptyList({ msg, text, action }: {
+  msg: string
+  text?: string
+  action?: { label: string; to: string }
+}) {
+  return <EmptyState card art="inbox" title={msg} text={text} action={action} />
 }
 
 export function JoinRequestsPage() {
@@ -91,7 +91,7 @@ export function JoinRequestsPage() {
   const [teamData,    setTeamData]   = useState<{ received: JoinRequest[]; sent: JoinRequest[] }>({ received:[], sent:[] })
   const [loading,     setLoading]    = useState(true)
   const [error,       setError]      = useState('')
-  const [msg,         setMsg]        = useState('')
+  const [,         setMsg]        = useToastMessage()
 
   const flash = (m: string) => { setMsg(m); setTimeout(() => setMsg(''), 3500) }
 
@@ -140,7 +140,7 @@ export function JoinRequestsPage() {
           <span className="db-topbar-sep">/</span>
           <span className="db-topbar-current">طلبات الانضمام</span>
         </div>
-        <CapstoneLogotype height={36} />
+        <HeaderBrand />
       </header>
 
       <div className="db-body">
@@ -152,7 +152,6 @@ export function JoinRequestsPage() {
           </div>
 
           {error && <Alert variant="error">{error}</Alert>}
-          {msg   && <Alert variant="success">{msg}</Alert>}
 
           <div className="jr-tabs">
             {TABS.map(t => (
@@ -177,7 +176,7 @@ export function JoinRequestsPage() {
             <>
               {tab === 'sent' && (
                 myRequests.sent.length === 0
-                  ? <EmptyList msg="لم ترسل أي طلب انضمام بعد" />
+                  ? <EmptyList msg="لم ترسل أي طلب انضمام بعد" text="تصفّح الفرق المفتوحة وأرسل طلب انضمام للفريق المناسب." action={{ label: 'استكشاف الفرق', to: '/student/teams/explore' }} />
                   : <div className="jr-list">
                       {myRequests.sent.map(r =>
                         <RequestCard key={r.id} req={r} showActions="cancel" onCancel={handleCancel} />
@@ -186,7 +185,7 @@ export function JoinRequestsPage() {
               )}
               {tab === 'received' && (
                 myRequests.received.length === 0
-                  ? <EmptyList msg="لا توجد دعوات واردة" />
+                  ? <EmptyList msg="لا توجد دعوات واردة" text="عندما يدعوك قائد فريق ستظهر الدعوة هنا لتقبلها أو ترفضها." />
                   : <div className="jr-list">
                       {myRequests.received.map(r =>
                         <RequestCard key={r.id} req={r} showActions="accept-reject"
@@ -196,7 +195,7 @@ export function JoinRequestsPage() {
               )}
               {tab === 'team' && (
                 teamData.received.length === 0
-                  ? <EmptyList msg="لا توجد طلبات انضمام لفريقك" />
+                  ? <EmptyList msg="لا توجد طلبات انضمام لفريقك" text="يمكنك دعوة الطلاب مباشرة من صفحة فريقي." action={{ label: 'إضافة عضو', to: '/student/my-team' }} />
                   : <div className="jr-list">
                       {teamData.received.map(r =>
                         <RequestCard key={r.id} req={r} showActions="accept-reject"

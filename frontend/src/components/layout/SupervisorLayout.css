@@ -1,0 +1,187 @@
+/* SupervisorLayout — نفس هوية لوحة الطالب (DashboardLayout)، الدور يظهر في .sl-role-tag فقط */
+.sl-shell {
+  display: flex; height: 100vh; overflow: hidden;
+  direction: rtl; background: var(--bg-app);
+}
+
+/* ── Sidebar ── */
+.sl-sidebar {
+  width: 244px; min-width: 244px; flex-shrink: 0;
+  display: flex; flex-direction: column;
+  height: 100vh; overflow: hidden;
+  position: relative; z-index: 100;
+  background: linear-gradient(160deg, var(--chrome-1) 0%, var(--chrome-2) 45%, var(--chrome-3) 100%);   /* نفس DashboardLayout */
+}
+.sl-sidebar::before {
+  content: ''; position: absolute;
+  width: 280px; height: 280px; top: -120px; right: -120px;
+  border-radius: 50%;
+  background: radial-gradient(circle, var(--chrome-glow-a) 0%, transparent 65%);
+  pointer-events: none;
+}
+.sl-sidebar::after {
+  content: ''; position: absolute;
+  width: 220px; height: 220px; bottom: -80px; left: -80px;
+  border-radius: 50%;
+  background: radial-gradient(circle, var(--chrome-glow-b) 0%, transparent 65%);
+  pointer-events: none;
+}
+
+/* ── Logo ── */
+.sl-logo {
+  padding: 20px 20px 16px;
+  border-bottom: 1px solid rgba(255,255,255,.07);
+  flex-shrink: 0; position: relative; z-index: 1;
+  display: flex; flex-direction: column; gap: 4px;
+}
+.sl-role-tag {
+  font-size: var(--fs-2xs); font-weight: 600; letter-spacing: 1.5px;
+  text-transform: uppercase; color: rgba(180,210,240,.45);
+  padding-right: 2px;
+}
+
+/* ── Nav ── */
+.sl-nav {
+  flex: 1; overflow-y: auto; overflow-x: hidden;
+  padding: 10px 10px 6px;
+  display: flex; flex-direction: column; gap: 2px;
+  position: relative; z-index: 1;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(255,255,255,.12) transparent;
+}
+.sl-nav::-webkit-scrollbar       { width: 3px; }
+.sl-nav::-webkit-scrollbar-track { background: transparent; }
+.sl-nav::-webkit-scrollbar-thumb { background: rgba(255,255,255,.14); border-radius: 999px; }
+
+.sl-nav-section { margin-top: 8px; }
+.sl-nav-section:first-child { margin-top: 4px; }
+.sl-nav-section-title {
+  font-size: var(--fs-2xs); font-weight: 600; letter-spacing: 1px;
+  text-transform: uppercase; color: rgba(180,210,240,.35);
+  padding: 4px 10px 6px;
+}
+
+.sl-nav-link {
+  display: flex; align-items: center;
+  padding: 9px 14px; border-radius: 8px;
+  font-size: var(--fs-base); font-weight: 500;
+  color: rgba(200,220,240,.62);
+  text-decoration: none;
+  transition: background .15s, color .15s;
+  position: relative;
+}
+.sl-nav-link:hover {
+  background: rgba(255,255,255,.07);
+  color: rgba(255,255,255,.88);
+  text-decoration: none;
+}
+.sl-nav-link.active {
+  background: rgba(255,255,255,.11); color: #fff; font-weight: 600;
+}
+.sl-nav-link.active::before {
+  content: ''; position: absolute; left: 0; top: 20%; height: 60%; width: 3px;
+  border-radius: 999px; background: rgba(100,180,255,.7);
+}
+
+/* ── User footer ── */
+.sl-user {
+  display: flex; align-items: center; gap: 10px;
+  padding: 14px 16px;
+  border-top: 1px solid rgba(255,255,255,.07);
+  flex-shrink: 0; position: relative; z-index: 1;
+}
+.sl-user-avatar {
+  width: 34px; height: 34px; border-radius: 50%;
+  background: linear-gradient(135deg, #1a4a73, #2a6aab);
+  color: #fff; display: grid; place-items: center;
+  font-size: var(--fs-base); font-weight: 700; flex-shrink: 0;
+  border: 1.5px solid rgba(255,255,255,.15);
+}
+.sl-user-info { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px; }
+.sl-user-name {
+  font-size: var(--fs-sm); font-weight: 600; color: rgba(255,255,255,.88);
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.sl-user-role { font-size: var(--fs-2xs); color: rgba(180,210,240,.4); }
+.sl-logout-btn {
+  background: none; border: none; cursor: pointer;
+  padding: 7px; border-radius: 7px; color: rgba(200,220,240,.35);
+  display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+  transition: color .15s, background .15s;
+}
+.sl-logout-btn:hover { color: rgba(255,255,255,.8); background: rgba(255,255,255,.08); }
+
+/* ── Main area ── */
+.sl-main {
+  flex: 1; min-width: 0; display: flex; flex-direction: column;
+  height: 100vh; overflow: hidden; direction: ltr;
+}
+.sl-main > * { direction: rtl; }
+
+/* ── Shared page primitives ── */
+.sl-wrap     { display: flex; flex-direction: column; height: 100%; overflow: hidden; }
+.sl-topbar   {
+  height: 54px; background: var(--surface); border-bottom: 1px solid var(--line);
+  display: flex; align-items: center; padding: 0 28px;
+  gap: 16px; flex-shrink: 0; z-index: 200;
+}
+.sl-topbar-breadcrumb {
+  flex: 1; display: flex; align-items: center;
+  gap: 6px; font-size: var(--fs-sm); color: var(--fg-3);
+}
+.sl-topbar-breadcrumb a    { color: var(--fg-3); font-weight: 600; text-decoration: none; transition: color .15s; }
+.sl-topbar-breadcrumb a:hover { color: var(--fg-1); }
+.sl-topbar-sep     { color: var(--fg-5); font-size: var(--fs-2xs); }
+.sl-topbar-current { color: var(--fg-1); font-weight: 600; }
+
+.sl-body {
+  flex: 1; overflow-y: auto; overflow-x: hidden;
+  padding: 28px 28px 60px; direction: rtl;
+}
+.sl-body-inner { max-width: 1080px; width: 100%; margin: 0 auto; }
+
+/* ── Page heading ── */
+.sl-page-head    { margin-bottom: 24px; }
+.sl-page-eyebrow {
+  display: flex; align-items: center; gap: 6px;
+  font-size: var(--fs-xs); color: var(--fg-4); margin-bottom: 7px;
+}
+.sl-page-eyebrow a { color: var(--fg-4); font-weight: 600; text-decoration: none; }
+.sl-page-eyebrow a:hover { color: var(--fg-1); }
+.sl-page-title { font-size: var(--fs-3xl); font-weight: 700; color: var(--fg-1); line-height: 1.2; }
+.sl-page-sub    { font-size: var(--fs-base); color: var(--fg-3); margin-top: 5px; line-height: 1.65; }
+
+/* ── Generic card ── */
+.sl-card {
+  background: var(--surface); border: 1px solid var(--line);
+  border-radius: 12px; box-shadow: 0 1px 6px rgba(var(--shadow-rgb),.05);
+  overflow: hidden;
+}
+.sl-card-header {
+  padding: 18px 22px 0;
+  display: flex; align-items: flex-start;
+  justify-content: space-between; gap: 12px;
+}
+.sl-card-title  { font-size: var(--fs-md); font-weight: 700; color: var(--fg-1); }
+.sl-card-sub    { font-size: var(--fs-xs); color: var(--fg-3); margin-top: 3px; }
+.sl-card-body   { padding: 18px 22px; }
+.sl-card-link   {
+  font-size: var(--fs-xs); font-weight: 600; color: var(--brand-fg);
+  text-decoration: none; flex-shrink: 0; transition: color .15s;
+}
+.sl-card-link:hover { color: var(--fg-1); text-decoration: underline; }
+
+/* ── Empty state ── */
+.sl-empty {
+  display: flex; flex-direction: column; align-items: center;
+  justify-content: center; padding: 32px 16px; gap: 7px; text-align: center;
+}
+.sl-empty-emoji { font-size: var(--fs-3xl); opacity: .22; }
+.sl-empty-text  { font-size: var(--fs-sm); color: var(--fg-4); font-weight: 500; }
+
+/* ── Responsive ── */
+@media (max-width: 860px) {
+  .sl-sidebar { display: none; }
+  .sl-topbar  { padding: 0 16px; }
+  .sl-body    { padding: 20px 16px 40px; }
+}

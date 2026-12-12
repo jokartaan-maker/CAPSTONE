@@ -10,9 +10,10 @@ import type {
 
 export const tasksApi = {
   /** GET /student/team/tasks */
-  index: (params: { assignee_id?: number; status?: string } = {}) => {
+  /** assignee: me = مهامي، none = بلا مسؤول، أو رقم العضو */
+  index: (params: { assignee?: 'me' | 'none' | number; status?: string } = {}) => {
     const qs = new URLSearchParams()
-    if (params.assignee_id) qs.set('assignee_id', String(params.assignee_id))
+    if (params.assignee !== undefined) qs.set('assignee', String(params.assignee))
     if (params.status)      qs.set('status', params.status)
     const q = qs.toString()
     return request<TasksResponse>(`/student/team/tasks${q ? `?${q}` : ''}`)

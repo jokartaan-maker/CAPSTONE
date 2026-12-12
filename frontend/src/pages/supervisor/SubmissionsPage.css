@@ -1,0 +1,55 @@
+/* SubmissionsPage */
+.sup-subs-list { display: flex; flex-direction: column; gap: 12px; }
+.sup-sub-card {
+  background: var(--surface); border: 1px solid var(--line); border-radius: 12px;
+  padding: 18px 20px; display: flex; flex-direction: column; gap: 10px;
+  box-shadow: 0 1px 4px rgba(var(--shadow-rgb),.04);
+}
+.sup-sub-card.sup-sub-late { border-color: var(--danger-line); background: var(--danger-bg); }
+.sup-sub-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+.sup-sub-team     { font-size: var(--fs-md); font-weight: 700; color: var(--fg-1); }
+.sup-sub-deadline { font-size: var(--fs-xs); color: var(--fg-3); margin-top: 2px; }
+.sup-sub-badges   { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
+.sup-sub-meta { display: flex; align-items: center; justify-content: space-between; gap: 10px; font-size: var(--fs-xs); color: var(--fg-4); }
+.sup-sub-grade   { font-size: var(--fs-base); font-weight: 600; color: var(--purple-fg); }
+.sup-sub-feedback { font-size: var(--fs-sm); color: var(--fg-2); font-style: italic; padding: 7px 12px; background: var(--surface-2); border-right: 3px solid var(--line-strong); border-radius: 0 7px 7px 0; }
+.sup-sub-return-reason { font-size: var(--fs-sm); color: var(--danger-fg); font-weight: 600; }
+.sup-sub-actions { display: flex; align-items: center; gap: 8px; padding-top: 8px; border-top: 1px solid var(--line-soft); flex-wrap: wrap; }
+.sup-grade-form { display: flex; align-items: center; gap: 8px; flex: 1; flex-wrap: wrap; }
+
+/* زر التحميل (button بدل رابط) */
+.sup-download-btn { font-family: inherit; background: transparent; cursor: pointer; }
+.sup-download-btn:disabled { opacity: .6; cursor: wait; }
+.sup-download-btn:disabled:hover { background: transparent; color: var(--brand-fg); }
+
+/* ── ملاحظة الفريق مع التسليم ── */
+.sup-sub-student-note {
+  font-size: var(--fs-sm); color: var(--fg-2); line-height: 1.6;
+  background: var(--surface-3); border-radius: 8px; padding: 8px 12px; margin-top: 8px;
+}
+
+/* ── سجل الإصدارات ── */
+.sup-versions {
+  margin-top: 12px; padding-top: 12px;
+  border-top: 1px dashed var(--line);
+  display: flex; flex-direction: column; gap: 8px;
+}
+.sup-version {
+  border: 1px solid var(--line-soft); border-radius: 9px;
+  padding: 9px 12px; background: var(--surface-2);
+}
+.sup-version.latest { border-color: var(--info-line); background: var(--info-bg); }
+.sup-version-head { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.sup-version-num  { font-size: var(--fs-xs); font-weight: 700; color: var(--fg-1); }
+.sup-version-latest {
+  font-size: var(--fs-2xs); font-weight: 600; color: var(--brand-fg);
+  border: 1px solid var(--info-line); border-radius: 999px; padding: 1px 7px;
+}
+.sup-version-name {
+  font-size: var(--fs-sm); font-weight: 600; color: var(--fg-1);
+  flex: 1; min-width: 120px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+.sup-version-size { font-size: var(--fs-xs); color: var(--fg-4); }
+.sup-version-meta { font-size: var(--fs-xs); color: var(--fg-3); margin-top: 4px; }
+.sup-version-note { font-size: var(--fs-sm); color: var(--fg-2); margin-top: 4px; line-height: 1.6; }
+.sup-version-note.returned { color: var(--warning-fg); }
