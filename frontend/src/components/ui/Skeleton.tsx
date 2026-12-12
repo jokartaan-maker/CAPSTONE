@@ -201,7 +201,7 @@ export function IdeasPageSkeleton() {
                 <Skeleton width="100%" height={12} radius={4} />
                 <Skeleton width="85%"  height={12} radius={4} />
                 {/* Supervisor box */}
-                <div style={{ display:'flex', alignItems:'center', gap:10, padding:'8px 11px', background:'#f7f8fa', borderRadius:8 }}>
+                <div style={{ display:'flex', alignItems:'center', gap:10, padding:'8px 11px', background:'var(--surface-2)', borderRadius:8 }}>
                   <Skeleton width={28} height={28} radius="50%" style={{ flexShrink:0 }} />
                   <div style={{ flex:1 }}>
                     <Skeleton width={60} height={9} radius={3} style={{ marginBottom:4 }} />
@@ -213,7 +213,7 @@ export function IdeasPageSkeleton() {
                   {[55,70,60].map((w,j) => <Skeleton key={j} width={w} height={22} radius={999} />)}
                 </div>
                 {/* Footer */}
-                <div style={{ display:'flex', alignItems:'center', justifyContent:'space-between', paddingTop:10, borderTop:'1px solid #f0f2f5' }}>
+                <div style={{ display:'flex', alignItems:'center', justifyContent:'space-between', paddingTop:10, borderTop:'1px solid var(--line-soft)' }}>
                   <Skeleton width={80} height={11} radius={4} />
                   <Skeleton width={80} height={30} radius={7} />
                 </div>
@@ -269,7 +269,7 @@ export function IdeaDetailPageSkeleton() {
               <div className="idd-sidebar-card">
                 <Skeleton width={110} height={14} radius={4} style={{ marginBottom:16 }} />
                 {[0,1,2,3].map(i => (
-                  <div key={i} style={{ padding:'10px 0', borderBottom:'1px solid #f0f2f5' }}>
+                  <div key={i} style={{ padding:'10px 0', borderBottom:'1px solid var(--line-soft)' }}>
                     <Skeleton width={60}  height={9}  radius={3} style={{ marginBottom:5 }} />
                     <Skeleton width={120} height={13} radius={4} />
                   </div>
@@ -281,7 +281,7 @@ export function IdeaDetailPageSkeleton() {
               <div className="idd-sidebar-card">
                 <Skeleton width={130} height={14} radius={4} style={{ marginBottom:16 }} />
                 {[0,1].map(i => (
-                  <div key={i} style={{ padding:'12px 14px', background:'#f7f8fa', borderRadius:10, marginBottom:10 }}>
+                  <div key={i} style={{ padding:'12px 14px', background:'var(--surface-2)', borderRadius:10, marginBottom:10 }}>
                     <div style={{ display:'flex', alignItems:'center', gap:10, marginBottom:8 }}>
                       <Skeleton width={32} height={32} radius={8} style={{ flexShrink:0 }} />
                       <div style={{ flex:1 }}>

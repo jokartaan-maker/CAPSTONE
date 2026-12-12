@@ -1,0 +1,59 @@
+/* ── سجل نشاط الفريق ── */
+.at-card { overflow: hidden; }
+.at-head {
+  display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  padding: 18px 22px 4px;
+}
+.at-title { font-size: var(--fs-md); font-weight: 700; color: var(--fg-1); }
+.at-count {
+  font-size: var(--fs-2xs); font-weight: 600; color: var(--fg-3);
+  background: var(--surface-3); border-radius: 999px; padding: 2px 9px;
+}
+
+.at-body { padding: 8px 22px 18px; }
+.at-group + .at-group { margin-top: 10px; }
+.at-day {
+  font-size: var(--fs-2xs); font-weight: 700; color: var(--fg-4);
+  padding: 8px 0 4px;
+}
+
+.at-list { list-style: none; margin: 0; padding: 0; position: relative; }
+/* الخط العمودي الذي يربط الأحداث */
+.at-list::before {
+  content: ''; position: absolute; top: 14px; bottom: 14px;
+  inset-inline-start: 14px; width: 2px; background: var(--line);
+}
+
+.at-item {
+  position: relative; display: flex; align-items: flex-start; gap: 12px;
+  padding: 7px 0;
+}
+.at-icon {
+  position: relative; z-index: 1; flex-shrink: 0;
+  width: 30px; height: 30px; border-radius: 50%;
+  display: grid; place-items: center;
+  border: 2px solid var(--surface);
+}
+.at-icon svg { width: 14px; height: 14px; }
+.at-tone-brand   { color: var(--brand-fg);   background: var(--info-bg); }
+.at-tone-success { color: var(--success-fg); background: var(--success-bg); }
+.at-tone-danger  { color: var(--danger-fg);  background: var(--danger-bg); }
+.at-tone-warning { color: var(--warning-fg); background: var(--warning-bg); }
+.at-tone-purple  { color: var(--purple-fg);  background: var(--purple-bg); }
+.at-tone-neutral { color: var(--fg-3);       background: var(--surface-3); }
+
+.at-main { flex: 1; min-width: 0; padding-top: 4px; }
+.at-link { display: block; color: inherit; text-decoration: none; border-radius: 6px; }
+.at-link:hover .at-text { color: var(--brand-fg); }
+.at-text { font-size: var(--fs-sm); color: var(--fg-2); line-height: 1.6; }
+.at-text strong { color: var(--fg-1); font-weight: 700; }
+.at-detail {
+  font-size: var(--fs-xs); color: var(--fg-4); margin-top: 1px;
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+.at-time {
+  flex-shrink: 0; padding-top: 6px;
+  font-size: var(--fs-2xs); color: var(--fg-4); font-variant-numeric: tabular-nums;
+}
+
+.at-more { width: 100%; margin-top: 10px; font-size: var(--fs-sm); }

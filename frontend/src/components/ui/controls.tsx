@@ -60,6 +60,7 @@ export function Input({
           id={id}
           className={`control${!icon ? ' no-icon' : ''}${error ? ' has-error' : ''}`}
           aria-invalid={!!error}
+          required={required}
           {...rest}
         />
       </div>
@@ -93,8 +94,8 @@ export function PasswordInput({
           id={id}
           type={show ? 'text' : 'password'}
           className={`control${!icon ? ' no-icon' : ''}${error ? ' has-error' : ''}`}
-          style={{ paddingLeft: '52px' }}
           aria-invalid={!!error}
+          required={required}
           {...rest}
         />
         <button
@@ -148,6 +149,7 @@ export function Select({
           id={id}
           className={`control${!icon ? ' no-icon' : ''}${error ? ' has-error' : ''}`}
           aria-invalid={!!error}
+          required={required}
           {...rest}
         >
           {placeholder && (

@@ -5,10 +5,11 @@ import { ideasApi } from '../../api/ideas'
 import { supervisorsApi } from '../../api/supervisors'
 import { ApiError } from '../../api/client'
 import type { Idea, IdeaFilters, Supervisor, StoreIdeaPayload } from '../../types/api'
-import { CapstoneLogotype } from '../../components/ui/CapstoneLogotype'
+import { HeaderBrand } from '../../components/ui/HeaderBrand'
 import { IdeasPageSkeleton } from '../../components/ui/Skeleton'
 import { Alert } from '../../components/ui/Alert'
 
+import { EmptyState } from '../../components/ui/EmptyState'
 /* ── المجالات والـ PAGE SIZE ── */
 const PAGE_SIZE = 6
 
@@ -330,7 +331,7 @@ function SubmitIdeaModal({ onClose, onSubmitted }: {
                 {/* المشرف المقترح — من الـ API */}
                 {supervisors.length > 0 && (
                   <div className="field">
-                    <label className="field-label">المشرف المقترح <span style={{color:'#9aabb5',fontWeight:400}}>(اختياري)</span></label>
+                    <label className="field-label">المشرف المقترح <span style={{color:'var(--fg-4)',fontWeight:400}}>(اختياري)</span></label>
                     <div className="pi-dropdown-wrap">
                       <ModalDropdown
                         options={['', ...supervisors.map(s => s.name)]}
@@ -550,7 +551,7 @@ export function IdeasPage() {
           <span className="db-topbar-sep">/</span>
           <span className="db-topbar-current">بنك الأفكار</span>
         </div>
-        <CapstoneLogotype height={36} />
+        <HeaderBrand />
       </header>
 
       {/* ── Body ── */}
@@ -626,11 +627,9 @@ export function IdeasPage() {
 
           {/* Grid */}
           {!loading && paginated.length === 0 ? (
-            <div className="db-card" style={{ marginTop: 8 }}>
-              <div className="db-empty" style={{ padding: '52px 16px' }}>
-                <div className="db-empty-emoji">🔍</div>
-                <div className="db-empty-text">لا توجد أفكار تطابق معايير البحث</div>
-              </div>
+            <div style={{ marginTop: 8 }}>
+              <EmptyState card art="search" title="لا توجد أفكار تطابق معايير البحث"
+                text="جرّب كلمات أخرى أو غيّر المجال المختار." />
             </div>
           ) : (
             <div className="ideas-grid">

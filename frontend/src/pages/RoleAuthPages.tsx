@@ -43,7 +43,7 @@ const roleConfig: Record<Role, {
     intro: 'تابع مشاريع طلبتك، وشارك ملاحظاتك، وأدر مواعيد الإشراف.',
     registerPath: '/supervisor/register',
     registerLabel: 'إنشاء حساب مشرف',
-    forgotPath: '/student/forgot-password',
+    forgotPath: '/supervisor/forgot-password',
   },
   committee: {
     title: 'مرحباً بعودتك',
@@ -52,7 +52,7 @@ const roleConfig: Record<Role, {
     intro: 'راجع مقترحات المشاريع وتابع قرارات الاعتماد والتقييم العلمي.',
     registerPath: '/committee/register',
     registerLabel: 'إنشاء حساب عضو لجنة',
-    forgotPath: '/student/forgot-password',
+    forgotPath: '/404',
   },
   admin: {
     title: 'مرحباً بعودتك',
@@ -60,7 +60,7 @@ const roleConfig: Record<Role, {
     eyebrowIcon: <RoleImg src={iconShieldCheck} />,
     intro: 'سجّل الدخول بحسابك المعتمد لإدارة المنصة والصلاحيات الأكاديمية.',
     adminNotice: 'تُمنح الحسابات الإدارية من قِبل الجامعة فقط. ولا يتاح التسجيل الذاتي.',
-    forgotPath: '/student/forgot-password',
+    forgotPath: '/404',
   },
 }
 
@@ -182,9 +182,9 @@ function SupervisorRegisterForm() {
   if (submitted) {
     return (
       <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 14, padding: '20px 0', textAlign: 'center' }}>
-        <div style={{ width: 50, height: 50, borderRadius: '50%', background: 'var(--success-bg)', display: 'grid', placeItems: 'center', color: 'var(--success)', fontSize: 22 }}>✓</div>
-        <h2 style={{ fontSize: 18, fontWeight: 800 }}>تم إرسال طلب التسجيل</h2>
-        <p style={{ fontSize: 11.5, color: 'var(--text-muted)', lineHeight: 1.8 }}>حالة الحساب بعد التسجيل: بانتظار التحقق.<br />تراجع الإدارة بياناتك الوظيفية قبل تفعيل صلاحيات الإشراف.</p>
+        <div style={{ width: 50, height: 50, borderRadius: '50%', background: 'var(--success-bg)', display: 'grid', placeItems: 'center', color: 'var(--success)', fontSize: 'var(--fs-2xl)' }}>✓</div>
+        <h2 style={{ fontSize: 'var(--fs-xl)', fontWeight: 700 }}>تم إرسال طلب التسجيل</h2>
+        <p style={{ fontSize: 'var(--fs-sm)', color: 'var(--text-muted)', lineHeight: 1.8 }}>حالة الحساب بعد التسجيل: بانتظار التحقق.<br />تراجع الإدارة بياناتك الوظيفية قبل تفعيل صلاحيات الإشراف.</p>
         <Link className="btn btn-primary btn-block" to="/supervisor/login">العودة لتسجيل الدخول</Link>
       </div>
     )
@@ -249,9 +249,9 @@ function SupervisorRegisterForm() {
         </div>
       </div>
 
-      <label className="checkbox-label" style={{ marginBottom: 14, fontSize: 11 }}>
+      <label className="checkbox-label" style={{ marginBottom: 14, fontSize: 'var(--fs-xs)' }}>
         <input type="checkbox" checked={terms} onChange={e => setTerms(e.target.checked)} style={{ width: 13, height: 13, accentColor: 'var(--navy-mid)' }} />
-        أوافق على شروط الاستخدام وسياسة الخصوصية للمنصة
+        <span>أوافق على <a href="/terms" target="_blank" rel="noreferrer" className="legal-link">شروط الاستخدام</a> و<a href="/privacy" target="_blank" rel="noreferrer" className="legal-link">سياسة الخصوصية</a> للمنصة</span>
       </label>
 
       <Button type="submit" loading={submitting} className="btn-block">
@@ -286,9 +286,9 @@ function CommitteeRegisterForm() {
   if (submitted) {
     return (
       <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 14, padding: '20px 0', textAlign: 'center' }}>
-        <div style={{ width: 50, height: 50, borderRadius: '50%', background: 'var(--success-bg)', display: 'grid', placeItems: 'center', color: 'var(--success)', fontSize: 22 }}>✓</div>
-        <h2 style={{ fontSize: 18, fontWeight: 800 }}>تم إرسال طلب العضوية</h2>
-        <p style={{ fontSize: 11.5, color: 'var(--text-muted)', lineHeight: 1.8 }}>حالة الحساب بعد التسجيل: بانتظار التحقق.<br />لن تُفعَّل صلاحيات اللجنة العلمية إلا بعد اعتماد عضويتك.</p>
+        <div style={{ width: 50, height: 50, borderRadius: '50%', background: 'var(--success-bg)', display: 'grid', placeItems: 'center', color: 'var(--success)', fontSize: 'var(--fs-2xl)' }}>✓</div>
+        <h2 style={{ fontSize: 'var(--fs-xl)', fontWeight: 700 }}>تم إرسال طلب العضوية</h2>
+        <p style={{ fontSize: 'var(--fs-sm)', color: 'var(--text-muted)', lineHeight: 1.8 }}>حالة الحساب بعد التسجيل: بانتظار التحقق.<br />لن تُفعَّل صلاحيات اللجنة العلمية إلا بعد اعتماد عضويتك.</p>
         <Link className="btn btn-primary btn-block" to="/committee/login">العودة لتسجيل الدخول</Link>
       </div>
     )
@@ -341,9 +341,9 @@ function CommitteeRegisterForm() {
         </div>
       </div>
 
-      <label className="checkbox-label" style={{ marginBottom: 14, fontSize: 11 }}>
+      <label className="checkbox-label" style={{ marginBottom: 14, fontSize: 'var(--fs-xs)' }}>
         <input type="checkbox" checked={terms} onChange={e => setTerms(e.target.checked)} style={{ width: 13, height: 13, accentColor: 'var(--navy-mid)' }} />
-        أوافق على شروط الاستخدام وسياسة الخصوصية للمنصة
+        <span>أوافق على <a href="/terms" target="_blank" rel="noreferrer" className="legal-link">شروط الاستخدام</a> و<a href="/privacy" target="_blank" rel="noreferrer" className="legal-link">سياسة الخصوصية</a> للمنصة</span>
       </label>
 
       <Button type="submit" loading={submitting} className="btn-block">

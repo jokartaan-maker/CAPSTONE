@@ -16,7 +16,7 @@ export function Alert({ variant = 'info', children }: AlertProps) {
   }
   return (
     <div className={`alert alert-${variant}`} role="alert">
-      <span style={{ flexShrink: 0, fontWeight: 700 }}>{icons[variant]}</span>
+      <span style={{ flexShrink: 0, fontWeight: 600 }}>{icons[variant]}</span>
       <span>{children}</span>
     </div>
   )

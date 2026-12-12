@@ -7,6 +7,7 @@ import type {
   MessageResponse,
   TransferLeadershipPayload,
   AvailableStudentsResponse,
+  AddExternalMemberPayload,
 } from '../types/api'
 
 export const teamsApi = {
@@ -43,6 +44,17 @@ export const teamsApi = {
       method: 'POST',
       body:   payload,
     }),
+
+  /** POST /student/team/external-members — القائد يضيف عضواً غير مسجّل بالمنصة (اسم + إيميل) */
+  addExternalMember: (payload: AddExternalMemberPayload) =>
+    request<MessageResponse>('/student/team/external-members', {
+      method: 'POST',
+      body:   payload,
+    }),
+
+  /** DELETE /student/team/external-members/{id} */
+  removeExternalMember: (id: number) =>
+    request<MessageResponse>(`/student/team/external-members/${id}`, { method: 'DELETE' }),
 
   /** GET /student/students/available */
   availableStudents: (params: { search?: string } = {}) => {

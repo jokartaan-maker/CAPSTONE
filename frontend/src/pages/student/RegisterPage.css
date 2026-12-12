@@ -4,12 +4,12 @@
 
 /* ── Section divider title ── */
 .form-section-title {
-  font-size: 11px;
-  font-weight: 700;
-  color: #0d2234;
+  font-size: var(--fs-xs);
+  font-weight: 600;
+  color: var(--fg-1);
   letter-spacing: 0.3px;
   text-transform: uppercase;
-  border-bottom: 1.5px solid #e2e7ec;
+  border-bottom: 1.5px solid var(--line);
   padding-bottom: 8px;
   margin: 6px 0 14px;
   display: flex;
@@ -21,7 +21,7 @@
   display: inline-block;
   width: 3px;
   height: 13px;
-  background: #0d2234;
+  background: var(--primary);
   border-radius: 2px;
   flex-shrink: 0;
   opacity: 0.6;
@@ -50,8 +50,8 @@
   align-items: flex-start;
   gap: 9px;
   cursor: pointer;
-  font-size: 12px;
-  color: #0d2234;
+  font-size: var(--fs-sm);
+  color: var(--fg-1);
   font-weight: 400;
   line-height: 1.55;
   user-select: none;
@@ -65,12 +65,12 @@
   flex-shrink: 0;
 }
 .checkbox-label a {
-  font-weight: 700;
-  color: #1a4a73;
+  font-weight: 600;
+  color: var(--brand-fg);
 }
 .checkbox-error {
-  font-size: 11px;
-  color: var(--danger);
+  font-size: var(--fs-xs);
+  color: var(--danger-fg);
   margin-top: 5px;
   font-weight: 500;
 }
@@ -82,41 +82,41 @@
   gap: 6px;
   padding: 7px 10px;
   min-height: 42px;
-  background: #fff;
-  border: 1px solid #dde3e8;
+  background: var(--surface);
+  border: 1px solid var(--line);
   border-radius: 8px;
   transition: border-color .18s, box-shadow .18s;
   align-items: center;
 }
 .skills-box:focus-within {
-  border-color: #123b5b;
-  box-shadow: 0 0 0 3px rgba(18,59,91,.09);
+  border-color: var(--primary-hover);
+  box-shadow: 0 0 0 3px rgba(var(--brand-rgb),.09);
 }
 .skills-input-inner {
   flex: 1;
   min-width: 80px;
   border: none;
   outline: none;
-  font-size: 12px;
+  font-size: var(--fs-sm);
   font-family: var(--font);
   background: transparent;
-  color: #0d2234;
+  color: var(--fg-1);
   padding: 2px 3px;
   direction: rtl;
 }
-.skills-input-inner::placeholder { color: #b0bec6; }
+.skills-input-inner::placeholder { color: var(--fg-4); }
 
 /* ── Skill chip ── */
 .chip {
   display: inline-flex;
   align-items: center;
   gap: 5px;
-  background: #e8f0f7;
-  color: #123b5b;
-  border: 1px solid #c4d4e4;
+  background: var(--info-bg);
+  color: var(--brand-fg);
+  border: 1px solid var(--line-strong);
   border-radius: 999px;
   padding: 3px 8px 3px 6px;
-  font-size: 11.5px;
+  font-size: var(--fs-sm);
   font-weight: 600;
   white-space: nowrap;
 }
@@ -127,15 +127,15 @@
   width: 15px;
   height: 15px;
   border: none;
-  background: rgba(18,59,91,.12);
-  color: #123b5b;
+  background: rgba(var(--brand-rgb),.12);
+  color: var(--brand-fg);
   border-radius: 50%;
-  font-size: 12px;
+  font-size: var(--fs-sm);
   line-height: 1;
   cursor: pointer;
   transition: background .15s;
 }
-.chip-remove:hover { background: rgba(18,59,91,.24); }
+.chip-remove:hover { background: rgba(var(--brand-rgb),.24); }
 
 @media (max-width: 720px) {
   .form-grid-2 { grid-template-columns: 1fr; }

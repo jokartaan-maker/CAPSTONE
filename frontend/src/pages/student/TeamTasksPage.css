@@ -4,17 +4,17 @@
   gap: 10px; margin-bottom: 18px;
 }
 .tt-summary-card {
-  background: #fff; border: 1px solid #e8eaed;
+  background: var(--surface); border: 1px solid var(--line);
   border-radius: 10px; padding: 14px 16px;
   display: flex; flex-direction: column; align-items: center; gap: 4px;
-  box-shadow: 0 1px 3px rgba(13,34,52,.04);
+  box-shadow: 0 1px 3px rgba(var(--shadow-rgb),.04);
 }
-.tt-summary-val   { font-size: 24px; font-weight: 800; color: #0b1f35; line-height: 1; }
-.tt-summary-label { font-size: 10px; font-weight: 600; color: #9aabb5; letter-spacing: .3px; text-transform: uppercase; }
-.tt-summary-card.todo        .tt-summary-val { color: #856404; }
-.tt-summary-card.in_progress .tt-summary-val { color: #1a4a73; }
-.tt-summary-card.done        .tt-summary-val { color: #1a7a4a; }
-.tt-summary-card.overdue     .tt-summary-val { color: #c0392b; }
+.tt-summary-val   { font-size: var(--fs-3xl); font-weight: 700; color: var(--fg-1); line-height: 1; }
+.tt-summary-label { font-size: var(--fs-2xs); font-weight: 600; color: var(--fg-4); letter-spacing: .3px; text-transform: uppercase; }
+.tt-summary-card.todo        .tt-summary-val { color: var(--warning-fg); }
+.tt-summary-card.in_progress .tt-summary-val { color: var(--brand-fg); }
+.tt-summary-card.done        .tt-summary-val { color: var(--success-fg); }
+.tt-summary-card.overdue     .tt-summary-val { color: var(--danger-fg); }
 
 .tt-toolbar {
   display: flex; align-items: center; justify-content: space-between;
@@ -25,85 +25,85 @@
 .tt-columns { display: grid; grid-template-columns: repeat(3,1fr); gap: 14px; align-items: start; }
 
 .tt-col {
-  background: #f7f8fa; border: 1px solid #e8eaed;
+  background: var(--surface-2); border: 1px solid var(--line);
   border-radius: 12px; padding: 14px;
   display: flex; flex-direction: column; gap: 10px;
   min-height: 120px;
 }
 .tt-col-title {
-  font-size: 11.5px; font-weight: 800; color: #0b1f35;
+  font-size: var(--fs-sm); font-weight: 700; color: var(--fg-1);
   display: flex; align-items: center; justify-content: space-between;
   margin-bottom: 4px;
 }
 .tt-col-count {
   width: 20px; height: 20px; border-radius: 50%;
-  background: #0b1f35; color: #fff;
-  font-size: 10px; font-weight: 800;
+  background: var(--primary); color: #fff;
+  font-size: var(--fs-2xs); font-weight: 700;
   display: grid; place-items: center;
 }
-.tt-col-todo        .tt-col-title { color: #856404; }
-.tt-col-todo        .tt-col-count { background: #856404; }
-.tt-col-in_progress .tt-col-title { color: #1a4a73; }
-.tt-col-in_progress .tt-col-count { background: #1a4a73; }
-.tt-col-done        .tt-col-title { color: #1a7a4a; }
-.tt-col-done        .tt-col-count { background: #1a7a4a; }
+.tt-col-todo        .tt-col-title { color: var(--warning-fg); }
+.tt-col-todo        .tt-col-count { background: var(--warning-fg); color: var(--surface); }
+.tt-col-in_progress .tt-col-title { color: var(--brand-fg); }
+.tt-col-in_progress .tt-col-count { background: var(--primary-hover); }
+.tt-col-done        .tt-col-title { color: var(--success-fg); }
+.tt-col-done        .tt-col-count { background: var(--success-fg); color: var(--surface); }
 
-.tt-col-empty { font-size: 11px; color: #9aabb5; text-align: center; padding: 16px 0; }
+.tt-col-empty { font-size: var(--fs-xs); color: var(--fg-4); text-align: center; padding: 16px 0; }
 
 /* Task card */
 .tt-task {
-  background: #fff; border: 1px solid #e8eaed;
+  background: var(--surface); border: 1px solid var(--line);
   border-radius: 10px; padding: 12px 14px;
   display: flex; flex-direction: column; gap: 8px;
-  box-shadow: 0 1px 3px rgba(13,34,52,.04);
+  box-shadow: 0 1px 3px rgba(var(--shadow-rgb),.04);
 }
-.tt-task.overdue { border-color: #f5c6c2; background: #fff9f9; }
+.tt-task.overdue { border-color: var(--danger-line); background: var(--danger-bg); }
 
 .tt-task-head { display: flex; align-items: center; gap: 7px; }
 .tt-priority {
-  font-size: 9.5px; font-weight: 700;
+  font-size: var(--fs-2xs); font-weight: 600;
   padding: 2px 8px; border-radius: 999px;
 }
-.tt-priority.low    { background: #f0f2f5; color: #6b7c88; border: 1px solid #e8eaed; }
-.tt-priority.medium { background: #fef5e6; color: #856404; border: 1px solid #f0d898; }
-.tt-priority.high   { background: #fdecea; color: #c0392b; border: 1px solid #f5c6c2; }
+.tt-priority.low    { background: var(--surface-3); color: var(--fg-3); border: 1px solid var(--line); }
+.tt-priority.medium { background: var(--warning-bg); color: var(--warning-fg); border: 1px solid var(--warning-line); }
+.tt-priority.high   { background: var(--danger-bg); color: var(--danger-fg); border: 1px solid var(--danger-line); }
 
 .tt-overdue-badge {
-  font-size: 9.5px; font-weight: 700; color: #c0392b;
-  background: #fdecea; border: 1px solid #f5c6c2;
+  font-size: var(--fs-2xs); font-weight: 600; color: var(--danger-fg);
+  background: var(--danger-bg); border: 1px solid var(--danger-line);
   border-radius: 999px; padding: 2px 8px;
 }
 
-.tt-task-title { font-size: 13px; font-weight: 700; color: #0b1f35; line-height: 1.35; }
-.tt-task-desc  { font-size: 11px; color: #6b7c88; line-height: 1.55; }
+.tt-task-title { font-size: var(--fs-base); font-weight: 600; color: var(--fg-1); line-height: 1.35; }
+.tt-task-desc  { font-size: var(--fs-xs); color: var(--fg-3); line-height: 1.55; }
 
 .tt-task-meta { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
 .tt-assignee, .tt-due {
   display: inline-flex; align-items: center; gap: 4px;
-  font-size: 10.5px; color: #6b7c88; font-weight: 500;
+  font-size: var(--fs-xs); color: var(--fg-3); font-weight: 500;
 }
-.tt-due.overdue { color: #c0392b; font-weight: 700; }
+.tt-due.overdue { color: var(--danger-fg); font-weight: 600; }
 
 .tt-task-footer {
   display: flex; align-items: center; justify-content: space-between;
-  gap: 8px; padding-top: 8px; border-top: 1px solid #f0f2f5;
+  gap: 8px; padding-top: 8px; border-top: 1px solid var(--line-soft);
 }
 
 /* CustomSelect داخل الكارت — بدون label */
 .tt-status-custom { margin-bottom: 0 !important; flex: 1; }
 .tt-status-custom .cselect-btn {
-  font-size: 11.5px;
+  font-size: var(--fs-sm);
   min-height: 34px;
-  background-color: #f7f8fa;
+  background-color: var(--surface-2);
 }
 .tt-status-custom .cselect-wrap { flex: 1; }
 
 .tt-delete-btn {
   background: none; border: none; cursor: pointer;
-  color: #9aabb5; padding: 5px; border-radius: 6px;
+  color: var(--fg-4); padding: 5px; border-radius: 6px;
   transition: color .15s, background .15s; flex-shrink: 0;
 }
-.tt-delete-btn:hover { color: #c0392b; background: #fdecea; }
+.tt-delete-btn:hover { color: var(--danger-fg); background: var(--danger-bg); }
 
 /* flat list (filtered) */
 .tt-flat-list { display: flex; flex-direction: column; gap: 10px; }
@@ -116,4 +116,38 @@
 }
 @media (max-width: 680px) {
   .tt-summary { grid-template-columns: repeat(2,1fr); }
+}
+
+/* ── تعديل المهمة والصلاحيات ── */
+.tt-task-actions { display: flex; align-items: center; gap: 2px; flex-shrink: 0; }
+.tt-edit-btn {
+  background: none; border: none; cursor: pointer;
+  color: var(--fg-4); padding: 5px; border-radius: 6px;
+  transition: color .15s, background .15s;
+}
+.tt-edit-btn:hover { color: var(--brand-fg); background: var(--info-bg); }
+
+.tt-sup-badge {
+  font-size: var(--fs-2xs); font-weight: 600; color: var(--purple-fg);
+  background: var(--purple-bg); border: 1px solid var(--purple-line);
+  border-radius: 999px; padding: 1px 8px;
+}
+
+/* حالة للقراءة فقط (عضو ليس مسؤولاً عن المهمة) */
+.tt-status-readonly {
+  font-size: var(--fs-sm); font-weight: 600; color: var(--fg-3);
+  padding: 4px 10px; border-radius: 7px; background: var(--surface-3);
+}
+.tt-status-readonly.in_progress { color: var(--brand-fg); background: var(--info-bg); }
+.tt-status-readonly.done        { color: var(--success-fg); background: var(--success-bg); }
+
+/* ── سحب وإفلات المهام ── */
+.tt-task.draggable { cursor: grab; }
+.tt-task.draggable:active { cursor: grabbing; }
+.tt-task.dragging { opacity: .45; transform: scale(.98); }
+.tt-col { transition: background .15s, border-color .15s, box-shadow .15s; }
+.tt-col.drop-ready { border-style: dashed; }
+.tt-col.drop-over {
+  background: var(--info-bg); border-color: var(--accent);
+  box-shadow: inset 0 0 0 1px var(--accent);
 }

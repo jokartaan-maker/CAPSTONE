@@ -9,15 +9,15 @@
   height: 100vh;
   overflow: hidden;
   direction: rtl;
-  background: #f0f2f5;
+  background: var(--bg-app);
 }
 
 /* ══════════════════════════════════════
    SIDEBAR
 ══════════════════════════════════════ */
 .ds-sidebar {
-  width: 228px;
-  min-width: 228px;
+  width: 244px;
+  min-width: 244px;
   flex-shrink: 0;
   display: flex;
   flex-direction: column;
@@ -27,13 +27,7 @@
   z-index: 100;
 
   /* same gradient as auth panel */
-  background: linear-gradient(
-    160deg,
-    #0b1f35 0%,
-    #0e2d4f 40%,
-    #0a2642 70%,
-    #071c32 100%
-  );
+  background: linear-gradient(160deg, var(--chrome-1) 0%, var(--chrome-2) 45%, var(--chrome-3) 100%);   /* --chrome-*: نفس ألوان صفحات الدخول، ولها قيم للوضع الداكن */
 }
 
 /* subtle blobs */
@@ -43,7 +37,7 @@
   width: 280px; height: 280px;
   top: -120px; right: -120px;
   border-radius: 50%;
-  background: radial-gradient(circle, rgba(59,130,246,.12) 0%, transparent 65%);
+  background: radial-gradient(circle, var(--chrome-glow-a) 0%, transparent 65%);
   pointer-events: none;
 }
 .ds-sidebar::after {
@@ -52,7 +46,7 @@
   width: 220px; height: 220px;
   bottom: -80px; left: -80px;
   border-radius: 50%;
-  background: radial-gradient(circle, rgba(99,102,241,.09) 0%, transparent 65%);
+  background: radial-gradient(circle, var(--chrome-glow-b) 0%, transparent 65%);
   pointer-events: none;
 }
 
@@ -88,8 +82,8 @@
 .ds-nav-section:first-child { margin-top: 4px; }
 
 .ds-nav-section-title {
-  font-size: 8.5px;
-  font-weight: 700;
+  font-size: var(--fs-2xs);
+  font-weight: 600;
   letter-spacing: 1px;
   text-transform: uppercase;
   color: rgba(180,210,240,.35);
@@ -101,7 +95,7 @@
   align-items: center;
   padding: 9px 14px;
   border-radius: 8px;
-  font-size: 12.5px;
+  font-size: var(--fs-base);
   font-weight: 500;
   color: rgba(200,220,240,.62);
   text-decoration: none;
@@ -123,7 +117,7 @@
 .ds-nav-link.active {
   background: rgba(255,255,255,.11);
   color: #fff;
-  font-weight: 700;
+  font-weight: 600;
 }
 /* left accent bar on active */
 .ds-nav-link.active::before {
@@ -170,8 +164,8 @@
   color: #fff;
   display: grid;
   place-items: center;
-  font-size: 13px;
-  font-weight: 800;
+  font-size: var(--fs-base);
+  font-weight: 700;
   flex-shrink: 0;
   border: 1.5px solid rgba(255,255,255,.15);
 }
@@ -183,8 +177,8 @@
   gap: 1px;
 }
 .ds-user-name {
-  font-size: 12px;
-  font-weight: 700;
+  font-size: var(--fs-sm);
+  font-weight: 600;
   color: rgba(255,255,255,.88);
   white-space: nowrap;
   overflow: hidden;
@@ -192,7 +186,7 @@
   line-height: 1.3;
 }
 .ds-user-role {
-  font-size: 9.5px;
+  font-size: var(--fs-2xs);
   color: rgba(180,210,240,.4);
   font-weight: 400;
 }
@@ -244,8 +238,8 @@
 /* ── Topbar ── */
 .ds-topbar {
   height: 54px;
-  background: #fff;
-  border-bottom: 1px solid #e8eaed;
+  background: var(--surface);
+  border-bottom: 1px solid var(--line);
   display: flex;
   align-items: center;
   padding: 0 28px;
@@ -258,18 +252,18 @@
   display: flex;
   align-items: center;
   gap: 6px;
-  font-size: 11.5px;
-  color: #6b7c88;
+  font-size: var(--fs-sm);
+  color: var(--fg-3);
 }
 .ds-topbar-breadcrumb a {
-  color: #6b7c88;
+  color: var(--fg-3);
   font-weight: 600;
   text-decoration: none;
   transition: color .15s;
 }
-.ds-topbar-breadcrumb a:hover { color: #0b1f35; }
-.ds-topbar-sep     { color: #c0ccd4; font-size: 9px; }
-.ds-topbar-current { color: #0b1f35; font-weight: 700; }
+.ds-topbar-breadcrumb a:hover { color: var(--fg-1); }
+.ds-topbar-sep     { color: var(--fg-5); font-size: var(--fs-2xs); }
+.ds-topbar-current { color: var(--fg-1); font-weight: 600; }
 
 .ds-topbar-right {
   display: flex;
@@ -298,31 +292,31 @@
   display: flex;
   align-items: center;
   gap: 6px;
-  font-size: 10.5px;
-  color: #9aabb5;
+  font-size: var(--fs-xs);
+  color: var(--fg-4);
   margin-bottom: 7px;
 }
-.ds-page-eyebrow a { color: #9aabb5; font-weight: 600; text-decoration: none; }
-.ds-page-eyebrow a:hover { color: #0b1f35; }
+.ds-page-eyebrow a { color: var(--fg-4); font-weight: 600; text-decoration: none; }
+.ds-page-eyebrow a:hover { color: var(--fg-1); }
 .ds-page-title {
-  font-size: 24px;
-  font-weight: 800;
-  color: #0b1f35;
+  font-size: var(--fs-3xl);
+  font-weight: 700;
+  color: var(--fg-1);
   line-height: 1.2;
 }
 .ds-page-sub {
-  font-size: 12.5px;
-  color: #6b7c88;
+  font-size: var(--fs-base);
+  color: var(--fg-3);
   margin-top: 5px;
   line-height: 1.65;
 }
 
 /* ── Generic card ── */
 .ds-card {
-  background: #fff;
-  border: 1px solid #e8eaed;
+  background: var(--surface);
+  border: 1px solid var(--line);
   border-radius: 12px;
-  box-shadow: 0 1px 6px rgba(13,34,52,.05);
+  box-shadow: 0 1px 6px rgba(var(--shadow-rgb),.05);
   overflow: hidden;
 }
 .ds-card-header {
@@ -333,13 +327,13 @@
   gap: 12px;
 }
 .ds-card-title {
-  font-size: 14px;
-  font-weight: 800;
-  color: #0b1f35;
+  font-size: var(--fs-md);
+  font-weight: 700;
+  color: var(--fg-1);
 }
 .ds-card-sub {
-  font-size: 11px;
-  color: #6b7c88;
+  font-size: var(--fs-xs);
+  color: var(--fg-3);
   margin-top: 2px;
 }
 .ds-card-body { padding: 20px 22px; }
@@ -354,10 +348,10 @@
   gap: 7px;
   text-align: center;
 }
-.ds-empty-emoji { font-size: 26px; opacity: .22; }
+.ds-empty-emoji { font-size: var(--fs-3xl); opacity: .22; }
 .ds-empty-text  {
-  font-size: 11.5px;
-  color: #9aabb5;
+  font-size: var(--fs-sm);
+  color: var(--fg-4);
   font-weight: 500;
 }
 

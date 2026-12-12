@@ -1,5 +1,6 @@
 import { Link, useNavigate } from 'react-router-dom'
 import { CapstoneLogotype } from '../components/ui/CapstoneLogotype'
+import { ThemeToggle } from '../components/ui/ThemeToggle'
 import './NotFoundPage.css'
 
 export function NotFoundPage() {
@@ -14,7 +15,8 @@ export function NotFoundPage() {
 
       {/* Logo */}
       <div className="nf-logo">
-        <CapstoneLogotype variant="white" height={36} />
+        <CapstoneLogotype variant="white" height={38} />
+        <ThemeToggle tone="glass" />
       </div>
 
       {/* Content */}

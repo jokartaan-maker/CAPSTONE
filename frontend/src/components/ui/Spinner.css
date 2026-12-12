@@ -1,135 +1,133 @@
 /* ============================================================
-   Spinner — page | inline | overlay
+   Spinner — page | inline | overlay   (light + dark)
+   The `.ld-*` loader is shared with the boot splash in index.html
    ============================================================ */
 
 /* ══════════════════════════════════════
    PAGE VARIANT — full branded screen
 ══════════════════════════════════════ */
-.sp-page {
+.ld-screen {
   position: fixed;
   inset: 0;
   z-index: 9999;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  background:
+    radial-gradient(60% 50% at 85% 0%,  rgba(var(--brand-rgb), .16) 0%, transparent 70%),
+    radial-gradient(50% 45% at 10% 100%, rgba(124, 92, 246, .10) 0%, transparent 70%),
+    var(--bg-app);
+  animation: ld-in .3s ease both;
+}
+.ld-screen::before {          /* faint dotted grid */
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(rgba(var(--tint-rgb), .10) 1px, transparent 1.3px) 0 0 / 24px 24px;
+  mask-image: radial-gradient(circle at 50% 45%, #000 0%, transparent 65%);
+  -webkit-mask-image: radial-gradient(circle at 50% 45%, #000 0%, transparent 65%);
+  pointer-events: none;
+}
+
+.ld-stage {
+  position: relative;
   display: flex;
   flex-direction: column;
   align-items: center;
-  justify-content: center;
-  gap: 0;
-  background: linear-gradient(
-    160deg,
-    #0b1f35 0%,
-    #0e2d4f 50%,
-    #071c32 100%
-  );
-  /* subtle blobs */
-  overflow: hidden;
+  text-align: center;
 }
 
-/* blob decorations */
-.sp-page::before,
-.sp-page::after {
+/* orbit: two counter-rotating comet rings around the emblem */
+.ld-orbit {
+  position: relative;
+  width: 112px;
+  height: 112px;
+  display: grid;
+  place-items: center;
+  margin-bottom: 22px;
+}
+.ld-ring {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: conic-gradient(from 0deg, transparent 0 55%, var(--accent) 100%);
+  -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 3px), #000 calc(100% - 2.5px));
+          mask: radial-gradient(farthest-side, transparent calc(100% - 3px), #000 calc(100% - 2.5px));
+  animation: ld-spin 1.15s linear infinite;
+}
+.ld-ring--2 {
+  inset: 12px;
+  opacity: .55;
+  background: conic-gradient(from 180deg, transparent 0 60%, #8b6cf6 100%);
+  animation-duration: 1.8s;
+  animation-direction: reverse;
+}
+.ld-orbit::before {           /* static track */
   content: '';
   position: absolute;
+  inset: 0;
   border-radius: 50%;
-  pointer-events: none;
+  border: 1px solid var(--line);
 }
-.sp-page::before {
-  width: 500px; height: 500px;
-  top: -200px; right: -150px;
-  background: radial-gradient(circle, rgba(59,130,246,.10) 0%, transparent 65%);
+.ld-mark {
+  display: grid;
+  place-items: center;
+  animation: ld-breathe 2.4s ease-in-out infinite;
 }
-.sp-page::after {
-  width: 400px; height: 400px;
-  bottom: -150px; left: -120px;
-  background: radial-gradient(circle, rgba(99,102,241,.08) 0%, transparent 65%);
+.ld-mark .cap-mark-check {
+  animation: ld-check 2.4s ease-in-out infinite;
 }
 
-/* ── Logo lockup ── */
-.sp-page-logo {
-  display: flex;
-  align-items: center;
-  gap: 11px;
-  margin-bottom: 44px;
-  position: relative;
-  z-index: 1;
-  animation: sp-fade-down .55s cubic-bezier(.22,.68,0,1.2) both;
-}
-.sp-page-logo-img {
-  height: 44px;
-  width: auto;
-  filter: brightness(0) invert(1);
-  opacity: .88;
-}
-.sp-page-brand {
+.ld-word {
+  font-family: var(--font-display);
   font-size: 26px;
-  font-weight: 800;
-  color: rgba(255,255,255,.92);
-  letter-spacing: -.3px;
-  font-family: var(--font);
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  color: var(--fg-1);
+  line-height: 1;
+  animation: ld-up .6s .1s both;
 }
 
-/* ── Animated bars ── */
-.sp-bars {
-  display: flex;
-  align-items: flex-end;
-  gap: 5px;
-  height: 36px;
+/* indeterminate progress line */
+.ld-bar {
   position: relative;
-  z-index: 1;
-  margin-bottom: 28px;
-}
-.sp-bar {
-  display: block;
-  width: 4px;
+  width: 168px;
+  height: 3px;
+  margin: 20px 0 16px;
   border-radius: 999px;
-  background: rgba(255,255,255,.75);
-  animation: sp-bounce 1.1s ease-in-out infinite;
-  animation-delay: calc(var(--i) * 0.13s);
-  transform-origin: bottom center;
+  overflow: hidden;
+  background: var(--surface-4);
+  animation: ld-up .6s .18s both;
 }
-/* heights cycle: short → tall → short */
-.sp-bar:nth-child(1) { height: 14px; }
-.sp-bar:nth-child(2) { height: 22px; }
-.sp-bar:nth-child(3) { height: 30px; }
-.sp-bar:nth-child(4) { height: 22px; }
-.sp-bar:nth-child(5) { height: 14px; }
-
-@keyframes sp-bounce {
-  0%, 100% { transform: scaleY(0.45); opacity: .35; }
-  50%       { transform: scaleY(1);   opacity: 1;   }
+.ld-bar span {
+  position: absolute;
+  inset-block: 0;
+  width: 40%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, transparent, var(--accent), #8b6cf6, transparent);
+  animation: ld-slide 1.25s cubic-bezier(.65, 0, .35, 1) infinite;
 }
 
-/* ── Page labels ── */
-.sp-page-label {
+.ld-label {
   font-size: 13px;
   font-weight: 600;
-  color: rgba(200,220,240,.78);
-  letter-spacing: .2px;
-  font-family: var(--font);
+  color: var(--fg-2);
   margin: 0;
-  position: relative;
-  z-index: 1;
-  animation: sp-fade-up .6s .2s both;
+  animation: ld-up .6s .25s both;
 }
-.sp-page-tagline {
-  font-size: 10.5px;
-  color: rgba(180,210,240,.38);
-  font-family: var(--font);
-  letter-spacing: .5px;
-  margin: 8px 0 0;
-  position: relative;
-  z-index: 1;
-  animation: sp-fade-up .6s .35s both;
+.ld-tagline {
+  font-size: 11px;
+  color: var(--fg-4);
+  margin: 6px 0 0;
+  animation: ld-up .6s .32s both;
 }
 
-/* ── Entry animations ── */
-@keyframes sp-fade-down {
-  from { opacity: 0; transform: translateY(-12px); }
-  to   { opacity: 1; transform: translateY(0);     }
-}
-@keyframes sp-fade-up {
-  from { opacity: 0; transform: translateY(8px); }
-  to   { opacity: 1; transform: translateY(0);   }
-}
+@keyframes ld-in      { from { opacity: 0; } to { opacity: 1; } }
+@keyframes ld-spin    { to { transform: rotate(360deg); } }
+@keyframes ld-breathe { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.06); } }
+@keyframes ld-check   { 0%, 15% { stroke-dashoffset: 16; } 45%, 100% { stroke-dashoffset: 0; } }
+@keyframes ld-slide   { from { left: -40%; } to { left: 100%; } }
+@keyframes ld-up      { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
 
 /* ══════════════════════════════════════
    SHARED RING (inline + overlay)
@@ -138,22 +136,20 @@
   display: block;
   border-radius: 50%;
   border-style: solid;
-  border-color: rgba(14,45,79,.12);
-  border-top-color: #0e2d4f;
-  animation: sp-spin .7s linear infinite;
+  border-color: rgba(var(--brand-rgb), .14);
+  border-top-color: var(--accent);
+  border-right-color: var(--accent);
+  animation: ld-spin .75s cubic-bezier(.5, .15, .5, .85) infinite;
   flex-shrink: 0;
 }
 .sp-ring--sm { width: 18px; height: 18px; border-width: 2px;   }
 .sp-ring--md { width: 28px; height: 28px; border-width: 3px;   }
 .sp-ring--lg { width: 44px; height: 44px; border-width: 3.5px; }
 
-@keyframes sp-spin { to { transform: rotate(360deg); } }
-
-/* ── Shared label ── */
 .sp-label {
-  font-size: 11.5px;
+  font-size: 12px;
   font-weight: 600;
-  color: #6b7c88;
+  color: var(--fg-3);
   font-family: var(--font);
 }
 
@@ -171,7 +167,7 @@
 }
 .sp-inline--sm { padding: 24px 12px; gap: 7px; }
 .sp-inline--lg { padding: 56px 16px; gap: 14px; }
-.sp-inline--sm .sp-label { font-size: 10px; }
+.sp-inline--sm .sp-label { font-size: 11px; }
 .sp-inline--lg .sp-label { font-size: 13px; }
 
 /* ══════════════════════════════════════
@@ -183,8 +179,9 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  background: rgba(247,248,250,.82);
-  backdrop-filter: blur(3px);
+  background: var(--glass);
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
   z-index: 50;
   border-radius: inherit;
 }
@@ -197,9 +194,8 @@
 
 /* ── Reduced motion ── */
 @media (prefers-reduced-motion: reduce) {
-  .sp-bar    { animation: none; opacity: .6; }
-  .sp-ring   { animation-duration: 1.4s; }
-  .sp-page-logo,
-  .sp-page-label,
-  .sp-page-tagline { animation: none; opacity: 1; transform: none; }
+  .ld-ring, .ld-mark, .ld-mark .cap-mark-check, .ld-bar span { animation: none; }
+  .ld-bar span { left: 30%; }
+  .ld-word, .ld-bar, .ld-label, .ld-tagline { animation: none; }
+  .sp-ring { animation-duration: 1.6s; }
 }

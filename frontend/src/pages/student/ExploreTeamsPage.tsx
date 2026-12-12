@@ -7,11 +7,14 @@ import { ApiError } from '../../api/client'
 import type { Team, StoreTeamPayload } from '../../types/api'
 import { ideasApi } from '../../api/ideas'
 import type { Idea } from '../../types/api'
-import { CapstoneLogotype } from '../../components/ui/CapstoneLogotype'
+import { HeaderBrand } from '../../components/ui/HeaderBrand'
 import { usePageLoader } from '../../hooks/usePageLoader'
 import { Alert } from '../../components/ui/Alert'
+import { useToastMessage } from '../../components/ui/Toast'
 import { Button } from '../../components/ui/Button'
 
+import { EmptyState } from '../../components/ui/EmptyState'
+import { formatDayMonth } from '../../lib/format'
 /* ── Team card ── */
 function TeamCard({ team, onJoin }: { team: Team; onJoin: (id: number) => void }) {
   const pct = Math.round((team.members / team.capacity) * 100)
@@ -40,7 +43,7 @@ function TeamCard({ team, onJoin }: { team: Team; onJoin: (id: number) => void }
         <span className="et-card-members-count">{team.members} / {team.capacity}</span>
       </div>
       <div className="et-progress-track">
-        <div className="et-progress-fill" style={{ width: `${pct}%`, background: full ? '#c0392b' : '#0b1f35' }} />
+        <div className="et-progress-fill" style={{ width: `${pct}%`, background: full ? 'var(--danger-solid)' : 'var(--primary)' }} />
       </div>
 
       {team.supervisor && (
@@ -54,7 +57,7 @@ function TeamCard({ team, onJoin }: { team: Team; onJoin: (id: number) => void }
 
       <div className="et-card-footer">
         <span className="et-card-date">
-          {new Date(team.created_at).toLocaleDateString('ar-SY', { month:'short', day:'numeric' })}
+          {formatDayMonth(team.created_at)}
         </span>
         {!full && (
           <button className="btn btn-primary et-join-btn" onClick={() => onJoin(team.id)}>
@@ -184,7 +187,7 @@ export function ExploreTeamsPage() {
   const [error,   setError]   = useState('')
   const [search,  setSearch]  = useState('')
   const [showCreate, setShowCreate] = useState(false)
-  const [joinMsg, setJoinMsg] = useState('')
+  const [, setJoinMsg] = useToastMessage()
 
   const load = async (s = '') => {
     setLoading(true); setError('')
@@ -225,7 +228,7 @@ export function ExploreTeamsPage() {
           <span className="db-topbar-sep">/</span>
           <span className="db-topbar-current">استكشاف الفرق</span>
         </div>
-        <CapstoneLogotype height={36} />
+        <HeaderBrand />
       </header>
 
       <div className="db-body">
@@ -238,7 +241,6 @@ export function ExploreTeamsPage() {
           </div>
 
           {error   && <Alert variant="error">{error}</Alert>}
-          {joinMsg && <Alert variant="success">{joinMsg}</Alert>}
 
           <div className="et-toolbar">
             <div className="ideas-search-wrap" style={{flex:1}}>
@@ -270,12 +272,10 @@ export function ExploreTeamsPage() {
               ))}
             </div>
           ) : teams.length === 0 ? (
-            <div className="db-card">
-              <div className="db-empty" style={{padding:'52px 16px'}}>
-                <div className="db-empty-emoji">👥</div>
-                <div className="db-empty-text">لا توجد فرق تطابق بحثك</div>
-              </div>
-            </div>
+            <EmptyState card art={search ? 'search' : 'team'}
+              title={search ? 'لا توجد فرق تطابق بحثك' : 'لا توجد فرق بعد'}
+              text={search ? 'جرّب كلمة أخرى أو امسح البحث لرؤية كل الفرق.' : 'كن أول من يشكّل فريقاً: اختر فكرة معتمدة من بنك الأفكار وأنشئ فريقك عليها.'}
+              action={{ label: 'بنك الأفكار', to: '/student/ideas' }} />
           ) : (
             <div className="et-grid">
               {teams.map(t => <TeamCard key={t.id} team={t} onJoin={handleJoin} />)}

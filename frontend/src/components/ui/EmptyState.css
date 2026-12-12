@@ -1,0 +1,50 @@
+/* ── EmptyState: حالة فارغة موحّدة لكل اللوحات ── */
+.es-card {
+  background: var(--surface); border: 1px solid var(--line);
+  border-radius: var(--r-lg, 12px);
+}
+
+.es {
+  display: flex; flex-direction: column; align-items: center; text-align: center;
+  padding: 44px 20px; gap: 6px;
+}
+.es-compact { padding: 22px 12px; gap: 4px; }
+
+.es-art { width: 108px; height: 108px; margin-bottom: 8px; }
+.es-compact .es-art { width: 72px; height: 72px; margin-bottom: 4px; }
+
+.es-blob  { fill: var(--info-bg); }
+.es-spark { fill: var(--accent); opacity: .45; }
+.es-lines {
+  fill: none; stroke: var(--brand-fg); stroke-width: 2.6;
+  stroke-linecap: round; stroke-linejoin: round;
+}
+.es-lines .es-soft   { stroke: var(--fg-4); }
+.es-lines .es-accent { stroke: var(--accent); stroke-width: 3; }
+.es-lines .es-dot    { fill: var(--accent); stroke: none; }
+.es-lines .es-soft-fill { fill: var(--fg-5); }
+
+.es-title {
+  font-size: var(--fs-md); font-weight: 700; color: var(--fg-1); line-height: 1.5;
+}
+.es-compact .es-title { font-size: var(--fs-sm); }
+
+.es-text {
+  font-size: var(--fs-sm); color: var(--fg-3); line-height: 1.7; max-width: 380px;
+}
+.es-compact .es-text { font-size: var(--fs-xs); }
+
+.es-actions {
+  display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-top: 12px;
+}
+.es-compact .es-actions { margin-top: 8px; }
+.es-btn { font-size: var(--fs-sm); padding: 7px 18px; text-decoration: none; }
+.es-compact .es-btn { font-size: var(--fs-xs); padding: 5px 14px; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .es-art { animation: es-float 5s ease-in-out infinite; }
+  @keyframes es-float {
+    0%, 100% { transform: translateY(0); }
+    50%      { transform: translateY(-4px); }
+  }
+}

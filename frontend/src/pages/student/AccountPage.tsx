@@ -1,5 +1,8 @@
-import { useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react'
-import { Link } from 'react-router-dom'
+import { useEffect, useState, type FormEvent, type ReactNode } from 'react'
+import { Link, useNavigate } from 'react-router-dom'
+import { useNotifications } from '../../context/NotificationsContext'
+import { NotificationRow } from '../../components/ui/NotificationBell'
+import type { AppNotification } from '../../api/notifications'
 import './AccountPage.css'
 import { authApi } from '../../api/auth'
 import { profileApi } from '../../api/profile'
@@ -10,8 +13,9 @@ import { SkillsInput } from '../../components/ui/SkillsInput'
 import { Button } from '../../components/ui/Button'
 import { Alert } from '../../components/ui/Alert'
 import { AccountPageSkeleton } from '../../components/ui/Skeleton'
-import { CapstoneLogotype } from '../../components/ui/CapstoneLogotype'
+import { HeaderBrand } from '../../components/ui/HeaderBrand'
 import { usePageLoader } from '../../hooks/usePageLoader'
+import { toast, useToastMessage } from '../../components/ui/Toast'
 import type { RegisterOptions, StudentProfile, UpdateProfilePayload } from '../../types/api'
 
 const PASS_HINT = '8 أحرف: حرف كبير + صغير + رقم + رمز، وتختلف عن الحالية'
@@ -52,27 +56,6 @@ const getStrength = (p: string) => {
   if (/[^A-Za-z0-9]/.test(p)) s++
   return s
 }
-
-/* ── notifications ── */
-type NotifTone = 'blue' | 'amber' | 'green' | 'slate'
-interface Notif {
-  id: number
-  unread: boolean
-  icon: IconName
-  tone: NotifTone
-  title: string
-  bold?: string
-  file?: string
-  time: string
-}
-
-const INITIAL_NOTIFS: Notif[] = [
-  { id: 1, unread: true,  icon: 'message', tone: 'blue',  title: 'أضافت', bold: 'د. سارة ملاحظتين جديدتين', file: 'ملف Analysis_Report_v2.pdf', time: 'اليوم · 09:30' },
-  { id: 2, unread: true,  icon: 'clock',   tone: 'amber', title: 'موعد تسليم قريب', file: 'تقرير التحليل · متبقٍ 5 أيام', time: 'اليوم · 08:00' },
-  { id: 3, unread: true,  icon: 'task',    tone: 'slate', title: 'أُسندت إليك', bold: 'مهمة جديدة', file: 'تعديل مخطط قاعدة البيانات', time: 'أمس · 13:15' },
-  { id: 4, unread: false, icon: 'done',    tone: 'green', title: 'اكتملت مهمة قاعدة البيانات', time: 'أمس · 13:15' },
-  { id: 5, unread: false, icon: 'users',   tone: 'slate', title: 'انضم عضو جديد إلى', bold: 'فريق «أثر»', time: 'الثلاثاء · 11:00' },
-]
 
 /* ── prefs ── */
 type PrefKey     = 'supervisor' | 'tasks' | 'teams' | 'weekly'
@@ -130,7 +113,7 @@ export function AccountPage() {
   const [skills, setSkills]       = useState<string[]>([])
   const [profErrors, setProfErrors]       = useState<Record<string, string>>({})
   const [profFormError, setProfFormError] = useState('')
-  const [profSuccess, setProfSuccess]     = useState('')
+  const [, setProfSuccess]     = useToastMessage()
   const [saving, setSaving]               = useState(false)
 
   /* ── password state ── */
@@ -143,17 +126,17 @@ export function AccountPage() {
   const [passLoading, setPassLoading]     = useState(false)
 
   /* ── notifications state ── */
-  const [notifs, setNotifs] = useState<Notif[]>(INITIAL_NOTIFS)
+  const notifCtx = useNotifications()
+  const notifs = notifCtx?.items ?? []
+  const navigate = useNavigate()
   const [prefs, setPrefs] = useState<Record<PrefKey, boolean>>({
     supervisor: true, tasks: true, teams: true, weekly: false,
   })
   const [deadlines, setDeadlines] = useState<Record<DeadlineKey, boolean>>({
     week: true, day: true, morning: false,
   })
-  const [prefsSaved, setPrefsSaved] = useState(false)
-  const savedTimer = useRef<ReturnType<typeof setTimeout> | null>(null)
 
-  const unreadCount = notifs.filter(n => n.unread).length
+  const unreadCount = notifCtx?.unreadCount ?? 0
   const strength = getStrength(newPass)
 
   useEffect(() => {
@@ -165,7 +148,6 @@ export function AccountPage() {
       } catch { /* handled by context */ }
       finally { setApiFetched(true) }
     })()
-    return () => { if (savedTimer.current) clearTimeout(savedTimer.current) }
   }, [])
 
   /* profile handlers */
@@ -225,16 +207,13 @@ export function AccountPage() {
   }
 
   /* notifications handlers */
-  const markRead = (id: number) =>
-    setNotifs(list => list.map(n => (n.id === id ? { ...n, unread: false } : n)))
-  const markAllRead = () =>
-    setNotifs(list => list.map(n => ({ ...n, unread: false })))
-
-  const savePrefs = () => {
-    setPrefsSaved(true)
-    if (savedTimer.current) clearTimeout(savedTimer.current)
-    savedTimer.current = setTimeout(() => setPrefsSaved(false), 2500)
+  const markAllRead = () => notifCtx?.markAllRead()
+  const openNotif = (n: AppNotification) => {
+    notifCtx?.markRead(n.id)
+    if (n.url) navigate(n.url)
   }
+
+  const savePrefs = () => toast.success('تم حفظ التفضيلات بنجاح')
 
   /* ── Loading ── */
   if (loading) return <AccountPageSkeleton />
@@ -254,7 +233,7 @@ export function AccountPage() {
           <span className="account-topbar-sep">/</span>
           <span className="account-topbar-current">حسابي والإشعارات</span>
         </nav>
-        <CapstoneLogotype height={36} />
+        <HeaderBrand />
       </header>
 
       {/* ── Scrollable body ── */}
@@ -296,7 +275,6 @@ export function AccountPage() {
                   </div>
                 </div>
 
-                {profSuccess && <Alert variant="success">{profSuccess}</Alert>}
 
                 {!editing ? (
                   <>
@@ -431,7 +409,7 @@ export function AccountPage() {
 
                 <div className={'notif-unread-banner' + (unreadCount === 0 ? ' is-clear' : '')}>
                   {unreadCount > 0 ? (
-                    <span><span className="notif-unread-count">{unreadCount}</span> غير مقروءة · آخر 30 يوماً</span>
+                    <span><span className="notif-unread-count">{unreadCount}</span> غير مقروءة</span>
                   ) : (
                     <span>لا توجد إشعارات غير مقروءة</span>
                   )}
@@ -442,27 +420,15 @@ export function AccountPage() {
                 </div>
 
                 <div className="notif-list">
-                  {notifs.map(n => (
-                    <button key={n.id} type="button"
-                      className={'notif-item' + (n.unread ? ' unread' : '')}
-                      onClick={() => markRead(n.id)}>
-                      <div className="notif-dot-wrap">{n.unread && <div className="notif-dot" />}</div>
-                      <div className={`notif-icon-wrap tone-${n.tone}`}>
-                        <Icon name={n.icon} size={16} />
-                      </div>
-                      <div className="notif-info">
-                        <div className="notif-title">
-                          {n.title}{n.bold ? <> <span>{n.bold}</span></> : null}
-                        </div>
-                        {n.file && <div className="notif-file">{n.file}</div>}
-                        <div className="notif-time">{n.time}</div>
-                      </div>
-                    </button>
-                  ))}
+                  {notifs.length ? notifs.map(n => (
+                    <NotificationRow key={n.id} n={n} onOpen={openNotif} />
+                  )) : (
+                    <div className="notif-empty">{notifCtx?.loading ? 'جارٍ التحميل…' : 'لا توجد إشعارات حالياً'}</div>
+                  )}
                 </div>
 
                 <div className="notif-footer">
-                  <Button type="button" variant="ghost">كل الإشعارات ←</Button>
+                  <Button type="button" variant="ghost" onClick={() => void notifCtx?.refresh()}>تحديث الإشعارات ↻</Button>
                 </div>
               </section>
 
@@ -474,8 +440,6 @@ export function AccountPage() {
                   <div className="notif-email-label">يُرسل إلى البريد الجامعي الموثّق</div>
                   <div className="notif-email-val">{student?.email ?? '—'}</div>
                 </div>
-
-                {prefsSaved && <Alert variant="success">تم حفظ التفضيلات بنجاح</Alert>}
 
                 <div className="notif-pref-group">
                   <div className="notif-pref-group-title">ملاحظات المشرف وقرارات اللجنة</div>

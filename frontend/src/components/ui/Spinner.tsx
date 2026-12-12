@@ -1,5 +1,4 @@
-import React from 'react'
-import capstoneLogo from '../../assets/images/Capstone · شعار بخلفية شفافة.png'
+import { CapstoneMark } from './CapstoneLogotype'
 import './Spinner.css'
 
 export type SpinnerVariant = 'page' | 'inline' | 'overlay'
@@ -13,7 +12,7 @@ interface SpinnerProps {
    */
   variant?: SpinnerVariant
   size?:    SpinnerSize
-  /** النص الظاهر تحت الـ ring — مرره null لإخفائه */
+  /** النص الظاهر تحت الحلقة — مرره null لإخفائه */
   label?: string | null
 }
 
@@ -23,34 +22,21 @@ export function Spinner({
   label   = 'جارٍ التحميل...',
 }: SpinnerProps) {
 
-  /* ── Page variant: full branded loading screen ── */
+  /* ── Page variant: full branded loading screen (same look as the boot splash) ── */
   if (variant === 'page') {
     return (
-      <div className="sp-page" role="status" aria-live="polite" aria-label={label ?? 'جارٍ التحميل'}>
-
-        {/* Logo */}
-        <div className="sp-page-logo">
-          <img src={capstoneLogo} alt="Capstone" className="sp-page-logo-img" />
-          <span className="sp-page-brand">Capstone</span>
+      <div className="ld-screen" role="status" aria-live="polite" aria-label={label ?? 'جارٍ التحميل'}>
+        <div className="ld-stage">
+          <div className="ld-orbit" aria-hidden="true">
+            <span className="ld-ring" />
+            <span className="ld-ring ld-ring--2" />
+            <span className="ld-mark"><CapstoneMark size={56} /></span>
+          </div>
+          <div className="ld-word" dir="ltr">Capstone</div>
+          <div className="ld-bar" aria-hidden="true"><span /></div>
+          {label && <p className="ld-label">{label}</p>}
+          <p className="ld-tagline">منصة إدارة مشاريع التخرج</p>
         </div>
-
-        {/* Animated bars */}
-        <div className="sp-bars" aria-hidden="true">
-          <span className="sp-bar" style={{ '--i': 0 } as React.CSSProperties} />
-          <span className="sp-bar" style={{ '--i': 1 } as React.CSSProperties} />
-          <span className="sp-bar" style={{ '--i': 2 } as React.CSSProperties} />
-          <span className="sp-bar" style={{ '--i': 3 } as React.CSSProperties} />
-          <span className="sp-bar" style={{ '--i': 4 } as React.CSSProperties} />
-        </div>
-
-        {/* Label */}
-        {label !== null && label && (
-          <p className="sp-page-label">{label}</p>
-        )}
-
-        {/* Tagline */}
-        <p className="sp-page-tagline">منصة إدارة مشاريع التخرج</p>
-
       </div>
     )
   }
@@ -61,9 +47,7 @@ export function Spinner({
       <div className="sp-overlay" role="status" aria-live="polite" aria-label={label ?? 'جارٍ التحميل'}>
         <div className="sp-overlay-inner">
           <span className={`sp-ring sp-ring--${size}`} aria-hidden="true" />
-          {label !== null && label && (
-            <span className="sp-label">{label}</span>
-          )}
+          {label && <span className="sp-label">{label}</span>}
         </div>
       </div>
     )
@@ -78,9 +62,7 @@ export function Spinner({
       aria-label={label ?? 'جارٍ التحميل'}
     >
       <span className={`sp-ring sp-ring--${size}`} aria-hidden="true" />
-      {label !== null && label && (
-        <span className="sp-label">{label}</span>
-      )}
+      {label && <span className="sp-label">{label}</span>}
     </span>
   )
 }

@@ -27,11 +27,46 @@ export function toFieldErrors(
   return map
 }
 
-// الـ token يُحفظ في الذاكرة فقط (localStorage منفصل في AuthContext).
-let authToken: string | null = null
+// الـ tokens يُحفظون في الذاكرة فقط (localStorage منفصل في AuthContext).
+// نحتفظ بـ token منفصل لكل من الطالب والمشرف لتجنب تعارض الـ contexts
+export type AuthRole = 'student' | 'supervisor'
 
-export function setAuthToken(token: string | null): void {
-  authToken = token
+const tokens: Record<AuthRole, string | null> = { student: null, supervisor: null }
+
+export function setAuthToken(token: string | null, role: AuthRole = 'student'): void {
+  tokens[role] = token
+}
+
+/** الدور يُستنتج من مسار الـ API نفسه (/supervisor/... أو /student/...)، وليس من صفحة المتصفح. */
+function roleFromPath(path: string): AuthRole {
+  return path.startsWith('/supervisor') ? 'supervisor' : 'student'
+}
+
+/** حدث يُطلق عند رفض الخادم لـ token مُرسَل (401): الـ context المعني يُنهي الجلسة. */
+export const AUTH_EXPIRED_EVENT = 'capstone:auth-expired'
+
+function buildHeaders(path: string, auth: boolean, json: boolean): Record<string, string> {
+  const headers: Record<string, string> = { Accept: 'application/json' }
+  if (json) headers['Content-Type'] = 'application/json'
+  const token = tokens[roleFromPath(path)]
+  if (auth && token) headers.Authorization = `Bearer ${token}`
+  return headers
+}
+
+/** يرمي ApiError إذا كان الرد خطأ، ويُبلغ عن انتهاء الجلسة عند 401 لطلب يحمل token. */
+function handleError(res: Response, data: unknown, path: string, headers: Record<string, string>): void {
+  if (res.ok) return
+  if (res.status === 401 && headers.Authorization) {
+    window.dispatchEvent(new CustomEvent<AuthRole>(AUTH_EXPIRED_EVENT, { detail: roleFromPath(path) }))
+  }
+  const err = (data ?? {}) as ApiErrorResponse
+  throw new ApiError(err.message ?? `حدث خطأ غير متوقع (${res.status})`, res.status, err.errors)
+}
+
+async function parseJson(res: Response): Promise<unknown> {
+  const text = await res.text()
+  if (!text) return null
+  try { return JSON.parse(text) } catch { return null }
 }
 
 interface RequestOptions {
@@ -41,17 +76,43 @@ interface RequestOptions {
   auth?: boolean
 }
 
+/** رفع multipart/form-data (ملفات). المتصفح يضبط Content-Type مع الـ boundary بنفسه. */
+export async function requestForm<T>(path: string, form: FormData): Promise<T> {
+  const headers = buildHeaders(path, true, false)
+  const res = await fetch(`${BASE_URL}${path}`, { method: 'POST', headers, body: form })
+  const data = await parseJson(res)
+  handleError(res, data, path, headers)
+  return data as T
+}
+
+/**
+ * تحميل ملف من endpoint محمي.
+ * رابط <a href> عادي لا يرسل Bearer token فيرجع 401، لذلك نجلب الملف كـ blob ثم نحفظه.
+ * يقبل رابطاً كاملاً من الخادم (download_url) أو مساراً نسبياً مثل /student/submissions/1/download.
+ */
+export async function downloadFile(urlOrPath: string, filename: string): Promise<void> {
+  const pathname = new URL(urlOrPath, window.location.origin).pathname
+  const path = pathname.replace(/^\/api(?=\/)/, '')
+  const headers = buildHeaders(path, true, false)
+
+  const res = await fetch(`${BASE_URL}${path}`, { headers })
+  if (!res.ok) handleError(res, await parseJson(res), path, headers)
+
+  const blobUrl = URL.createObjectURL(await res.blob())
+  const a = document.createElement('a')
+  a.href = blobUrl
+  a.download = filename
+  document.body.appendChild(a)
+  a.click()
+  a.remove()
+  setTimeout(() => URL.revokeObjectURL(blobUrl), 1000)
+}
+
 /** دالة fetch عامة تضيف JSON headers + الـ Bearer token وتحوّل الأخطاء إلى ApiError. */
 export async function request<T>(path: string, opts: RequestOptions = {}): Promise<T> {
   const { method = 'GET', body, auth = true } = opts
 
-  const headers: Record<string, string> = {
-    Accept: 'application/json',
-    'Content-Type': 'application/json',
-  }
-  if (auth && authToken) {
-    headers.Authorization = `Bearer ${authToken}`
-  }
+  const headers = buildHeaders(path, auth, true)
 
   const res = await fetch(`${BASE_URL}${path}`, {
     method,
@@ -59,24 +120,7 @@ export async function request<T>(path: string, opts: RequestOptions = {}): Promi
     body: body !== undefined ? JSON.stringify(body) : undefined,
   })
 
-  const text = await res.text()
-  let data: unknown = null
-  if (text) {
-    try {
-      data = JSON.parse(text)
-    } catch {
-      data = null
-    }
-  }
-
-  if (!res.ok) {
-    const err = (data ?? {}) as ApiErrorResponse
-    throw new ApiError(
-      err.message ?? `حدث خطأ غير متوقع (${res.status})`,
-      res.status,
-      err.errors,
-    )
-  }
-
+  const data = await parseJson(res)
+  handleError(res, data, path, headers)
   return data as T
 }

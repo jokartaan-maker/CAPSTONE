@@ -11,7 +11,7 @@
   height: 100vh;
   overflow: hidden;
   direction: rtl;
-  background: #f0f2f5;
+  background: var(--bg-app);
 }
 
 /* ══════════════════════════════════════
@@ -27,13 +27,9 @@
   overflow: hidden;
 
   /* gradient نظيف بدون صورة */
-  background: linear-gradient(
-    155deg,
-    #0b1f35 0%,
-    #0e2d4f 35%,
-    #0a2642 65%,
-    #071c32 100%
-  );
+  background:
+    radial-gradient(rgba(255,255,255,.06) 1px, transparent 1.2px) 0 0 / 22px 22px,
+    linear-gradient(155deg, var(--chrome-1) 0%, var(--chrome-2) 45%, var(--chrome-3) 100%);
 }
 
 /* ── blob decorations ── */
@@ -45,8 +41,9 @@
   top: -160px;
   right: -140px;
   border-radius: 50%;
-  background: radial-gradient(circle, rgba(59,130,246,0.14) 0%, transparent 68%);
+  background: radial-gradient(circle, var(--chrome-glow-a) 0%, transparent 68%);
   pointer-events: none;
+  animation: al-aurora 14s ease-in-out infinite alternate;
 }
 .al-panel::after {
   content: '';
@@ -56,8 +53,17 @@
   bottom: -100px;
   left: -100px;
   border-radius: 50%;
-  background: radial-gradient(circle, rgba(99,102,241,0.10) 0%, transparent 68%);
+  background: radial-gradient(circle, var(--chrome-glow-b) 0%, transparent 68%);
   pointer-events: none;
+  animation: al-aurora 18s ease-in-out infinite alternate-reverse;
+}
+@keyframes al-aurora {
+  0%   { transform: translate(0, 0) scale(1); }
+  50%  { transform: translate(-40px, 60px) scale(1.15); }
+  100% { transform: translate(30px, 120px) scale(.95); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .al-panel::before, .al-panel::after { animation: none; }
 }
 
 /* ── subtle grid pattern ── */
@@ -92,15 +98,15 @@
 
 .al-panel-title {
   font-size: clamp(26px, 2.8vw, 34px);
-  font-weight: 800;
+  font-weight: 700;
   color: #ffffff;
   line-height: 1.28;
   margin-bottom: 16px;
-  letter-spacing: -0.4px;
+  letter-spacing: 0;
 }
 
 .al-panel-sub {
-  font-size: 13.5px;
+  font-size: var(--fs-md);
   color: rgba(180, 210, 240, 0.72);
   line-height: 1.85;
   font-weight: 400;
@@ -119,7 +125,7 @@
   display: flex;
   align-items: center;
   gap: 12px;
-  font-size: 12.5px;
+  font-size: var(--fs-base);
   color: rgba(190, 215, 240, 0.78);
   font-weight: 400;
 }
@@ -145,7 +151,7 @@
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  font-size: 10.5px;
+  font-size: var(--fs-xs);
   color: rgba(180,210,240,0.45);
   letter-spacing: 0.2px;
 }
@@ -168,7 +174,7 @@
   display: flex;
   flex-direction: column;
   height: 100vh;
-  background: #f7f8fa;
+  background: var(--surface-2);
   direction: rtl;
 }
 
@@ -180,19 +186,22 @@
   justify-content: space-between;
   padding: 0 clamp(24px, 5vw, 60px);
   height: 58px;
-  background: #ffffff;
-  border-bottom: 1px solid #e8eaed;
+  background: var(--surface);
+  border-bottom: 1px solid var(--line);
 }
+.al-topbar-logo { display: inline-flex; text-decoration: none; }
+.al-topbar-logo:hover { text-decoration: none; }
+.al-topbar-end { display: flex; align-items: center; gap: 14px; }
 .al-topbar-year {
-  font-size: 11px;
-  color: #9aabb5;
+  font-size: var(--fs-xs);
+  color: var(--fg-4);
 }
 
-/* ── Scroll area ── */
+/* scrollable area */
 .al-scroll {
   flex: 1;
   overflow-y: auto;
-  overflow-x: hidden;
+  overflow-x: visible;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -202,7 +211,8 @@
 /* ── Form box ── */
 .al-box {
   width: 100%;
-  max-width: 460px;
+  max-width: 500px;
+  overflow: visible;
 }
 
 /* ── Back link wrapper ── */
@@ -212,9 +222,9 @@
 
 /* ── Eyebrow ── */
 .al-eyebrow {
-  font-size: 11px;
+  font-size: var(--fs-xs);
   font-weight: 600;
-  color: #3b7dd8;
+  color: var(--brand-fg);
   letter-spacing: 0.5px;
   text-transform: uppercase;
   margin-bottom: 8px;
@@ -225,8 +235,8 @@
   display: flex;
   align-items: center;
   gap: 6px;
-  font-size: 10px;
-  color: #9aabb5;
+  font-size: var(--fs-2xs);
+  color: var(--fg-4);
   margin-top: 20px;
   justify-content: center;
 }
@@ -236,13 +246,13 @@
 .al-footer-row {
   margin-top: 18px;
   text-align: center;
-  font-size: 12.5px;
-  color: #6b7c88;
+  font-size: var(--fs-base);
+  color: var(--fg-3);
   line-height: 1.8;
 }
 .al-footer-row a {
-  color: #0e2d4f;
-  font-weight: 700;
+  color: var(--fg-1);
+  font-weight: 600;
 }
 .al-footer-row a:hover { text-decoration: underline; }
 
@@ -253,15 +263,15 @@
   align-items: center;
   justify-content: space-between;
   padding: 10px clamp(24px, 5vw, 60px);
-  border-top: 1px solid #e8eaed;
-  background: #ffffff;
-  font-size: 10px;
-  color: #9aabb5;
+  border-top: 1px solid var(--line);
+  background: var(--surface);
+  font-size: var(--fs-2xs);
+  color: var(--fg-4);
   gap: 12px;
 }
 .al-page-footer-links { display: flex; align-items: center; gap: 8px; }
-.al-page-footer a { color: #9aabb5; text-decoration: none; }
-.al-page-footer a:hover { color: #0d2234; text-decoration: underline; }
+.al-page-footer a { color: var(--fg-4); text-decoration: none; }
+.al-page-footer a:hover { color: var(--fg-1); text-decoration: underline; }
 
 /* ══════════════════════════════════════
    RESPONSIVE

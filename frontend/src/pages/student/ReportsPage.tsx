@@ -2,29 +2,62 @@ import { useEffect, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import './ReportsPage.css'
 import { deadlinesApi } from '../../api/deadlines'
-import { ApiError } from '../../api/client'
-import type { Deadline, DeadlineStatus } from '../../types/api'
-import { CapstoneLogotype } from '../../components/ui/CapstoneLogotype'
+import { teamsApi } from '../../api/teams'
+import { ApiError, downloadFile } from '../../api/client'
+import type { Deadline, DeadlineStatus, Submission, TeamReviewStatus } from '../../types/api'
+import { HeaderBrand } from '../../components/ui/HeaderBrand'
 import { usePageLoader } from '../../hooks/usePageLoader'
+import { useToastMessage } from '../../components/ui/Toast'
 import { Alert } from '../../components/ui/Alert'
 
+import { EmptyState } from '../../components/ui/EmptyState'
+import { formatDateTime } from '../../lib/format'
 /* ── Status badge ── */
 function DeadlineBadge({ status, label }: { status: DeadlineStatus; label: string }) {
   const cls: Record<DeadlineStatus, string> = {
-    upcoming:  'rp-badge-upcoming',
-    open:      'rp-badge-open',
-    submitted: 'rp-badge-submitted',
-    graded:    'rp-badge-graded',
-    past:      'rp-badge-past',
-    no_team:   'rp-badge-noteam',
+    not_submitted: 'rp-badge-open',
+    missed:        'rp-badge-past',
+    submitted:     'rp-badge-submitted',
+    late:          'rp-badge-late',
+    graded:        'rp-badge-graded',
+    returned:      'rp-badge-returned',
   }
   return <span className={`rp-badge ${cls[status]}`}>{label}</span>
+}
+
+/* ── قيود الملف (مطابقة لإعدادات الخادم: config/students.php) ── */
+const ALLOWED_EXT = ['pdf', 'docx', 'pptx', 'zip']
+const MAX_MB      = 20
+
+function validateFile(file: File): string | null {
+  const ext = file.name.split('.').pop()?.toLowerCase() ?? ''
+  if (!ALLOWED_EXT.includes(ext)) return `نوع الملف غير مسموح. الأنواع المسموحة: ${ALLOWED_EXT.join('، ')}`
+  if (file.size > MAX_MB * 1024 * 1024) return `حجم الملف يتجاوز ${MAX_MB} ميغابايت`
+  return null
+}
+
+/* ── زر تحميل: يجلب الملف مع الـ token (رابط عادي يرجع 401) ── */
+function DownloadButton({ submission }: { submission: Submission }) {
+  const [busy, setBusy] = useState(false)
+  const [err,  setErr]  = useState('')
+  const onClick = async () => {
+    setBusy(true); setErr('')
+    try {
+      await downloadFile(submission.download_url, submission.original_name)
+    } catch (e) {
+      setErr(e instanceof ApiError ? e.message : 'تعذّر تحميل الملف')
+    } finally { setBusy(false) }
+  }
+  return (
+    <button type="button" className="rp-download-btn" onClick={onClick} disabled={busy} title={err || undefined}>
+      {busy ? 'جارٍ التحميل...' : err ? 'إعادة المحاولة' : 'تحميل'}
+    </button>
+  )
 }
 
 /* ── Days left ── */
 function DaysLeft({ deadline }: { deadline: Deadline }) {
   if (deadline.is_past) return null
-  if (deadline.days_left === null) return null
   if (deadline.days_left === 0)  return <span className="rp-days urgent">اليوم</span>
   if (deadline.days_left <= 3)   return <span className="rp-days urgent">متبقٍ {deadline.days_left} أيام</span>
   return <span className="rp-days">متبقٍ {deadline.days_left} يوماً</span>
@@ -50,7 +83,7 @@ function DeadlineCard({ deadline }: { deadline: Deadline }) {
           <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
             <rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/>
           </svg>
-          {new Date(deadline.due_at).toLocaleDateString('ar-SY', { year:'numeric', month:'long', day:'numeric', hour:'2-digit', minute:'2-digit' })}
+          {formatDateTime(deadline.due_at)}
         </span>
         <DaysLeft deadline={deadline} />
         {deadline.versions_count > 0 && (
@@ -87,22 +120,33 @@ function DeadlineDetail({ id }: { id: number }) {
   const [file,     setFile]     = useState<File | null>(null)
   const [notes,    setNotes]    = useState('')
   const [uploading,setUploading]= useState(false)
-  const [msg,      setMsg]      = useState('')
+  const [,      setMsg]      = useToastMessage()
+  const [teamStatus, setTeamStatus] = useState<TeamReviewStatus | null>(null)
 
   useEffect(() => {
     void (async () => {
       try {
-        const res = await deadlinesApi.show(id)
+        const [res, teamRes] = await Promise.all([deadlinesApi.show(id), teamsApi.myTeam()])
         setDeadline(res.deadline)
+        setTeamStatus(teamRes.team?.status ?? null)
       } catch (err) {
         setError(err instanceof ApiError ? err.message : 'تعذّر التحميل')
       } finally { setLoading(false) }
     })()
   }, [id])
 
+  const pickFile = (f: File | null) => {
+    setMsg('')
+    if (f) {
+      const problem = validateFile(f)
+      if (problem) { setError(problem); setFile(null); return }
+    }
+    setError(''); setFile(f)
+  }
+
   const handleUpload = async () => {
     if (!file) return
-    setUploading(true); setError('')
+    setUploading(true); setError(''); setMsg('')
     try {
       await deadlinesApi.submit(id, file, notes || undefined)
       setMsg('تم رفع الملف بنجاح!')
@@ -136,7 +180,6 @@ function DeadlineDetail({ id }: { id: number }) {
       </button>
 
       {error && <Alert variant="error">{error}</Alert>}
-      {msg   && <Alert variant="success">{msg}</Alert>}
 
       <div className="rp-detail-layout">
         <div className="db-card rp-detail-main">
@@ -152,7 +195,7 @@ function DeadlineDetail({ id }: { id: number }) {
               <div className="rp-detail-meta-row">
                 <span className="rp-detail-label">الموعد النهائي</span>
                 <span className="rp-detail-val">
-                  {new Date(deadline.due_at).toLocaleDateString('ar-SY', { year:'numeric', month:'long', day:'numeric', hour:'2-digit', minute:'2-digit' })}
+                  {formatDateTime(deadline.due_at)}
                 </span>
               </div>
               {deadline.max_score && (
@@ -167,19 +210,56 @@ function DeadlineDetail({ id }: { id: number }) {
               </div>
             </div>
 
-            {/* Upload */}
-            {deadline.accepts_submissions && (
+            {/* آخر تسليم أُعيد للتعديل: سبب المشرف */}
+            {deadline.latest_submission?.is_returned && (
+              <div className="rp-review-box returned">
+                <div className="rp-review-title">أعاد المشرف التسليم للتعديل</div>
+                {deadline.latest_submission.return_reason && (
+                  <div className="rp-review-text">{deadline.latest_submission.return_reason}</div>
+                )}
+                <div className="rp-review-hint">ارفع إصداراً جديداً بعد التعديل.</div>
+              </div>
+            )}
+
+            {/* ملاحظات التقييم */}
+            {deadline.latest_submission?.is_graded && deadline.latest_submission.feedback && (
+              <div className="rp-review-box graded">
+                <div className="rp-review-title">
+                  ملاحظات المشرف{deadline.latest_submission.graded_by ? ` · ${deadline.latest_submission.graded_by}` : ''}
+                </div>
+                <div className="rp-review-text">{deadline.latest_submission.feedback}</div>
+              </div>
+            )}
+
+            {/* Upload: متاح فقط لفريق معتمد من المشرف */}
+            {deadline.accepts_submissions && teamStatus !== 'active' && (
+              <div className="rp-review-box returned">
+                <div className="rp-review-title">رفع التسليمات غير متاح بعد</div>
+                <div className="rp-review-text">
+                  {teamStatus === 'rejected'
+                    ? 'رفض المشرف اعتماد فريقك. راجع صفحة «فريقي» لمعرفة السبب.'
+                    : teamStatus === 'forming'
+                      ? 'فريقك بانتظار اعتماد المشرف، ويمكنك رفع الملفات بعد الاعتماد.'
+                      : 'يجب أن تكون عضواً في فريق معتمد لرفع التسليمات.'}
+                </div>
+              </div>
+            )}
+            {deadline.accepts_submissions && teamStatus === 'active' && (
               <div className="rp-upload-box">
                 <div className="rp-upload-title">رفع ملف جديد</div>
                 <label className="rp-file-label">
                   <input type="file" className="rp-file-input"
-                    onChange={e => setFile(e.target.files?.[0] ?? null)} />
+                    accept={ALLOWED_EXT.map(e => '.' + e).join(',')}
+                    onChange={e => { pickFile(e.target.files?.[0] ?? null); e.target.value = '' }} />
                   <div className="rp-file-drop">
                     <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
                       <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
                       <polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/>
                     </svg>
                     {file ? file.name : 'اضغط لاختيار ملف أو اسحب وأفلت'}
+                  </div>
+                  <div className="rp-file-hint">
+                    الأنواع المسموحة: {ALLOWED_EXT.join('، ')} · الحد الأقصى {MAX_MB} ميغابايت
                   </div>
                 </label>
                 <textarea className="control no-icon" rows={2}
@@ -202,14 +282,13 @@ function DeadlineDetail({ id }: { id: number }) {
                       <span className="rp-version-name">{v.original_name}</span>
                       <span className="rp-version-size">{v.size_label}</span>
                       {v.is_late && <span className="rp-late-badge">متأخر</span>}
+                      {v.is_returned && <span className="rp-late-badge">مُعاد للتعديل</span>}
                     </div>
                     <div className="rp-version-right">
                       {v.is_graded && v.grade !== null && (
                         <span className="rp-grade-badge">{v.grade} / {deadline.max_score}</span>
                       )}
-                      <a href={v.download_url} className="rp-download-btn" target="_blank" rel="noreferrer">
-                        تحميل
-                      </a>
+                      <DownloadButton submission={v} />
                     </div>
                   </div>
                 ))}
@@ -255,7 +334,7 @@ export function ReportsPage() {
           <Link to="/student/reports">التقارير والملفات</Link>
           {id && <><span className="db-topbar-sep">/</span><span className="db-topbar-current">تفاصيل التسليم</span></>}
         </div>
-        <CapstoneLogotype height={36} />
+        <HeaderBrand />
       </header>
 
       <div className="db-body">
@@ -282,22 +361,12 @@ export function ReportsPage() {
               ))}
             </div>
           ) : !hasTeam ? (
-            <div className="db-card">
-              <div className="db-empty" style={{padding:'52px 16px'}}>
-                <div className="db-empty-emoji">📁</div>
-                <div className="db-empty-text">لا توجد مواعيد تسليم — انضم لفريق أولاً</div>
-                <Link to="/student/teams/explore" className="btn btn-primary" style={{marginTop:14}}>
-                  استكشاف الفرق
-                </Link>
-              </div>
-            </div>
+            <EmptyState card art="team" title="انضم لفريق أولاً"
+              text="مواعيد التسليم ورفع الملفات متاحة لأعضاء الفرق فقط."
+              action={{ label: 'استكشاف الفرق', to: '/student/teams/explore' }} />
           ) : deadlines.length === 0 ? (
-            <div className="db-card">
-              <div className="db-empty" style={{padding:'52px 16px'}}>
-                <div className="db-empty-emoji">📁</div>
-                <div className="db-empty-text">لا توجد مواعيد تسليم بعد</div>
-              </div>
-            </div>
+            <EmptyState card art="files" title="لا توجد مواعيد تسليم بعد"
+              text="ستظهر هنا مراحل التسليم عندما تضيفها إدارة المشاريع لهذا الفصل." />
           ) : (
             <div className="rp-list">
               {deadlines.map(d => <DeadlineCard key={d.id} deadline={d} />)}

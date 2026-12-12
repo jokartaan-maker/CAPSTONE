@@ -6,7 +6,7 @@ import {
   type ReactNode,
 } from 'react'
 import { authApi } from '../api/auth'
-import { setAuthToken } from '../api/client'
+import { AUTH_EXPIRED_EVENT, setAuthToken, type AuthRole } from '../api/client'
 import type { Student } from '../types/api'
 
 const TOKEN_KEY = 'capstone_student_token'
@@ -30,7 +30,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   // ضبط الـ token في عميل HTTP فوراً
   useEffect(() => {
-    setAuthToken(token)
+    setAuthToken(token, 'student')
   }, [token])
 
   // عند وجود token محفوظ: نتحقق من صحته عبر /me
@@ -50,7 +50,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         // token غير صالح/منتهي → نمسحه
         if (active) {
           localStorage.removeItem(TOKEN_KEY)
-          setAuthToken(null)
+          setAuthToken(null, 'student')
           setToken(null)
           setStudent(null)
         }
@@ -66,9 +66,23 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     return () => { active = false }
   }, [token])
 
+  // الخادم رفض الـ token أثناء الاستخدام (انتهت صلاحيته أو سُحب) → نُنهي الجلسة محلياً،
+  // فيحوّل ProtectedRoute المستخدم لصفحة الدخول
+  useEffect(() => {
+    const onExpired = (e: Event) => {
+      if ((e as CustomEvent<AuthRole>).detail !== 'student') return
+      localStorage.removeItem(TOKEN_KEY)
+      setAuthToken(null, 'student')
+      setToken(null)
+      setStudent(null)
+    }
+    window.addEventListener(AUTH_EXPIRED_EVENT, onExpired)
+    return () => window.removeEventListener(AUTH_EXPIRED_EVENT, onExpired)
+  }, [])
+
   const setSession = (newToken: string, newStudent: Student) => {
     localStorage.setItem(TOKEN_KEY, newToken)
-    setAuthToken(newToken)
+    setAuthToken(newToken, 'student')
     setToken(newToken)
     setStudent(newStudent)
   }
@@ -85,7 +99,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       // تجاهل أخطاء الشبكة عند تسجيل الخروج
     }
     localStorage.removeItem(TOKEN_KEY)
-    setAuthToken(null)
+    setAuthToken(null, 'student')
     setToken(null)
     setStudent(null)
   }

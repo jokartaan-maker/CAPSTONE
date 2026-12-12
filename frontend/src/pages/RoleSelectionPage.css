@@ -7,24 +7,24 @@
   margin-bottom: 22px;
 }
 .role-intro-eyebrow {
-  font-size: 11px;
+  font-size: var(--fs-xs);
   font-weight: 600;
-  color: #3b7dd8;
+  color: var(--brand-fg);
   letter-spacing: 0.5px;
   text-transform: uppercase;
   margin-bottom: 7px;
 }
 .role-intro h1 {
   font-size: clamp(22px, 2.8vw, 28px);
-  font-weight: 800;
-  color: #0d2234;
-  letter-spacing: -0.3px;
+  font-weight: 700;
+  color: var(--fg-1);
+  letter-spacing: 0;
   margin-bottom: 6px;
   line-height: 1.2;
 }
 .role-intro p {
-  font-size: 12.5px;
-  color: #6b7c88;
+  font-size: var(--fs-base);
+  color: var(--fg-3);
   line-height: 1.75;
 }
 
@@ -39,8 +39,8 @@
 /* ── Role card ── */
 .role-card {
   position: relative;
-  background: #fff;
-  border: 1.5px solid #e2e7ec;
+  background: var(--surface);
+  border: 1.5px solid var(--line);
   border-radius: 12px;
   padding: 16px;
   cursor: pointer;
@@ -52,17 +52,17 @@
   outline: none;
 }
 .role-card:hover {
-  border-color: #b0bfc9;
-  box-shadow: 0 4px 16px rgba(13,34,52,.07);
+  border-color: var(--line-strong);
+  box-shadow: 0 4px 16px rgba(var(--shadow-rgb),.07);
 }
 .role-card:focus-visible {
-  box-shadow: 0 0 0 3px rgba(59,125,216,.25);
-  border-color: #3b7dd8;
+  box-shadow: 0 0 0 3px rgba(var(--brand-rgb),.25);
+  border-color: var(--primary-hover);
 }
 .role-card.selected {
-  border-color: #0d2234;
-  background: #f4f7fb;
-  box-shadow: 0 4px 18px rgba(13,34,52,.10);
+  border-color: var(--primary);
+  background: var(--surface-2);
+  box-shadow: 0 4px 18px rgba(var(--shadow-rgb),.10);
 }
 
 /* top row: icon right, radio left */
@@ -78,23 +78,23 @@
   width: 36px;
   height: 36px;
   border-radius: 9px;
-  background: #eef2f6;
+  background: var(--surface-3);
   display: grid;
   place-items: center;
   flex-shrink: 0;
   transition: background .18s;
 }
 .role-card.selected .role-card-icon {
-  background: #dde6f0;
+  background: var(--surface-4);
 }
 .role-card-icon img {
   width: 17px;
   height: 17px;
   object-fit: contain;
-  filter: brightness(0) opacity(0.55);
+  filter: var(--icon-filter) opacity(0.55);
 }
 .role-card.selected .role-card-icon img {
-  filter: brightness(0) opacity(0.85);
+  filter: var(--icon-filter) opacity(0.85);
 }
 
 /* radio dot */
@@ -102,21 +102,21 @@
   width: 16px;
   height: 16px;
   border-radius: 50%;
-  border: 1.5px solid #c8d2da;
+  border: 1.5px solid var(--line-strong);
   display: grid;
   place-items: center;
   flex-shrink: 0;
   transition: border-color .18s, background .18s;
 }
 .role-card.selected .role-radio {
-  border-color: #0d2234;
-  background: #0d2234;
+  border-color: var(--primary);
+  background: var(--primary);
 }
 .role-radio-dot {
   width: 6px;
   height: 6px;
   border-radius: 50%;
-  background: #fff;
+  background: var(--surface);
   opacity: 0;
   transition: opacity .15s;
 }
@@ -124,15 +124,15 @@
 
 /* copy */
 .role-card-copy h3 {
-  font-size: 13px;
-  font-weight: 700;
-  color: #0d2234;
+  font-size: var(--fs-base);
+  font-weight: 600;
+  color: var(--fg-1);
   margin-bottom: 4px;
   text-align: right;
 }
 .role-card-copy p {
-  font-size: 10.5px;
-  color: #6b7c88;
+  font-size: var(--fs-xs);
+  color: var(--fg-3);
   line-height: 1.6;
   text-align: right;
 }
@@ -143,15 +143,15 @@
   text-align: right;
 }
 .role-card-register a {
-  font-size: 10px;
+  font-size: var(--fs-2xs);
   font-weight: 600;
-  color: #1a4a73;
+  color: var(--brand-fg);
   text-decoration: none;
   border-bottom: 1px solid transparent;
   transition: border-color .15s;
 }
 .role-card-register a:hover {
-  border-color: #1a4a73;
+  border-color: var(--primary-hover);
   text-decoration: none;
 }
 
@@ -165,26 +165,26 @@
   display: flex;
   align-items: flex-start;
   gap: 7px;
-  font-size: 10.5px;
-  color: #6b7c88;
+  font-size: var(--fs-xs);
+  color: var(--fg-3);
   line-height: 1.65;
   margin-bottom: 10px;
   padding: 10px 12px;
-  background: #f4f7fb;
+  background: var(--surface-2);
   border-radius: 8px;
-  border: 1px solid #e2e7ec;
+  border: 1px solid var(--line);
 }
 .role-footer-note img {
   flex-shrink: 0;
   margin-top: 1px;
   opacity: 0.45;
-  filter: brightness(0);
+  filter: var(--icon-filter);
 }
 
 /* ── Year note ── */
 .role-year-note {
-  font-size: 10px;
-  color: #9aabb5;
+  font-size: var(--fs-2xs);
+  color: var(--fg-4);
   text-align: center;
   padding-top: 4px;
 }

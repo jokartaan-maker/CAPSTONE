@@ -237,7 +237,7 @@ export function ForgotPasswordPage() {
               <button
                 type="button"
                 className="btn btn-ghost"
-                style={{ fontSize: 12, padding: '6px 10px', minHeight: 'unset' }}
+                style={{ fontSize: 'var(--fs-sm)', padding: '6px 10px', minHeight: 'unset' }}
                 onClick={() => { setStep('email'); setOtp(''); setErrors({}) }}
               >
                 ← تعديل البريد
@@ -245,7 +245,7 @@ export function ForgotPasswordPage() {
               <button
                 type="button"
                 className="btn btn-ghost"
-                style={{ fontSize: 12, padding: '6px 10px', minHeight: 'unset', gap: 5 }}
+                style={{ fontSize: 'var(--fs-sm)', padding: '6px 10px', minHeight: 'unset', gap: 5 }}
                 onClick={onResend}
                 disabled={submitting}
               >

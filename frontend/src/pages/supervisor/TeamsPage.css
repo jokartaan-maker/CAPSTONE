@@ -1,0 +1,34 @@
+/* TeamsPage */
+.sup-toolbar { display: flex; align-items: center; gap: 10px; margin-bottom: 14px; flex-wrap: wrap; }
+
+.sup-teams-grid { display: grid; grid-template-columns: repeat(3,1fr); gap: 14px; }
+
+.sup-team-card {
+  background: var(--surface); border: 1px solid var(--line); border-radius: 12px;
+  padding: 18px 20px; display: flex; flex-direction: column; gap: 10px;
+  box-shadow: 0 1px 4px rgba(var(--shadow-rgb),.04);
+  transition: box-shadow .18s, transform .18s;
+}
+.sup-team-card:hover { box-shadow: 0 6px 20px rgba(var(--shadow-rgb),.09); transform: translateY(-1px); }
+
+.sup-team-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; }
+.sup-team-name { font-size: var(--fs-lg); font-weight: 700; color: var(--fg-1); }
+.sup-team-idea { font-size: var(--fs-xs); color: var(--fg-3); margin-top: 2px; }
+.sup-team-field {
+  font-size: var(--fs-xs); font-weight: 600; color: var(--brand-fg);
+  background: var(--info-bg); border: 1px solid var(--info-line);
+  border-radius: 999px; padding: 2px 10px; width: fit-content;
+}
+.sup-team-meta-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: var(--fs-xs); color: var(--fg-4); }
+.sup-notes-warn { font-size: var(--fs-xs); font-weight: 600; color: var(--danger-fg); }
+.sup-team-footer { display: flex; align-items: center; justify-content: space-between; padding-top: 10px; border-top: 1px solid var(--line-soft); gap: 8px; }
+
+/* badges */
+.sup-badge { font-size: var(--fs-2xs); font-weight: 600; padding: 2px 10px; border-radius: 999px; flex-shrink: 0; }
+.sup-badge-active   { background: var(--success-bg); color: var(--success-fg); border: 1px solid var(--success-line); }
+.sup-badge-forming  { background: var(--warning-bg); color: var(--warning-fg); border: 1px solid var(--warning-line); }
+.sup-badge-rejected { background: var(--danger-bg); color: var(--danger-fg); border: 1px solid var(--danger-line); }
+.sup-badge-closed   { background: var(--surface-2); color: var(--fg-4); border: 1px solid var(--line); }
+
+@media (max-width: 1050px) { .sup-teams-grid { grid-template-columns: repeat(2,1fr); } }
+@media (max-width: 680px)  { .sup-teams-grid { grid-template-columns: 1fr; } }
