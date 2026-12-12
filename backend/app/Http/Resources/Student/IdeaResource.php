@@ -16,6 +16,9 @@ class IdeaResource extends JsonResource
             'title'            => $this->title,
             'field'            => $this->field,
             'status'           => $this->status,
+            'status_label'     => $this->statusLabel(),
+            // أسباب الرفض من أصوات اللجنة (بدون أسماء المصوّتين)، تظهر في "أفكاري المقترحة"
+            'rejection_reasons' => $this->rejectionReasons(),
             'supervisor'       => $this->supervisor?->name,
             'supervisor_email' => $this->supervisor?->email,
             'supervisor_title' => $this->supervisor

@@ -4,6 +4,7 @@ namespace Database\Seeders;
 
 use App\Models\AcademicTerm;
 use App\Models\Idea;
+use App\Models\Student;
 use App\Models\Supervisor;
 use Illuminate\Database\Seeder;
 
@@ -17,6 +18,10 @@ class IdeaSeeder extends Seeder
         $khaled = Supervisor::where('email', 'k.ismail@aspu.edu.sy')->firstOrFail();
         $sara   = Supervisor::where('email', 's.alhassan@aspu.edu.sy')->firstOrFail();
         $mazen  = Supervisor::where('email', 'm.daher@aspu.edu.sy')->firstOrFail();
+
+        // الطالب الذي اقترح الأفكار التجريبية (لاختبار مراجعة اللجنة)
+        // محمد هو الطالب الوحيد الموجود قبل هذا الـ Seeder، والباقون يُنشؤون في TeamSeeder
+        $mohamad = Student::where('email', 'mohamad@aspu.edu.sy')->firstOrFail();
 
         $ideas = [
             // ---------- معتمدة في الفصل الحالي (يراها الطالب) ----------
@@ -93,21 +98,52 @@ class IdeaSeeder extends Seeder
                 'approved_at' => '2026-10-05',
             ],
 
-            // ---------- لا يجب أن يراها الطالب في بنك الأفكار ----------
+            // ---------- مقترحة من طلاب (لا تظهر في بنك الأفكار) ----------
+            // صوت واحد بالموافقة (د. هبة) ← تحتاج صوتاً آخر
             [
-                'code' => 'IDEA-007', 'status' => 'pending', 'term' => $current, 'supervisor' => null,
+                'code' => 'IDEA-007', 'status' => 'pending', 'term' => $current, 'supervisor' => $mazen,
+                'proposer' => $mohamad,
                 'title' => 'تطبيق لحجز ملاعب كرة القدم',
                 'field' => 'هندسة البرمجيات',
-                'description' => 'فكرة قيد المراجعة من اللجنة العلمية.',
+                'description' => 'تطبيق يعرض الملاعب المتاحة في المدينة وأوقاتها الشاغرة، ويتيح الحجز والدفع المسبق وتقييم الملاعب بعد اللعب.',
+                'problem' => 'الحجز يتم بالهاتف ويتكرر حجز نفس الوقت لأكثر من فريق.',
+                'features' => ['عرض الملاعب على الخريطة', 'حجز الأوقات الشاغرة', 'تقييم الملاعب'],
+                'requirements' => ['حساب لصاحب الملعب', 'إشعارات تذكير بالموعد'],
+                'tech_stack' => ['Laravel', 'React', 'MySQL'],
+                'tags' => ['Laravel', 'React'],
                 'approved_at' => null,
             ],
+            // صوتا رفض ← مرفوضة
             [
-                'code' => 'IDEA-008', 'status' => 'rejected', 'term' => $current, 'supervisor' => null,
+                'code' => 'IDEA-008', 'status' => 'rejected', 'term' => $current, 'supervisor' => $khaled,
+                'proposer' => $mohamad,
                 'title' => 'آلة حاسبة علمية',
                 'field' => 'هندسة البرمجيات',
-                'description' => 'فكرة مرفوضة لأنها بسيطة جداً لمشروع تخرج.',
+                'description' => 'آلة حاسبة علمية تدعم الدوال المثلثية واللوغاريتمية والمصفوفات مع حفظ سجل العمليات.',
+                'problem' => 'الحاجة لآلة حاسبة علمية على الحاسوب.',
+                'features' => ['العمليات العلمية', 'سجل العمليات'],
+                'requirements' => ['واجهة بسيطة'],
+                'tech_stack' => ['C#'],
+                'tags' => ['C#'],
+                'approved_at' => null,
+                'reviewed_at' => '2026-11-20 10:00:00',
+            ],
+            // بلا أصوات بعد
+            [
+                'code' => 'IDEA-010', 'status' => 'pending', 'term' => $current, 'supervisor' => $sara,
+                'proposer' => $mohamad,
+                'title' => 'منصة متابعة التدريب الصيفي للطلاب',
+                'field' => 'نظم المعلومات',
+                'description' => 'منصة تربط الطلاب بجهات التدريب الصيفي، وتتيح للمشرف الأكاديمي متابعة الحضور والتقارير الأسبوعية وتقييم جهة التدريب.',
+                'problem' => 'متابعة التدريب ورقية ولا يعرف القسم حالة الطلاب أثناء التدريب.',
+                'features' => ['التقديم على فرص التدريب', 'تقارير أسبوعية', 'تقييم جهة التدريب'],
+                'requirements' => ['حسابات للطلاب والجهات والمشرفين'],
+                'tech_stack' => ['Laravel', 'Vue', 'MySQL'],
+                'tags' => ['Laravel', 'Vue'],
                 'approved_at' => null,
             ],
+
+            // ---------- لا يجب أن يراها الطالب في بنك الأفكار ----------
             [
                 'code' => 'IDEA-009', 'status' => 'approved', 'term' => $previous, 'supervisor' => $khaled,
                 'title' => 'نظام إدارة المكتبة الجامعية',
@@ -134,7 +170,9 @@ class IdeaSeeder extends Seeder
                     'status'           => $idea['status'],
                     'academic_term_id' => $idea['term']->id,
                     'supervisor_id'    => $idea['supervisor']?->id,
+                    'proposed_by_student_id' => ($idea['proposer'] ?? null)?->id,
                     'approved_at'      => $idea['approved_at'],
+                    'reviewed_at'      => $idea['reviewed_at'] ?? $idea['approved_at'],
                 ],
             );
         }

@@ -55,7 +55,7 @@ class IdeaController extends Controller
                 $q->where(fn ($q) => $q->approved()->inCurrentTerm())
                   ->orWhere('proposed_by_student_id', $studentId);
             })
-            ->with(['supervisor', 'academicTerm', 'team.members'])
+            ->with(['supervisor', 'academicTerm', 'team.members', 'votes'])
             ->find($id);
 
         if (! $idea) {
@@ -135,7 +135,7 @@ class IdeaController extends Controller
     {
         $ideas = Idea::query()
             ->where('proposed_by_student_id', $request->user()->id)
-            ->with(['supervisor', 'academicTerm', 'team.members'])
+            ->with(['supervisor', 'academicTerm', 'team.members', 'votes'])
             ->latest()
             ->get();
 

@@ -3,6 +3,7 @@
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\Api\Committee\AuthController as CommitteeAuthController;
+use App\Http\Controllers\Api\Committee\IdeaController as CommitteeIdeaController;
 use App\Http\Controllers\Api\Committee\PasswordResetController as CommitteePasswordResetController;
 use App\Http\Controllers\Api\Committee\ProfileController as CommitteeProfileController;
 use App\Http\Controllers\Api\Student\AuthController;
@@ -215,5 +216,11 @@ Route::prefix('committee')->group(function () {
         Route::get('profile', [CommitteeProfileController::class, 'show']);
         Route::put('profile/password', [CommitteeProfileController::class, 'changePassword'])
             ->middleware('throttle:5,1');
+
+        // مراجعة الأفكار بالتصويت
+        Route::get('ideas', [CommitteeIdeaController::class, 'index']);
+        Route::get('ideas/{id}', [CommitteeIdeaController::class, 'show'])->whereNumber('id');
+        Route::post('ideas/{id}/vote', [CommitteeIdeaController::class, 'vote'])
+            ->whereNumber('id')->middleware('throttle:30,1');
     });
 });
