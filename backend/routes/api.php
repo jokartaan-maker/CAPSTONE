@@ -2,6 +2,9 @@
 
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\Api\Committee\AuthController as CommitteeAuthController;
+use App\Http\Controllers\Api\Committee\PasswordResetController as CommitteePasswordResetController;
+use App\Http\Controllers\Api\Committee\ProfileController as CommitteeProfileController;
 use App\Http\Controllers\Api\Student\AuthController;
 use App\Http\Controllers\Api\Student\DashboardController;
 use App\Http\Controllers\Api\Student\DeadlineController;
@@ -182,5 +185,35 @@ Route::prefix('supervisor')->group(function () {
             ->whereNumber('teamId')->middleware('throttle:30,1');
         Route::patch('tasks/{id}', [SupervisorTaskController::class, 'update'])->whereNumber('id');
         Route::delete('tasks/{id}', [SupervisorTaskController::class, 'destroy'])->whereNumber('id');
+    });
+});
+
+// =========================================================================
+//  اللجنة
+// =========================================================================
+Route::prefix('committee')->group(function () {
+    // عام: أي زائر (لا يوجد تسجيل: الإدارة تنشئ الحسابات)
+    Route::post('login', [CommitteeAuthController::class, 'login'])
+        ->middleware('throttle:5,1');
+
+    // استعادة كلمة المرور بـ OTP
+    Route::post('forgot-password', [CommitteePasswordResetController::class, 'forgot'])
+        ->middleware('throttle:5,1');
+
+    Route::post('verify-otp', [CommitteePasswordResetController::class, 'verifyOtp'])
+        ->middleware('throttle:10,1');
+
+    Route::post('reset-password', [CommitteePasswordResetController::class, 'reset'])
+        ->middleware('throttle:5,1');
+
+    // محمي: يحتاج token عضو لجنة صالح
+    Route::middleware(['auth:sanctum', 'abilities:committee'])->group(function () {
+        Route::get('me', [CommitteeAuthController::class, 'me']);
+        Route::post('logout', [CommitteeAuthController::class, 'logout']);
+
+        // الملف الشخصي (عرض فقط) + تغيير كلمة المرور
+        Route::get('profile', [CommitteeProfileController::class, 'show']);
+        Route::put('profile/password', [CommitteeProfileController::class, 'changePassword'])
+            ->middleware('throttle:5,1');
     });
 });

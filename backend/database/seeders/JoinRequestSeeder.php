@@ -19,8 +19,8 @@ class JoinRequestSeeder extends Seeder
         $team = Team::where('name', 'فريق الذكاء')->firstOrFail();
 
         $items = [
-            ['karam@aspu.edu.sy', 'request',    'مرحباً، لدي خبرة في Python وتعلم الآلة وأرغب بالانضمام لفريقكم'],
-            ['sara@aspu.edu.sy',  'invitation', 'نحتاج مطور Backend في فريقنا، هل تنضم إلينا؟'],
+            ['karam@aspu.edu.sy',   'request',    'مرحباً، لدي خبرة في Python وتعلم الآلة وأرغب بالانضمام لفريقكم'],
+            ['mohamad@aspu.edu.sy', 'invitation', 'نحتاج مطور Backend في فريقنا، هل تنضم إلينا؟'],
         ];
 
         foreach ($items as [$email, $type, $message]) {

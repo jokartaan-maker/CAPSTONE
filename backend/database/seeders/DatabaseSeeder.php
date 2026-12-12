@@ -12,6 +12,7 @@ class DatabaseSeeder extends Seeder
             StudentSeeder::class,
             AcademicTermSeeder::class,   // قبل الأفكار: كل فكرة تحتاج فصلاً
             SupervisorSeeder::class,     // قبل الأفكار: كل فكرة معتمدة لها مشرف
+            CommitteeMemberSeeder::class, // أعضاء لجنة مشاريع التخرج (بدون ارتباط بغيرهم)
             IdeaSeeder::class,
             TeamSeeder::class,           // بعد الأفكار: كل فريق على فكرة
             JoinRequestSeeder::class,    // بعد الفرق: طلبات ودعوات تجريبية
