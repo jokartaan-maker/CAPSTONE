@@ -3,8 +3,10 @@
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\Api\Admin\AuthController as AdminAuthController;
+use App\Http\Controllers\Api\Admin\CommitteeMemberController as AdminCommitteeMemberController;
 use App\Http\Controllers\Api\Admin\PasswordResetController as AdminPasswordResetController;
 use App\Http\Controllers\Api\Admin\ProfileController as AdminProfileController;
+use App\Http\Controllers\Api\Admin\StudentController as AdminStudentController;
 use App\Http\Controllers\Api\Admin\SupervisorController as AdminSupervisorController;
 use App\Http\Controllers\Api\Admin\TermController as AdminTermController;
 use App\Http\Controllers\Api\Committee\AuthController as CommitteeAuthController;
@@ -294,5 +296,20 @@ Route::prefix('admin')->group(function () {
         Route::post('supervisors/{id}/reject', [AdminSupervisorController::class, 'reject'])->whereNumber('id');
         Route::post('supervisors/{id}/activate', [AdminSupervisorController::class, 'activate'])->whereNumber('id');
         Route::post('supervisors/{id}/deactivate', [AdminSupervisorController::class, 'deactivate'])->whereNumber('id');
+
+        // الطلاب
+        Route::get('students', [AdminStudentController::class, 'index']);
+        Route::get('students/{id}', [AdminStudentController::class, 'show'])->whereNumber('id');
+        Route::patch('students/{id}', [AdminStudentController::class, 'update'])->whereNumber('id');
+        Route::post('students/{id}/activate', [AdminStudentController::class, 'activate'])->whereNumber('id');
+        Route::post('students/{id}/deactivate', [AdminStudentController::class, 'deactivate'])->whereNumber('id');
+
+        // أعضاء اللجنة
+        Route::get('committee', [AdminCommitteeMemberController::class, 'index']);
+        Route::post('committee', [AdminCommitteeMemberController::class, 'store']);
+        Route::get('committee/{id}', [AdminCommitteeMemberController::class, 'show'])->whereNumber('id');
+        Route::patch('committee/{id}', [AdminCommitteeMemberController::class, 'update'])->whereNumber('id');
+        Route::post('committee/{id}/activate', [AdminCommitteeMemberController::class, 'activate'])->whereNumber('id');
+        Route::post('committee/{id}/deactivate', [AdminCommitteeMemberController::class, 'deactivate'])->whereNumber('id');
     });
 });

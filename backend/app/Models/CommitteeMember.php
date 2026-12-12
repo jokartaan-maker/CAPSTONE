@@ -47,6 +47,12 @@ class CommitteeMember extends Authenticatable
         return $this->hasMany(IdeaVote::class);
     }
 
+    // تقييماته في العرض النهائي
+    public function presentationEvaluations(): HasMany
+    {
+        return $this->hasMany(PresentationEvaluation::class);
+    }
+
     // ---------- دوال مساعدة ----------
 
     // يستطيع الدخول إذا كان الحساب مفعّلاً
