@@ -13,6 +13,7 @@ use App\Models\SupervisorNote;
 use App\Models\Task;
 use App\Models\Team;
 use App\Models\TeamMember;
+use App\Services\GradeCalculator;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
@@ -73,6 +74,8 @@ class DashboardController extends Controller
             'my_tasks'         => $this->myTasks($student, $team->id),
             'next_deadline'    => $this->nextDeadline($team),
             'notes'            => $this->notes($team->id),
+            // العلامة النهائية: null حتى يعتمدها رئيس اللجنة
+            'final_grade'      => app(GradeCalculator::class)->studentSummary($team, $student->id),
             'alerts'           => [
                 // للقائد: طلبات انضمام تنتظر رده
                 'pending_join_requests' => $isLeader

@@ -109,6 +109,10 @@ class SubmissionController extends Controller
             return $this->fail('أعدت هذا التسليم للتعديل، انتظر إصداراً جديداً من الفريق');
         }
 
+        if ($submission->team->isFinalized()) {
+            return $this->fail('اعتمدت اللجنة العلامات النهائية لهذا الفريق، لا يمكن تعديل التقييم');
+        }
+
         // الحد الأعلى للعلامة = العلامة العظمى للمرحلة
         $max   = $submission->deadline->max_score ?? 100;
         $grade = (float) $request->validated('grade');
@@ -151,6 +155,10 @@ class SubmissionController extends Controller
 
         if ($submission->isReturned()) {
             return $this->fail('التسليم مُعاد للتعديل بالفعل');
+        }
+
+        if ($submission->team->isFinalized()) {
+            return $this->fail('اعتمدت اللجنة العلامات النهائية لهذا الفريق، لا يمكن إعادة التسليم');
         }
 
         $submission->update([

@@ -19,6 +19,8 @@ class Team extends Model
         'status',
         'rejection_reason',
         'reviewed_at',
+        'grades_finalized_at',
+        'grades_finalized_by',
     ];
 
     // أقل عدد أعضاء ليعتمد المشرف الفريق
@@ -27,8 +29,9 @@ class Team extends Model
     protected function casts(): array
     {
         return [
-            'capacity'    => 'integer',
-            'reviewed_at' => 'datetime',
+            'capacity'            => 'integer',
+            'reviewed_at'         => 'datetime',
+            'grades_finalized_at' => 'datetime',
         ];
     }
 
@@ -75,6 +78,24 @@ class Team extends Model
         return $this->hasMany(SupervisorNote::class);
     }
 
+    // تقييمات اللجنة للعرض النهائي
+    public function presentationEvaluations(): HasMany
+    {
+        return $this->hasMany(PresentationEvaluation::class);
+    }
+
+    // العلامات النهائية المعتمدة
+    public function finalGrades(): HasMany
+    {
+        return $this->hasMany(FinalGrade::class);
+    }
+
+    // رئيس اللجنة الذي اعتمد العلامات
+    public function gradesFinalizedBy(): BelongsTo
+    {
+        return $this->belongsTo(CommitteeMember::class, 'grades_finalized_by');
+    }
+
     public function leader(): HasOne
     {
         return $this->hasOne(TeamMember::class)->where('role', 'leader');
@@ -116,6 +137,12 @@ class Team extends Model
         $total = $this->tasks()->count();
 
         return $total === 0 ? 0 : (int) round($this->tasks()->where('status', 'done')->count() * 100 / $total);
+    }
+
+    // هل اعتمد رئيس اللجنة العلامات النهائية؟
+    public function isFinalized(): bool
+    {
+        return $this->grades_finalized_at !== null;
     }
 
     // حالة المراجعة بالعربي

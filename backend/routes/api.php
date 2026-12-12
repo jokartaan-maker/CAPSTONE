@@ -4,12 +4,14 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\Api\Committee\AuthController as CommitteeAuthController;
 use App\Http\Controllers\Api\Committee\DeadlineController as CommitteeDeadlineController;
+use App\Http\Controllers\Api\Committee\EvaluationController as CommitteeEvaluationController;
 use App\Http\Controllers\Api\Committee\IdeaController as CommitteeIdeaController;
 use App\Http\Controllers\Api\Committee\PasswordResetController as CommitteePasswordResetController;
 use App\Http\Controllers\Api\Committee\ProfileController as CommitteeProfileController;
 use App\Http\Controllers\Api\Student\AuthController;
 use App\Http\Controllers\Api\Student\DashboardController;
 use App\Http\Controllers\Api\Student\DeadlineController;
+use App\Http\Controllers\Api\Student\FinalGradeController;
 use App\Http\Controllers\Api\Student\IdeaController;
 use App\Http\Controllers\Api\Student\JoinRequestController;
 use App\Http\Controllers\Api\Student\MyTeamController;
@@ -117,6 +119,9 @@ Route::prefix('student')->group(function () {
         Route::post('team/notes/{id}/replies', [SupervisorNoteController::class, 'reply'])
             ->whereNumber('id')->middleware('throttle:20,1');
         Route::patch('team/notes/{id}/resolve', [SupervisorNoteController::class, 'resolve'])->whereNumber('id');
+
+        // علامتي النهائية (بعد اعتماد اللجنة)
+        Route::get('final-grade', [FinalGradeController::class, 'show']);
     });
 });
 
@@ -230,5 +235,13 @@ Route::prefix('committee')->group(function () {
         Route::post('deadlines', [CommitteeDeadlineController::class, 'store'])->middleware('throttle:30,1');
         Route::patch('deadlines/{id}', [CommitteeDeadlineController::class, 'update'])->whereNumber('id');
         Route::delete('deadlines/{id}', [CommitteeDeadlineController::class, 'destroy'])->whereNumber('id');
+
+        // تقييم العرض النهائي والعلامة النهائية
+        Route::get('evaluations', [CommitteeEvaluationController::class, 'index']);
+        Route::get('evaluations/teams/{teamId}', [CommitteeEvaluationController::class, 'show'])->whereNumber('teamId');
+        Route::post('evaluations/teams/{teamId}', [CommitteeEvaluationController::class, 'evaluate'])
+            ->whereNumber('teamId')->middleware('throttle:30,1');
+        Route::post('evaluations/teams/{teamId}/finalize', [CommitteeEvaluationController::class, 'finalize'])->whereNumber('teamId');
+        Route::post('evaluations/teams/{teamId}/reopen', [CommitteeEvaluationController::class, 'reopen'])->whereNumber('teamId');
     });
 });
