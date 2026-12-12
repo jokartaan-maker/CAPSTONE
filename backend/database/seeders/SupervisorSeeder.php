@@ -68,6 +68,7 @@ class SupervisorSeeder extends Seeder
                 'research_interests'  => [],
                 'max_teams'           => 2,
                 'registration_status' => 'rejected',    // رُفض طلبه
+                'rejection_reason'    => 'الرقم الوظيفي غير مطابق لسجلات الكلية',
             ],
         ];
 
@@ -75,8 +76,10 @@ class SupervisorSeeder extends Seeder
             Supervisor::updateOrCreate(
                 ['email' => $data['email']],
                 $data + [
-                    'password'  => 'Supervisor@2026',
-                    'is_active' => true,
+                    'password'         => 'Supervisor@2026',
+                    'is_active'        => true,
+                    'rejection_reason' => null,
+                    'reviewed_at'      => $data['registration_status'] === 'pending' ? null : now(),
                 ],
             );
         }

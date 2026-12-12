@@ -23,6 +23,8 @@ class Supervisor extends Authenticatable
         'research_interests',
         'max_teams',
         'registration_status',
+        'rejection_reason',
+        'reviewed_at',
         'is_active',
     ];
 
@@ -39,6 +41,7 @@ class Supervisor extends Authenticatable
             'max_teams'          => 'integer',
             'is_active'          => 'boolean',
             'email_verified_at'  => 'datetime',
+            'reviewed_at'        => 'datetime',
         ];
     }
 

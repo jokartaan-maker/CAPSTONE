@@ -73,6 +73,7 @@ class AuthController extends Controller
             return response()->json([
                 'message'             => $this->blockedMessage($supervisor),
                 'registration_status' => $supervisor->registration_status,
+                'rejection_reason'    => $supervisor->rejection_reason,   // سبب رفض الإدارة (إن وُجد)
                 'is_active'           => $supervisor->is_active,
             ], 403);
         }
@@ -114,7 +115,8 @@ class AuthController extends Controller
     {
         return match (true) {
             $supervisor->registration_status === 'pending'  => 'حسابك بانتظار موافقة الإدارة، ستتمكن من الدخول بعد قبول طلب التسجيل',
-            $supervisor->registration_status === 'rejected' => 'تم رفض طلب التسجيل، يرجى التواصل مع الإدارة',
+            $supervisor->registration_status === 'rejected' => 'تم رفض طلب التسجيل'
+                . ($supervisor->rejection_reason ? ': ' . $supervisor->rejection_reason : '، يرجى التواصل مع الإدارة'),
             default                                         => 'الحساب معطّل، يرجى مراجعة الإدارة',
         };
     }

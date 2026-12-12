@@ -5,6 +5,7 @@ use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\Api\Admin\AuthController as AdminAuthController;
 use App\Http\Controllers\Api\Admin\PasswordResetController as AdminPasswordResetController;
 use App\Http\Controllers\Api\Admin\ProfileController as AdminProfileController;
+use App\Http\Controllers\Api\Admin\SupervisorController as AdminSupervisorController;
 use App\Http\Controllers\Api\Admin\TermController as AdminTermController;
 use App\Http\Controllers\Api\Committee\AuthController as CommitteeAuthController;
 use App\Http\Controllers\Api\Committee\DeadlineController as CommitteeDeadlineController;
@@ -284,5 +285,14 @@ Route::prefix('admin')->group(function () {
         Route::patch('terms/{id}', [AdminTermController::class, 'update'])->whereNumber('id');
         Route::post('terms/{id}/activate', [AdminTermController::class, 'activate'])->whereNumber('id');
         Route::delete('terms/{id}', [AdminTermController::class, 'destroy'])->whereNumber('id');
+
+        // المشرفون
+        Route::get('supervisors', [AdminSupervisorController::class, 'index']);
+        Route::get('supervisors/{id}', [AdminSupervisorController::class, 'show'])->whereNumber('id');
+        Route::patch('supervisors/{id}', [AdminSupervisorController::class, 'update'])->whereNumber('id');
+        Route::post('supervisors/{id}/approve', [AdminSupervisorController::class, 'approve'])->whereNumber('id');
+        Route::post('supervisors/{id}/reject', [AdminSupervisorController::class, 'reject'])->whereNumber('id');
+        Route::post('supervisors/{id}/activate', [AdminSupervisorController::class, 'activate'])->whereNumber('id');
+        Route::post('supervisors/{id}/deactivate', [AdminSupervisorController::class, 'deactivate'])->whereNumber('id');
     });
 });
