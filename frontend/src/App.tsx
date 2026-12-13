@@ -1,4 +1,4 @@
-import { Route, Routes } from 'react-router-dom'
+import { Navigate, Route, Routes, useParams } from 'react-router-dom'
 import {
   ProtectedRoute, PublicOnlyRoute, ProtectedSupervisorRoute, PublicOnlySupervisorRoute,
   ProtectedStaffRoute, PublicOnlyStaffRoute,
@@ -62,6 +62,11 @@ import { LegalPage }        from './pages/LegalPage'
 import { RoleSelectionPage }from './pages/RoleSelectionPage'
 import { RoleLoginPage, RoleForgotPasswordPage, RoleResetPasswordPage } from './pages/RoleAuthPages'
 import { StaffProfilePage } from './pages/StaffProfilePage'
+
+/** إشعارات الخادم تفتح /admin/supervisors/{id}، والتفاصيل عندنا نافذة فوق القائمة */
+function SupervisorLink() {
+  return <Navigate to={`/admin/supervisors?id=${useParams().id}`} replace />
+}
 
 export function App() {
   return (
@@ -149,6 +154,7 @@ export function App() {
           <Route element={<StaffLayout role="admin" />}>
             <Route path="/admin/dashboard"   element={<AdminDashboardPage />} />
             <Route path="/admin/supervisors" element={<AdminSupervisorsPage />} />
+            <Route path="/admin/supervisors/:id" element={<SupervisorLink />} />
             <Route path="/admin/students"    element={<AdminStudentsPage />} />
             <Route path="/admin/committee"   element={<AdminCommitteePage />} />
             <Route path="/admin/terms"       element={<AdminTermsPage />} />
