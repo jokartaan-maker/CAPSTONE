@@ -162,6 +162,9 @@ export interface Idea {
   title:             string
   field:             string        // e.g. هندسة البرمجيات
   status:            IdeaStatus
+  status_label:      string
+  rejection_reasons: string[]      // أسباب الرفض من أصوات اللجنة (بدون أسماء)
+  is_mine:           boolean
   supervisor:        string | null // اسم المشرف
   supervisor_email:  string | null
   supervisor_title:  string | null // اللقب العلمي والتخصص
@@ -219,7 +222,7 @@ export interface StoreIdeaPayload {
   features:     string[]
   requirements: string[]
   tech_stack:   string[]
-  supervisor_id?: number
+  supervisor_id: number   // إجباري في StoreIdeaRequest
 }
 
 export interface StoreIdeaResponse {
@@ -683,11 +686,18 @@ export type DashboardResponse = DashboardWithTeam | DashboardNoTeam
 export type NotePriority = 'normal' | 'important' | 'urgent'
 export type NoteStatus   = 'open' | 'resolved'
 
+/** كاتب الرد كما يرسله NoteReplyResource (للطالب والمشرف) */
+export interface NoteReplyAuthor {
+  type:  'student' | 'supervisor'
+  label: string
+  name:  string | null
+}
+
 export interface NoteReply {
   id:          number
   body:        string
-  author:      string
-  author_type: 'student' | 'supervisor'
+  author:      NoteReplyAuthor
+  is_mine:     boolean
   created_at:  string
 }
 
@@ -727,3 +737,24 @@ export interface NoteResolveResponse {
   note:    SupervisorNote
   summary: { open: number; urgent_open: number; resolved: number }
 }
+
+// ===== Final grade =====
+
+export interface FinalGrade {
+  supervisor_score:   number
+  committee_score:    number
+  final_score:        number
+  passed:             boolean
+  result_label:       string
+  supervisor_weight:  number
+  committee_weight:   number
+  pass_mark:          number
+  criteria:           { key: string; label: string; max: number; average: number }[]
+  /** ملاحظات أعضاء اللجنة بدون أسمائهم */
+  committee_feedback: string[]
+  finalized_at:       string | null
+}
+
+export type FinalGradeResponse =
+  | { is_published: false; message: string }
+  | { is_published: true; final_grade: FinalGrade }

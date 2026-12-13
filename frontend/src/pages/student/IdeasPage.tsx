@@ -185,10 +185,10 @@ function SubmitIdeaModal({ onClose, onSubmitted }: {
 
   const validate1 = () => {
     const e: Record<string, string> = {}
-    if (!title.trim()) e.title = 'عنوان الفكرة مطلوب'
+    if (title.trim().length < 5) e.title = 'العنوان يجب أن يكون 5 أحرف على الأقل'
     if (!field)        e.field = 'المجال مطلوب'
     if (description.trim().length < 30) e.description = 'الوصف يجب أن يكون 30 حرفاً على الأقل'
-    if (!problem.trim()) e.problem = 'وصف المشكلة مطلوب'
+    if (problem.trim().length < 10) e.problem = 'وصف المشكلة يجب أن يكون 10 أحرف على الأقل'
     return e
   }
 
@@ -197,6 +197,7 @@ function SubmitIdeaModal({ onClose, onSubmitted }: {
     if (features.length < 2)     e.features     = 'أدخل وظيفتين على الأقل'
     if (requirements.length < 1) e.requirements = 'أدخل متطلباً واحداً على الأقل'
     if (techStack.length < 1)    e.techStack    = 'أدخل تقنية واحدة على الأقل'
+    if (!supervisorId)           e.supervisor   = 'اختر المشرف المقترح'
     return e
   }
 
@@ -209,8 +210,8 @@ function SubmitIdeaModal({ onClose, onSubmitted }: {
   const handleSubmit = async (ev: FormEvent) => {
     ev.preventDefault()
     const e = validate2()
-    if (Object.keys(e).length) { setErrors(e); return }
-    setSubmitting(true); setFormError('')
+    if (Object.keys(e).length || !supervisorId) { setErrors(e); return }
+    setErrors({}); setSubmitting(true); setFormError('')
     const payload: StoreIdeaPayload = {
       title:        title.trim(),
       field,
@@ -219,7 +220,7 @@ function SubmitIdeaModal({ onClose, onSubmitted }: {
       features,
       requirements,
       tech_stack:   techStack,
-      supervisor_id: supervisorId ?? undefined,
+      supervisor_id: supervisorId,
     }
     try {
       await ideasApi.store(payload)
@@ -329,10 +330,9 @@ function SubmitIdeaModal({ onClose, onSubmitted }: {
                   value={techStack} onChange={setTechStack} error={errors.techStack} />
 
                 {/* المشرف المقترح — من الـ API */}
-                {supervisors.length > 0 && (
                   <div className="field">
-                    <label className="field-label">المشرف المقترح <span style={{color:'var(--fg-4)',fontWeight:400}}>(اختياري)</span></label>
-                    <div className="pi-dropdown-wrap">
+                    <label className="field-label">المشرف المقترح <span className="req">*</span></label>
+                    <div className={`pi-dropdown-wrap${errors.supervisor ? ' has-error' : ''}`}>
                       <ModalDropdown
                         options={['', ...supervisors.map(s => s.name)]}
                         value={supervisors.find(s => s.id === supervisorId)?.name ?? ''}
@@ -340,9 +340,9 @@ function SubmitIdeaModal({ onClose, onSubmitted }: {
                         placeholder="— اختر المشرف المقترح —"
                       />
                     </div>
-                    <span className="field-hint">الاختيار النهائي يعتمده مسؤول القسم</span>
+                    <span className="field-hint">{supervisors.length ? 'الاختيار النهائي يعتمده مسؤول القسم' : 'لا يوجد مشرفون متاحون حالياً، تواصل مع الإدارة'}</span>
+                    {errors.supervisor && <span className="field-error">{errors.supervisor}</span>}
                   </div>
-                )}
 
                 {formError && <Alert variant="error">{formError}</Alert>}
 

@@ -1,7 +1,11 @@
 import { Route, Routes } from 'react-router-dom'
-import { ProtectedRoute, PublicOnlyRoute, ProtectedSupervisorRoute, PublicOnlySupervisorRoute } from './components/ProtectedRoute'
+import {
+  ProtectedRoute, PublicOnlyRoute, ProtectedSupervisorRoute, PublicOnlySupervisorRoute,
+  ProtectedStaffRoute, PublicOnlyStaffRoute,
+} from './components/ProtectedRoute'
 import { DashboardLayout } from './components/layout/DashboardLayout'
 import { SupervisorLayout } from './components/layout/SupervisorLayout'
+import { StaffLayout } from './components/layout/StaffLayout'
 import { PageProgress } from './components/ui/PageProgress'
 
 /* ── Student pages ── */
@@ -21,6 +25,7 @@ import { TeamTasksPage }          from './pages/student/TeamTasksPage'
 import { ReportsPage }            from './pages/student/ReportsPage'
 import { SupervisorNotesPage }    from './pages/student/SupervisorNotesPage'
 import { CalendarPage }           from './pages/student/CalendarPage'
+import { FinalGradePage }         from './pages/student/FinalGradePage'
 
 /* ── Supervisor pages ── */
 import { SupervisorLoginPage }     from './pages/supervisor/LoginPage'
@@ -36,11 +41,27 @@ import { SupervisorProfilePage }   from './pages/supervisor/ProfilePage'
 import { SupervisorTeamTasksPage } from './pages/supervisor/TeamTasksPage'
 import { SupervisorCalendarPage }  from './pages/supervisor/CalendarPage'
 
+/* ── Committee pages ── */
+import { CommitteeDashboardPage }      from './pages/committee/DashboardPage'
+import { CommitteeIdeasPage }          from './pages/committee/IdeasPage'
+import { CommitteeIdeaDetailPage }     from './pages/committee/IdeaDetailPage'
+import { CommitteeEvaluationsPage }    from './pages/committee/EvaluationsPage'
+import { CommitteeEvaluationTeamPage } from './pages/committee/EvaluationTeamPage'
+import { CommitteeDeadlinesPage }      from './pages/committee/DeadlinesPage'
+
+/* ── Admin pages ── */
+import { AdminDashboardPage }   from './pages/admin/DashboardPage'
+import { AdminSupervisorsPage } from './pages/admin/SupervisorsPage'
+import { AdminStudentsPage }    from './pages/admin/StudentsPage'
+import { AdminCommitteePage }   from './pages/admin/CommitteePage'
+import { AdminTermsPage }       from './pages/admin/TermsPage'
+
 /* ── Shared ── */
 import { NotFoundPage }     from './pages/NotFoundPage'
 import { LegalPage }        from './pages/LegalPage'
 import { RoleSelectionPage }from './pages/RoleSelectionPage'
-import { RoleLoginPage, RoleRegisterPage } from './pages/RoleAuthPages'
+import { RoleLoginPage, RoleForgotPasswordPage, RoleResetPasswordPage } from './pages/RoleAuthPages'
+import { StaffProfilePage } from './pages/StaffProfilePage'
 
 export function App() {
   return (
@@ -56,10 +77,6 @@ export function App() {
           <Route path="/student/register"        element={<RegisterPage />} />
           <Route path="/student/forgot-password" element={<ForgotPasswordPage />} />
           <Route path="/student/reset-password"  element={<ResetPasswordPage />} />
-
-          <Route path="/committee/login"     element={<RoleLoginPage    role="committee"  />} />
-          <Route path="/admin/login"         element={<RoleLoginPage    role="admin"      />} />
-          <Route path="/committee/register"  element={<RoleRegisterPage role="committee"  />} />
         </Route>
 
         {/* ════ Student protected ════ */}
@@ -77,6 +94,7 @@ export function App() {
             <Route path="/student/reports/:id"       element={<ReportsPage />} />
             <Route path="/student/supervisor-notes"      element={<SupervisorNotesPage />} />
             <Route path="/student/supervisor-notes/:id"  element={<SupervisorNotesPage />} />
+            <Route path="/student/final-grade"       element={<FinalGradePage />} />
             <Route path="/student/account"           element={<AccountPage />} />
             <Route path="/student/calendar"          element={<CalendarPage />} />
           </Route>
@@ -101,6 +119,40 @@ export function App() {
             <Route path="/supervisor/notes/:id"           element={<SupNotesPage />} />
             <Route path="/supervisor/profile"             element={<SupervisorProfilePage />} />
             <Route path="/supervisor/calendar"            element={<SupervisorCalendarPage />} />
+          </Route>
+        </Route>
+
+        {/* ════ Committee + admin: دخول واستعادة كلمة المرور ════ */}
+        {(['committee', 'admin'] as const).map(role => (
+          <Route key={role} element={<PublicOnlyStaffRoute role={role} />}>
+            <Route path={`/${role}/login`}           element={<RoleLoginPage role={role} />} />
+            <Route path={`/${role}/forgot-password`} element={<RoleForgotPasswordPage role={role} />} />
+            <Route path={`/${role}/reset-password`}  element={<RoleResetPasswordPage role={role} />} />
+          </Route>
+        ))}
+
+        {/* ════ Committee protected ════ */}
+        <Route element={<ProtectedStaffRoute role="committee" />}>
+          <Route element={<StaffLayout role="committee" />}>
+            <Route path="/committee/dashboard"           element={<CommitteeDashboardPage />} />
+            <Route path="/committee/ideas"               element={<CommitteeIdeasPage />} />
+            <Route path="/committee/ideas/:id"           element={<CommitteeIdeaDetailPage />} />
+            <Route path="/committee/evaluations"         element={<CommitteeEvaluationsPage />} />
+            <Route path="/committee/evaluations/:teamId" element={<CommitteeEvaluationTeamPage />} />
+            <Route path="/committee/deadlines"           element={<CommitteeDeadlinesPage />} />
+            <Route path="/committee/profile"             element={<StaffProfilePage role="committee" />} />
+          </Route>
+        </Route>
+
+        {/* ════ Admin protected ════ */}
+        <Route element={<ProtectedStaffRoute role="admin" />}>
+          <Route element={<StaffLayout role="admin" />}>
+            <Route path="/admin/dashboard"   element={<AdminDashboardPage />} />
+            <Route path="/admin/supervisors" element={<AdminSupervisorsPage />} />
+            <Route path="/admin/students"    element={<AdminStudentsPage />} />
+            <Route path="/admin/committee"   element={<AdminCommitteePage />} />
+            <Route path="/admin/terms"       element={<AdminTermsPage />} />
+            <Route path="/admin/profile"     element={<StaffProfilePage role="admin" />} />
           </Route>
         </Route>
 

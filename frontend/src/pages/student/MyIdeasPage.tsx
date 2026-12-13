@@ -32,11 +32,19 @@ function IdeaRow({ idea }: { idea: Idea }) {
       </div>
       <h3 className="mi-row-title">{idea.title}</h3>
       <p className="mi-row-desc">{idea.description.slice(0, 120)}…</p>
+      {idea.status === 'rejected' && idea.rejection_reasons.length > 0 && (
+        <div className="mi-row-reasons">
+          <strong>{idea.rejection_reasons.length > 1 ? 'أسباب الرفض' : 'سبب الرفض'}</strong>
+          <ul>{idea.rejection_reasons.map((r, i) => <li key={i}>{r}</li>)}</ul>
+        </div>
+      )}
       <div className="mi-row-footer">
         <span className="mi-row-date">
           {idea.approved_at
             ? `اعتُمدت ${formatDate(idea.approved_at)}`
-            : 'في انتظار قرار اللجنة'}
+            : idea.status === 'rejected'
+              ? 'رفضتها اللجنة العلمية'
+              : 'في انتظار قرار اللجنة'}
         </span>
         {idea.status === 'approved' && (
           <Link to={`/student/ideas/${idea.id}`} className="mi-row-link">

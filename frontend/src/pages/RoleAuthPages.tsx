@@ -1,398 +1,281 @@
-import { useState, type FormEvent } from 'react'
-import { Link } from 'react-router-dom'
+/**
+ * دخول واستعادة كلمة مرور اللجنة والإدارة.
+ * لا يوجد تسجيل ذاتي لأي منهما: الإدارة تنشئ حسابات اللجنة، وحسابات الإدارة من الجامعة.
+ */
+import { useState, type FormEvent, type ReactNode } from 'react'
+import { Link, useLocation, useNavigate } from 'react-router-dom'
 import './RoleAuthPages.css'
+import './student/LoginPage.css'
+import './student/ForgotPasswordPage.css'
+import './student/ResetPasswordPage.css'
 import { AuthLayout } from '../components/layout/AuthLayout'
 import { Input, PasswordInput } from '../components/ui/controls'
 import { Button } from '../components/ui/Button'
 import { Alert } from '../components/ui/Alert'
-import { iconPersons, iconShieldCheck, iconMonitor, iconEnvelope, iconLockClosed } from '../assets/icons'
+import { Icon } from '../components/ui/icons'
+import './RoleAuthPages.css'
+import { staffAuthApi, type StaffRole } from '../api/staffAuth'
+import { useStaffAuth } from '../context/StaffAuthContext'
+import { ApiError, toFieldErrors } from '../api/client'
+import { OtpInput } from './supervisor/ForgotPasswordPage'
+import { getStrength, StrengthBar } from './supervisor/ResetPasswordPage'
 
-/* ── role icon helper ── */
-const RoleImg = ({ src }: { src: string }) => (
-  <img src={src} alt="" style={{ width: 20, height: 20, objectFit: 'contain' }} />
-)
-const IconArrowLeft = () => (
-  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
-    <path d="M19 12H5M12 19l-7-7 7-7"/>
-  </svg>
-)
-const IconShieldOk = () => (
-  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-    <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
-    <polyline points="9 12 11 14 15 10"/>
-  </svg>
-)
-
-/* ── per-role config ── */
-export type Role = 'supervisor' | 'committee' | 'admin'
-
-const roleConfig: Record<Role, {
-  title: string
-  eyebrowLabel: string
-  eyebrowIcon: React.ReactNode
-  intro: string
-  registerPath?: string
-  registerLabel?: string
-  adminNotice?: string
-  forgotPath: string
-}> = {
-  supervisor: {
-    title: 'مرحباً بعودتك',
-    eyebrowLabel: 'بوابة مشرف',
-    eyebrowIcon: <RoleImg src={iconMonitor} />,
-    intro: 'تابع مشاريع طلبتك، وشارك ملاحظاتك، وأدر مواعيد الإشراف.',
-    registerPath: '/supervisor/register',
-    registerLabel: 'إنشاء حساب مشرف',
-    forgotPath: '/supervisor/forgot-password',
-  },
+const roleConfig: Record<StaffRole, { eyebrow: string; intro: string; noticeTitle: string; notice: string; footer: string }> = {
   committee: {
-    title: 'مرحباً بعودتك',
-    eyebrowLabel: 'بوابة عضو لجنة',
-    eyebrowIcon: <RoleImg src={iconPersons} />,
-    intro: 'راجع مقترحات المشاريع وتابع قرارات الاعتماد والتقييم العلمي.',
-    registerPath: '/committee/register',
-    registerLabel: 'إنشاء حساب عضو لجنة',
-    forgotPath: '/404',
+    eyebrow:     'بوابة عضو اللجنة',
+    intro:       'راجع مقترحات المشاريع وتابع قرارات الاعتماد والتقييم العلمي.',
+    noticeTitle: 'حسابات اللجنة تنشئها الإدارة',
+    notice:      'عضو جديد؟ عيّن كلمة مرورك أول مرة من «نسيت كلمة المرور؟» باستخدام بريدك الجامعي.',
+    footer:      'ليس لديك حساب؟ تواصل مع إدارة الكلية.',
   },
   admin: {
-    title: 'مرحباً بعودتك',
-    eyebrowLabel: 'بوابة مدير النظام',
-    eyebrowIcon: <RoleImg src={iconShieldCheck} />,
-    intro: 'سجّل الدخول بحسابك المعتمد لإدارة المنصة والصلاحيات الأكاديمية.',
-    adminNotice: 'تُمنح الحسابات الإدارية من قِبل الجامعة فقط. ولا يتاح التسجيل الذاتي.',
-    forgotPath: '/404',
+    eyebrow:     'بوابة مدير النظام',
+    intro:       'سجّل الدخول بحسابك المعتمد لإدارة المنصة والصلاحيات الأكاديمية.',
+    noticeTitle: 'وصول مخصص لإدارة النظام',
+    notice:      'تُمنح الحسابات الإدارية من قِبل الجامعة فقط. ولا يتاح التسجيل الذاتي.',
+    footer:      'تواجه مشكلة في الدخول؟ تواصل مع مسؤول تقنية المعلومات.',
   },
 }
 
-/* ================================================================
-   RoleLoginPage
-   ================================================================ */
-export function RoleLoginPage({ role }: { role: Role }) {
-  const cfg = roleConfig[role]
+/** أخطاء الحقول تحت حقولها، وغير ذلك رسالة أعلى النموذج */
+function useFormErrors() {
+  const [errors,    setErrors]    = useState<Record<string, string>>({})
+  const [formError, setFormError] = useState('')
+  const reset = () => { setErrors({}); setFormError('') }
+  const capture = (err: unknown) => {
+    if (!(err instanceof ApiError)) { setFormError('تعذّر الاتصال بالخادم'); return }
+    const fe = toFieldErrors(err.errors)
+    setErrors(fe)
+    if (!Object.keys(fe).length) setFormError(err.message)
+  }
+  return { errors, setErrors, formError, reset, capture }
+}
 
-  const [email, setEmail]           = useState('')
-  const [password, setPassword]     = useState('')
-  const [remember, setRemember]     = useState(false)
-  const [notice, setNotice]         = useState('')
+/* ════════════════════ Login ════════════════════ */
+export function RoleLoginPage({ role }: { role: StaffRole }) {
+  const cfg = roleConfig[role]
+  const { login } = useStaffAuth(role)
+  const navigate = useNavigate()
+  const location = useLocation()
+  const { errors, setErrors, formError, reset, capture } = useFormErrors()
+  const [email,      setEmail]      = useState('')
+  const [password,   setPassword]   = useState('')
+  const [remember,   setRemember]   = useState(false)
   const [submitting, setSubmitting] = useState(false)
 
-  const submit = (e: FormEvent) => {
+  const submit = async (e: FormEvent) => {
     e.preventDefault()
+    reset()
+    const ce: Record<string, string> = {}
+    if (!email.trim()) ce.email    = 'البريد الإلكتروني مطلوب'
+    if (!password)     ce.password = 'كلمة المرور مطلوبة'
+    if (Object.keys(ce).length) { setErrors(ce); return }
+
+    const from = (location.state as { from?: { pathname: string; search: string } } | null)?.from
     setSubmitting(true)
-    setTimeout(() => {
-      setNotice('هذه واجهة تجريبية؛ لم يتم ربط هذا الدور بخدمة خلفية بعد.')
+    try {
+      await login(email.trim().toLowerCase(), password, remember)
+      navigate(from ? from.pathname + from.search : `/${role}/dashboard`, { replace: true })
+    } catch (err) {
+      capture(err)
       setSubmitting(false)
-    }, 600)
+    }
   }
 
   return (
     <AuthLayout
+      eyebrow={cfg.eyebrow}
       topLink={<Link to="/" className="auth-back-link">← العودة لاختيار الدور</Link>}
-      roleEyebrow={{ label: cfg.eyebrowLabel, icon: cfg.eyebrowIcon }}
+      footer={cfg.footer}
     >
       <div className="auth-heading">
-        <h1>{cfg.title}</h1>
+        <h1>مرحباً بعودتك</h1>
         <p>{cfg.intro}</p>
       </div>
 
       <form className="auth-form" onSubmit={submit} noValidate>
-        {notice && <Alert variant="info">{notice}</Alert>}
+        {formError && <Alert variant="error">{formError}</Alert>}
 
-        {/* admin-only notice box */}
-        {cfg.adminNotice && (
-          <div className="auth-admin-notice">
-            <span className="auth-admin-notice-icon">
-              <IconShieldOk />
-            </span>
-            <div>
-              <strong>وصول مخصص لإدارة النظام</strong><br />
-              {cfg.adminNotice}
-            </div>
-          </div>
-        )}
+        <div className="st-note">
+          <strong>{cfg.noticeTitle}</strong><br />{cfg.notice}
+        </div>
 
-        <Input
-          id={`${role}-email`}
-          label="البريد الإلكتروني الجامعي"
-          type="email" required autoComplete="email"
+        <Input id={`${role}-email`} label="البريد الإلكتروني الجامعي" type="email" required autoComplete="email"
           placeholder="name@aspu.edu.sy"
-          icon={iconEnvelope}
-          value={email} onChange={e => setEmail(e.target.value)}
-        />
+          value={email} onChange={e => setEmail(e.target.value)} error={errors.email} />
 
-        <PasswordInput
-          id={`${role}-password`}
-          label="كلمة المرور"
-          required autoComplete="current-password"
+        <PasswordInput id={`${role}-password`} label="كلمة المرور" required autoComplete="current-password"
           placeholder="••••••••••••"
-          icon={iconLockClosed}
-          value={password} onChange={e => setPassword(e.target.value)}
-        />
+          value={password} onChange={e => setPassword(e.target.value)} error={errors.password} />
 
         <div className="auth-options-row">
           <label className="auth-remember">
             <input type="checkbox" checked={remember} onChange={e => setRemember(e.target.checked)} />
             تذكّرني
           </label>
-          <Link to={cfg.forgotPath} className="auth-forgot">نسيت كلمة المرور؟</Link>
+          <Link to={`/${role}/forgot-password`} className="auth-forgot">نسيت كلمة المرور؟</Link>
         </div>
 
-        <Button type="submit" loading={submitting} className="btn-block">
-          <IconArrowLeft />
-          تسجيل الدخول
-        </Button>
+        <Button type="submit" loading={submitting} className="btn-block">← تسجيل الدخول</Button>
       </form>
+    </AuthLayout>
+  )
+}
 
-      {cfg.registerPath ? (
-        <div className="auth-form-footer">
-          ليس لديك حساب؟ <Link to={cfg.registerPath}>{cfg.registerLabel}</Link>
-        </div>
+/* ════════════════════ Forgot password (email → OTP) ════════════════════ */
+export function RoleForgotPasswordPage({ role }: { role: StaffRole }) {
+  const navigate = useNavigate()
+  const { errors, setErrors, formError, reset, capture } = useFormErrors()
+  const [step,       setStep]       = useState<'email' | 'otp'>('email')
+  const [email,      setEmail]      = useState('')
+  const [otp,        setOtp]        = useState('')
+  const [notice,     setNotice]     = useState('')
+  const [submitting, setSubmitting] = useState(false)
+
+  const cleanEmail = email.trim().toLowerCase()
+  const otpReady   = otp.replace(/\D/g, '').length === 6
+
+  const run = async (fn: () => Promise<void>) => {
+    reset(); setNotice(''); setSubmitting(true)
+    try { await fn() } catch (err) { capture(err) } finally { setSubmitting(false) }
+  }
+
+  const sendEmail = (e: FormEvent) => {
+    e.preventDefault()
+    if (!cleanEmail) { setErrors({ email: 'البريد الإلكتروني مطلوب' }); return }
+    void run(async () => { await staffAuthApi.forgotPassword(role, cleanEmail); setStep('otp') })
+  }
+  const resend = () => void run(async () => {
+    const res = await staffAuthApi.forgotPassword(role, cleanEmail)
+    setOtp(''); setNotice(res.message)
+  })
+  const verify = (e: FormEvent) => {
+    e.preventDefault()
+    if (!otpReady) { setErrors({ otp: 'أدخل الرمز المكوّن من 6 أرقام كاملاً' }); return }
+    void run(async () => {
+      const res = await staffAuthApi.verifyOtp(role, cleanEmail, otp)
+      navigate(`/${role}/reset-password`, { state: { resetToken: res.reset_token, email: res.email }, replace: true })
+    })
+  }
+
+  return (
+    <AuthLayout
+      topLink={<Link to={`/${role}/login`} className="auth-back-link">← العودة لتسجيل الدخول</Link>}
+      eyebrow={step === 'otp' ? 'استعادة الحساب — رمز التحقق' : 'استعادة الحساب'}
+    >
+      {step === 'email' ? (
+        <>
+          <div className="auth-heading">
+            <h1>{role === 'committee' ? 'تعيين أو استعادة كلمة المرور' : 'نسيت كلمة المرور؟'}</h1>
+            <p>أدخل بريدك الجامعي وسنرسل إليك رمز تحقق لتعيين كلمة مرور جديدة.</p>
+          </div>
+          <form onSubmit={sendEmail} className="auth-form" noValidate>
+            {formError && <Alert variant="error">{formError}</Alert>}
+            <Input id={`${role}-forgot-email`} label="البريد الإلكتروني الجامعي" type="email" required autoComplete="email"
+              placeholder="name@aspu.edu.sy" value={email} onChange={e => setEmail(e.target.value)} error={errors.email} />
+            <Button type="submit" loading={submitting} className="btn-block">إرسال رمز التحقق</Button>
+            <div className="fp-info-note">
+              <Icon name="shield" size={13} style={{ flexShrink: 0, marginTop: 2, opacity: .6 }} />
+              <span>لأمان حسابك، ينتهي رمز التحقق بعد 10 دقائق ويمكن استخدامه مرة واحدة فقط.</span>
+            </div>
+          </form>
+        </>
       ) : (
-        <div className="auth-form-footer">
-          تواجه مشكلة في الدخول؟ تواصل مع مسؤول تقنية المعلومات.
-        </div>
+        <>
+          <div className="auth-heading">
+            <h1>أدخل رمز التحقق</h1>
+            <p>
+              إذا كان البريد مسجّلاً، أرسلنا رمزاً من 6 أرقام إلى
+              <strong style={{ color: 'var(--navy)', margin: '0 4px', direction: 'ltr', display: 'inline-block' }}>{cleanEmail}</strong>
+            </p>
+          </div>
+          <form onSubmit={verify} noValidate>
+            {(formError || errors.otp) && <Alert variant="error">{formError || errors.otp}</Alert>}
+            {notice && <Alert variant="info">{notice}</Alert>}
+            <OtpInput value={otp} onChange={setOtp} disabled={submitting} />
+            <div className="otp-hint">الرمز صالح لمدة 10 دقائق.</div>
+            <Button type="submit" loading={submitting} className="btn-block" disabled={!otpReady}>تحقق وتابع</Button>
+            <div className="otp-actions-row">
+              <button type="button" className="btn btn-ghost" style={{ fontSize: 'var(--fs-sm)' }}
+                onClick={() => { setStep('email'); setOtp(''); reset(); setNotice('') }}>
+                ← تعديل البريد
+              </button>
+              <button type="button" className="btn btn-ghost" style={{ fontSize: 'var(--fs-sm)', gap: 5 }} onClick={resend} disabled={submitting}>
+                <Icon name="refresh" size={14} /> إعادة إرسال الرمز
+              </button>
+            </div>
+          </form>
+        </>
       )}
     </AuthLayout>
   )
 }
 
-/* ================================================================
-   RoleRegisterPage — supervisor
-   ================================================================ */
-function SupervisorRegisterForm() {
-  const [submitted, setSubmitted] = useState(false)
-  const [name, setName]           = useState('')
-  const [email, setEmail]         = useState('')
-  const [empNo, setEmpNo]         = useState('')
-  const [dept, setDept]           = useState('هندسة البرمجيات')
-  const [title, setTitle]         = useState('أستاذ مساعد')
-  const [capacity, setCapacity]   = useState('')
-  const [specs, setSpecs]         = useState('')
-  const [password, setPassword]   = useState('')
-  const [confirm, setConfirm]     = useState('')
-  const [terms, setTerms]         = useState(false)
+/* ════════════════════ Reset password ════════════════════ */
+export function RoleResetPasswordPage({ role }: { role: StaffRole }) {
+  const navigate = useNavigate()
+  const state    = useLocation().state as { resetToken?: string; email?: string } | null
+  const { errors, setErrors, formError, reset, capture } = useFormErrors()
+  const [password,   setPassword]   = useState('')
+  const [confirm,    setConfirm]    = useState('')
+  const [done,       setDone]       = useState(false)
   const [submitting, setSubmitting] = useState(false)
 
-  const submit = (e: FormEvent) => {
-    e.preventDefault()
-    setSubmitting(true)
-    setTimeout(() => { setSubmitted(true); setSubmitting(false) }, 600)
-  }
-
-  if (submitted) {
-    return (
-      <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 14, padding: '20px 0', textAlign: 'center' }}>
-        <div style={{ width: 50, height: 50, borderRadius: '50%', background: 'var(--success-bg)', display: 'grid', placeItems: 'center', color: 'var(--success)', fontSize: 'var(--fs-2xl)' }}>✓</div>
-        <h2 style={{ fontSize: 'var(--fs-xl)', fontWeight: 700 }}>تم إرسال طلب التسجيل</h2>
-        <p style={{ fontSize: 'var(--fs-sm)', color: 'var(--text-muted)', lineHeight: 1.8 }}>حالة الحساب بعد التسجيل: بانتظار التحقق.<br />تراجع الإدارة بياناتك الوظيفية قبل تفعيل صلاحيات الإشراف.</p>
-        <Link className="btn btn-primary btn-block" to="/supervisor/login">العودة لتسجيل الدخول</Link>
-      </div>
-    )
-  }
-
-  return (
-    <form className="auth-form" onSubmit={submit} noValidate>
-      <div className="form-section-title">الهوية الأكاديمية</div>
-
-      <div className="form-grid-3">
-        <Input id="sv-name"  label="الاسم الكامل"               required placeholder="رامي خليل"             value={name}     onChange={e => setName(e.target.value)} />
-        <Input id="sv-email" label="البريد الإلكتروني الجامعي"  type="email" required placeholder="r.khalil@aspu.edu.sy" icon={iconEnvelope}  value={email}    onChange={e => setEmail(e.target.value)} />
-        <Input id="sv-emp"   label="الرقم الوظيفي"              required placeholder="EMP-0248"               value={empNo}    onChange={e => setEmpNo(e.target.value)} />
-      </div>
-
-      <div className="form-grid-2">
-        <div>
-          <label className="field-label">اللقب العلمي</label>
-          <select className="control no-icon" value={title} onChange={e => setTitle(e.target.value)}>
-            <option>أستاذ مساعد</option>
-            <option>أستاذ مشارك</option>
-            <option>أستاذ</option>
-          </select>
-        </div>
-        <div>
-          <label className="field-label">القسم</label>
-          <select className="control no-icon" value={dept} onChange={e => setDept(e.target.value)}>
-            <option>هندسة البرمجيات</option>
-            <option>هندسة الحاسوب</option>
-            <option>نظم المعلومات</option>
-          </select>
-        </div>
-      </div>
-
-      <div className="form-grid-2">
-        <div>
-          <label className="field-label">الطاقة الاستيعابية</label>
-          <input className="control no-icon" placeholder="4 فرق" value={capacity} onChange={e => setCapacity(e.target.value)} />
-        </div>
-        <div />
-      </div>
-
-      <div className="form-section-title">التخصصات البحثية</div>
-      <div style={{ marginBottom: 14 }}>
-        <label className="field-label">التخصصات البحثية</label>
-        <input className="control no-icon" placeholder="+ إضافة تخصص" value={specs} onChange={e => setSpecs(e.target.value)} />
-      </div>
-
-      <div className="form-section-title">بيانات الدخول</div>
-      <div className="form-grid-2">
-        <PasswordInput id="sv-pass"  label="كلمة المرور"        required placeholder="••••••••••••" icon={iconLockClosed} value={password} onChange={e => setPassword(e.target.value)} />
-        <PasswordInput id="sv-conf"  label="تأكيد كلمة المرور" required placeholder="••••••••••••" icon={iconShieldCheck} value={confirm}  onChange={e => setConfirm(e.target.value)} />
-      </div>
-
-      <div className="auth-note">
-        <span className="auth-note-icon">
-          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
-        </span>
-        <div>
-          <strong>حالة الحساب بعد التسجيل: بانتظار التحقق</strong><br />
-          تراجع الإدارة بياناتك الوظيفية قبل تفعيل الصلاحيات. ستُرسل إليك رسالة على بريدك الجامعي.
-        </div>
-      </div>
-
-      <label className="checkbox-label" style={{ marginBottom: 14, fontSize: 'var(--fs-xs)' }}>
-        <input type="checkbox" checked={terms} onChange={e => setTerms(e.target.checked)} style={{ width: 13, height: 13, accentColor: 'var(--navy-mid)' }} />
-        <span>أوافق على <a href="/terms" target="_blank" rel="noreferrer" className="legal-link">شروط الاستخدام</a> و<a href="/privacy" target="_blank" rel="noreferrer" className="legal-link">سياسة الخصوصية</a> للمنصة</span>
-      </label>
-
-      <Button type="submit" loading={submitting} className="btn-block">
-        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
-        إرسال طلب تسجيل المشرف
-      </Button>
-    </form>
-  )
-}
-
-/* ================================================================
-   RoleRegisterPage — committee
-   ================================================================ */
-function CommitteeRegisterForm() {
-  const [submitted, setSubmitted] = useState(false)
-  const [name, setName]           = useState('')
-  const [email, setEmail]         = useState('')
-  const [empNo, setEmpNo]         = useState('')
-  const [dept, setDept]           = useState('هندسة البرمجيات')
-  const [decree, setDecree]       = useState('')
-  const [password, setPassword]   = useState('')
-  const [confirm, setConfirm]     = useState('')
-  const [terms, setTerms]         = useState(false)
-  const [submitting, setSubmitting] = useState(false)
-
-  const submit = (e: FormEvent) => {
-    e.preventDefault()
-    setSubmitting(true)
-    setTimeout(() => { setSubmitted(true); setSubmitting(false) }, 600)
-  }
-
-  if (submitted) {
-    return (
-      <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 14, padding: '20px 0', textAlign: 'center' }}>
-        <div style={{ width: 50, height: 50, borderRadius: '50%', background: 'var(--success-bg)', display: 'grid', placeItems: 'center', color: 'var(--success)', fontSize: 'var(--fs-2xl)' }}>✓</div>
-        <h2 style={{ fontSize: 'var(--fs-xl)', fontWeight: 700 }}>تم إرسال طلب العضوية</h2>
-        <p style={{ fontSize: 'var(--fs-sm)', color: 'var(--text-muted)', lineHeight: 1.8 }}>حالة الحساب بعد التسجيل: بانتظار التحقق.<br />لن تُفعَّل صلاحيات اللجنة العلمية إلا بعد اعتماد عضويتك.</p>
-        <Link className="btn btn-primary btn-block" to="/committee/login">العودة لتسجيل الدخول</Link>
-      </div>
-    )
-  }
-
-  return (
-    <form className="auth-form" onSubmit={submit} noValidate>
-      <div className="form-section-title">بيانات العضوية والحساب</div>
-
-      <div className="form-grid-3">
-        <Input id="cm-name"  label="الاسم الكامل"               required placeholder="لينا حسن"             value={name}  onChange={e => setName(e.target.value)} />
-        <Input id="cm-email" label="البريد الإلكتروني الجامعي"  type="email" required placeholder="l.hassan@aspu.edu.sy" icon={iconEnvelope} value={email} onChange={e => setEmail(e.target.value)} />
-        <Input id="cm-emp"   label="الرقم الوظيفي"              required placeholder="EMP-0136"              value={empNo} onChange={e => setEmpNo(e.target.value)} />
-      </div>
-
-      <div className="form-grid-2">
-        <div>
-          <label className="field-label">القسم</label>
-          <select className="control no-icon" value={dept} onChange={e => setDept(e.target.value)}>
-            <option>هندسة البرمجيات</option>
-            <option>هندسة الحاسوب</option>
-            <option>نظم المعلومات</option>
-          </select>
-        </div>
-        <div />
-      </div>
-
-      <div style={{ marginBottom: 14 }}>
-        <label className="field-label">مرجع قرار التعيين في اللجنة</label>
-        <div className="input-wrap">
-          <svg className="input-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
-            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/>
-          </svg>
-          <input className="control" value={decree} onChange={e => setDecree(e.target.value)} />
-        </div>
-      </div>
-
-      <div className="form-grid-2">
-        <PasswordInput id="cm-pass" label="كلمة المرور"        required placeholder="••••••••••••" icon={iconLockClosed}  value={password} onChange={e => setPassword(e.target.value)} />
-        <PasswordInput id="cm-conf" label="تأكيد كلمة المرور" required placeholder="••••••••••••" icon={iconShieldCheck} value={confirm}  onChange={e => setConfirm(e.target.value)} />
-      </div>
-
-      <div className="auth-note">
-        <span className="auth-note-icon">
-          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
-        </span>
-        <div>
-          <strong>حالة الحساب بعد التسجيل: بانتظار التحقق</strong><br />
-          لن تُفعَّل صلاحيات اللجنة العلمية قبل منح قرار التعيين في اللجنة. سيصلك إشعار على بريدك الجامعي.
-        </div>
-      </div>
-
-      <label className="checkbox-label" style={{ marginBottom: 14, fontSize: 'var(--fs-xs)' }}>
-        <input type="checkbox" checked={terms} onChange={e => setTerms(e.target.checked)} style={{ width: 13, height: 13, accentColor: 'var(--navy-mid)' }} />
-        <span>أوافق على <a href="/terms" target="_blank" rel="noreferrer" className="legal-link">شروط الاستخدام</a> و<a href="/privacy" target="_blank" rel="noreferrer" className="legal-link">سياسة الخصوصية</a> للمنصة</span>
-      </label>
-
-      <Button type="submit" loading={submitting} className="btn-block">
-        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
-        إرسال طلب عضوية اللجنة
-      </Button>
-    </form>
-  )
-}
-
-/* ================================================================
-   exported register page
-   ================================================================ */
-export function RoleRegisterPage({ role }: { role: 'supervisor' | 'committee' }) {
-  const isSupervisor = role === 'supervisor'
-
-  return (
-    <AuthLayout
-      topLink={
-        <div>
-          <Link to="/" className="auth-back-link">← العودة لاختيار الدور</Link>
-          <div className="auth-breadcrumb" style={{ marginTop: 3 }}>
-            <Link to={`/${role}/login`}>التسجيل</Link>
-            <span className="auth-breadcrumb-sep">/</span>
-            <span style={{ color: 'var(--text-light)' }}>
-              {isSupervisor ? 'المشرف الأكاديمي' : 'اللجنة العلمية'}
-            </span>
-          </div>
-        </div>
-      }
-      roleEyebrow={{
-        label: isSupervisor ? 'بوابة المشرف الأكاديمي' : 'بوابة عضو اللجنة',
-        icon: isSupervisor ? <RoleImg src={iconMonitor} /> : <RoleImg src={iconPersons} />,
-      }}
-    >
-      <div className="auth-heading">
-        <h1>{isSupervisor ? 'خبرتك تصنع فرقاً' : 'شريك في جودة المخرجات'}</h1>
-        <p>
-          {isSupervisor
-            ? 'أكمل ملفك الأكاديمي للانضمام إلى مشرفي مشاريع التخرج.'
-            : 'سجّل عضويتك باستخدام بياناتك الوظيفية ومرجع قرار التعيين.'}
-        </p>
-      </div>
-
-      {isSupervisor ? <SupervisorRegisterForm /> : <CommitteeRegisterForm />}
-
-      <div className="auth-form-footer">
-        لديك حساب معتمد؟ <Link to={`/${role}/login`}>تسجيل الدخول</Link>
-      </div>
+  const shell = (eyebrow: string, children: ReactNode) => (
+    <AuthLayout topLink={<Link to={`/${role}/login`} className="auth-back-link">← العودة لتسجيل الدخول</Link>} eyebrow={eyebrow}>
+      {children}
     </AuthLayout>
   )
+
+  if (!state?.resetToken || !state.email) {
+    return shell('استعادة الحساب', <>
+      <div className="auth-heading"><h1>الجلسة غير صالحة</h1></div>
+      <Alert variant="error">
+        لا يمكن الوصول لهذه الصفحة مباشرة. <Link to={`/${role}/forgot-password`}>ابدأ من صفحة الاستعادة</Link>
+      </Alert>
+    </>)
+  }
+  const { resetToken, email } = state
+
+  const submit = async (e: FormEvent) => {
+    e.preventDefault()
+    reset()
+    const ce: Record<string, string> = {}
+    if (getStrength(password) < 4 || !/[a-z]/.test(password)) ce.password = 'استخدم 8 أحرف على الأقل مع حرف كبير وحرف صغير ورقم ورمز'
+    if (password !== confirm) ce.password_confirmation = 'كلمتا المرور غير متطابقتين'
+    if (Object.keys(ce).length) { setErrors(ce); return }
+    setSubmitting(true)
+    try {
+      await staffAuthApi.resetPassword(role, { token: resetToken, email, password, password_confirmation: confirm })
+      setDone(true)
+    } catch (err) { capture(err) } finally { setSubmitting(false) }
+  }
+
+  if (done) {
+    return shell('استعادة الحساب — اكتملت',
+      <div className="reset-success">
+        <div className="success-circle"><Icon name="check" size={22} strokeWidth={2.5} /></div>
+        <h2>تم تغيير كلمة المرور</h2>
+        <p>أصبح حسابك جاهزاً. سجّل الدخول باستخدام كلمة المرور الجديدة.</p>
+        <button className="btn btn-primary btn-block" onClick={() => navigate(`/${role}/login`, { replace: true })}>
+          العودة إلى تسجيل الدخول
+        </button>
+      </div>)
+  }
+
+  return shell('استعادة الحساب — كلمة مرور جديدة', <>
+    <div className="auth-heading">
+      <h1>كلمة مرور جديدة</h1>
+      <p>اختر كلمة مرور قوية لحماية حسابك الأكاديمي.</p>
+    </div>
+    <form onSubmit={submit} className="auth-form" noValidate>
+      {formError && <Alert variant="error">{formError}</Alert>}
+      <PasswordInput id={`${role}-reset-pass`} label="كلمة المرور الجديدة" required autoComplete="new-password"
+        placeholder="••••••••••••" value={password} onChange={e => setPassword(e.target.value)} error={errors.password} />
+      {password && <StrengthBar password={password} />}
+      <PasswordInput id={`${role}-reset-conf`} label="تأكيد كلمة المرور" required autoComplete="new-password"
+        placeholder="••••••••••••" value={confirm} onChange={e => setConfirm(e.target.value)} error={errors.password_confirmation} />
+      <Button type="submit" loading={submitting} className="btn-block" style={{ marginTop: 10 }}>حفظ كلمة المرور الجديدة</Button>
+    </form>
+  </>)
 }

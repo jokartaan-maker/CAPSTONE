@@ -1,1 +1,8 @@
 /* NotesPage — reuses sn- classes from SupervisorNotesPage.css */
+
+/* شريط يوضح أن القائمة مفلترة على فريق واحد */
+.sup-filter-note {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  padding: 10px 14px; margin-bottom: 14px; border-radius: 10px;
+  background: var(--surface-3); color: var(--fg-2); font-size: var(--fs-sm);
+}

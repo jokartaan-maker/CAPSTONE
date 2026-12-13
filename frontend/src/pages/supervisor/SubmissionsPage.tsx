@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { Link } from 'react-router-dom'
+import { Link, useSearchParams } from 'react-router-dom'
 import './SubmissionsPage.css'
 import { supSubmissionsApi } from '../../api/supervisor/submissions'
 import { ApiError, downloadFile } from '../../api/client'
@@ -89,12 +89,16 @@ function StatusBadge({ status, label }: { status: string; label: string }) {
 
 export function SupervisorSubmissionsPage() {
   const { dialog, confirm } = useConfirm()
+  const [params] = useSearchParams()   // ?status= من لوحة المشرف
   const [subs,    setSubs]    = useState<SupSubmission[]>([])
   const [summary, setSummary] = useState({ pending:0, graded:0, returned:0 })
   const [loading, setLoading] = useState(true)
   const [error,   setError]   = useState('')
   const [,     setMsg]     = useToastMessage()
-  const [filter,  setFilter]  = useState('pending')
+  const [filter,  setFilter]  = useState(() => {
+    const s = params.get('status')
+    return s && ['pending', 'graded', 'returned', 'all'].includes(s) ? s : 'pending'
+  })
   const [grading, setGrading] = useState<number | null>(null)
   const [grade,   setGrade]   = useState('')
   const [feedback,setFeedback]= useState('')
@@ -120,15 +124,24 @@ export function SupervisorSubmissionsPage() {
       setError(`العلامة يجب أن تكون بين 0 و ${maxScore ?? 100}`)
       return
     }
+    if (feedback.trim().length < 5) {
+      setError('اكتب ملاحظة توضّح سبب العلامة (5 أحرف على الأقل)')
+      return
+    }
+    setError('')
     try {
-      await supSubmissionsApi.grade(id, g, feedback || undefined)
+      await supSubmissionsApi.grade(id, g, feedback.trim())
       setMsg('تم التقييم!'); setGrading(null); setGrade(''); setFeedback('')
       void load()
     } catch (err) { setError(err instanceof ApiError ? err.message : 'تعذّر التقييم') }
   }
 
   const handleReturn = async (id: number) => {
-    if (!reason.trim()) return
+    if (reason.trim().length < 10) {
+      setError('اكتب سبب الإعادة (10 أحرف على الأقل)')
+      return
+    }
+    setError('')
     const ok = await confirm({ title:'إعادة للتعديل', message:'ستُلغى العلامة ويرفع الفريق إصداراً جديداً.', confirmLabel:'إعادة', danger: true })
     if (!ok) return
     try {
@@ -231,7 +244,7 @@ export function SupervisorSubmissionsPage() {
                               placeholder={`0-${s.deadline.max_score ?? 100}`}
                               value={grade} onChange={e => setGrade(e.target.value)} />
                             <input className="control no-icon" style={{ flex:1 }}
-                              placeholder="ملاحظات (اختياري)"
+                              placeholder="ملاحظات التقييم * (5 أحرف على الأقل)"
                               value={feedback} onChange={e => setFeedback(e.target.value)} />
                             <Button onClick={() => void handleGrade(s.id, s.deadline.max_score)}>حفظ</Button>
                             <Button variant="ghost" onClick={() => setGrading(null)}>إلغاء</Button>
@@ -246,7 +259,7 @@ export function SupervisorSubmissionsPage() {
                         {returning === s.id ? (
                           <div className="sup-grade-form">
                             <input className="control no-icon" style={{ flex:1 }}
-                              placeholder="سبب الإعادة *"
+                              placeholder="سبب الإعادة * (10 أحرف على الأقل)"
                               value={reason} onChange={e => setReason(e.target.value)} />
                             <Button variant="ghost" onClick={() => void handleReturn(s.id)}>إعادة</Button>
                             <Button variant="ghost" onClick={() => setReturning(null)}>إلغاء</Button>

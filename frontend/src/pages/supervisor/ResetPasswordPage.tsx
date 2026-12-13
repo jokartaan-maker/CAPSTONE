@@ -8,7 +8,7 @@ import { Button } from '../../components/ui/Button'
 import { Alert } from '../../components/ui/Alert'
 import '../../pages/student/ResetPasswordPage.css'
 
-function getStrength(p: string) {
+export function getStrength(p: string) {
   let s = 0
   if (p.length >= 8)           s++
   if (/[A-Z]/.test(p))         s++
@@ -17,7 +17,7 @@ function getStrength(p: string) {
   return s
 }
 
-function StrengthBar({ password }: { password: string }) {
+export function StrengthBar({ password }: { password: string }) {
   const score  = getStrength(password)
   const labels = ['', 'ضعيفة', 'مقبولة', 'قوية', 'قوية جداً']
   const colors = ['', 'filled-weak', 'filled-fair', 'filled-good', 'filled-strong']

@@ -66,3 +66,10 @@
   background: var(--surface); border: 1px solid var(--line);
   border-radius: 12px; padding: 18px 22px;
 }
+
+/* أسباب رفض اللجنة */
+.mi-row-reasons {
+  margin-top: 10px; padding: 10px 14px; border-radius: 10px;
+  background: var(--danger-bg); color: var(--danger-fg); font-size: var(--fs-sm); line-height: 1.8;
+}
+.mi-row-reasons ul { margin: 4px 0 0; padding-inline-start: 18px; }

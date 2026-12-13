@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { Link, useNavigate, useParams } from 'react-router-dom'
+import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import './NotesPage.css'
 import { supNotesApi } from '../../api/supervisor/notes'
 import { supTeamsApi } from '../../api/supervisor/teams'
@@ -85,8 +85,8 @@ function NoteDetail({ id, onBack }: { id: number; onBack: () => void }) {
               <div className="sn-replies">
                 <div className="sn-replies-title">المحادثة</div>
                 {note.replies.map(r => (
-                  <div key={r.id} className={`sn-reply ${r.author_type==='supervisor'?'sn-reply-stu':'sn-reply-sup'}`}>
-                    <div className="sn-reply-author">{r.author_name}</div>
+                  <div key={r.id} className={`sn-reply ${r.author.type==='supervisor'?'sn-reply-stu':'sn-reply-sup'}`}>
+                    <div className="sn-reply-author">{r.is_mine ? 'أنت' : r.author.name ?? r.author.label}</div>
                     <div className="sn-reply-body">{r.body}</div>
                   </div>
                 ))}
@@ -112,6 +112,9 @@ function NoteDetail({ id, onBack }: { id: number; onBack: () => void }) {
 export function SupervisorNotesPage() {
   const { id } = useParams<{ id?: string }>()
   const navigate = useNavigate()
+  /* ?team_id= يأتي من صفحة تفاصيل الفريق */
+  const [params, setParams] = useSearchParams()
+  const teamId = Number(params.get('team_id')) || undefined
   const { dialog, confirm } = useConfirm()
   const [notes,   setNotes]   = useState<SupNote[]>([])
   const [summary, setSummary] = useState({ open:0, urgent_open:0, resolved:0 })
@@ -131,7 +134,7 @@ export function SupervisorNotesPage() {
   const load = async (s = filter) => {
     setLoading(true); setError('')
     try {
-      const res = await supNotesApi.index({ status: s === 'all' ? undefined : s as never })
+      const res = await supNotesApi.index({ status: s === 'all' ? undefined : s, team_id: teamId })
       setNotes(res.notes); setSummary(res.summary)
     } catch (err) { setError(err instanceof ApiError ? err.message : 'خطأ') }
     finally { setLoading(false) }
@@ -142,7 +145,7 @@ export function SupervisorNotesPage() {
       void load()
       void supTeamsApi.index({ status: 'active' }).then(r => setTeams(r.teams)).catch(() => null)
     }
-  }, [id])
+  }, [id, teamId])
 
   const handleDelete = async (note: SupNote) => {
     const ok = await confirm({ title:`حذف «${note.title}»`, confirmLabel:'حذف', danger:true })
@@ -304,6 +307,13 @@ export function SupervisorNotesPage() {
                     onClick={() => { setFilter(f.key); void load(f.key) }}>{f.label}</button>
                 ))}
               </div>
+
+              {teamId && (
+                <div className="sup-filter-note">
+                  <span>ملاحظات فريق <strong>{teams.find(t => t.id === teamId)?.name ?? notes[0]?.team.name ?? `#${teamId}`}</strong> فقط</span>
+                  <button type="button" className="sup-action-link" onClick={() => setParams({})}>عرض كل الفرق</button>
+                </div>
+              )}
 
               {loading ? (
                 <div className="sn-list">{[1,2].map(i => <div key={i} className="sn-card"><div className="skel-block" style={{width:'55%',height:14,borderRadius:5,marginBottom:10}}/><div className="skel-block" style={{width:'80%',height:11,borderRadius:4}}/></div>)}</div>

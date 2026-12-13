@@ -6,6 +6,13 @@ import { SearchTrigger } from './CommandPalette'
 import { useNotifications } from '../../context/NotificationsContext'
 import './ThemeToggle.css'
 
+const PORTALS: Record<string, string | undefined> = {
+  student:    'Student Portal',
+  supervisor: 'Supervisor Portal',
+  committee:  'Committee Portal',
+  admin:      'Admin Portal',
+}
+
 /**
  * Right-hand block of every page topbar: theme toggle + Capstone lockup.
  * The caption and home link follow the current portal.
@@ -13,12 +20,11 @@ import './ThemeToggle.css'
 export function HeaderBrand({ height = 34 }: { height?: number }) {
   const { pathname } = useLocation()
   const inApp = useNotifications() !== null
-  const isSupervisor = pathname.startsWith('/supervisor')
-  const isStudent    = pathname.startsWith('/student')
+  const portal = PORTALS[pathname.split('/')[1]]
 
-  const tagline = isSupervisor ? 'Supervisor Portal' : isStudent ? 'Student Portal' : 'Graduation Platform'
+  const tagline = portal ?? 'Graduation Platform'
   const isAuth  = /\/(login|register|forgot-password|reset-password)$/.test(pathname)
-  const home    = isAuth ? '/' : isSupervisor ? '/supervisor/dashboard' : isStudent ? '/student/dashboard' : '/'
+  const home    = isAuth || !portal ? '/' : `/${pathname.split('/')[1]}/dashboard`
 
   return (
     <div className="header-brand">
