@@ -44,19 +44,19 @@ Route::prefix('student')->group(function () {
     Route::get('register-options', [AuthController::class, 'registerOptions']);
 
     Route::post('register', [AuthController::class, 'register'])
-        ->middleware('throttle:5,1');
+        ->middleware('throttle:auth');  // 5 لكل بريد + 60 لكل IP (AppServiceProvider)
 
     Route::post('login', [AuthController::class, 'login'])
-        ->middleware('throttle:10,1');  // لكل IP، والقفل لكل حساب بعد 5 محاولات خاطئة (LoginGuard)
+        ->middleware('throttle:auth');  // 5 لكل بريد + 60 لكل IP (AppServiceProvider)
 
     Route::post('forgot-password', [PasswordResetController::class, 'forgot'])
-        ->middleware('throttle:5,1');
+        ->middleware('throttle:auth');  // 5 لكل بريد + 60 لكل IP (AppServiceProvider)
 
     Route::post('verify-otp', [PasswordResetController::class, 'verifyOtp'])
-        ->middleware('throttle:10,1');
+        ->middleware('throttle:auth');  // 5 لكل بريد + 60 لكل IP (AppServiceProvider)
 
     Route::post('reset-password', [PasswordResetController::class, 'reset'])
-        ->middleware('throttle:5,1');
+        ->middleware('throttle:auth');  // 5 لكل بريد + 60 لكل IP (AppServiceProvider)
 
     // محمي: يحتاج token طالب صالح
     Route::middleware(['auth:sanctum', 'abilities:student'])->group(function () {
@@ -147,20 +147,20 @@ Route::prefix('supervisor')->group(function () {
     Route::get('register-options', [SupervisorAuthController::class, 'registerOptions']);
 
     Route::post('register', [SupervisorAuthController::class, 'register'])
-        ->middleware('throttle:5,1');
+        ->middleware('throttle:auth');  // 5 لكل بريد + 60 لكل IP (AppServiceProvider)
 
     Route::post('login', [SupervisorAuthController::class, 'login'])
-        ->middleware('throttle:10,1');  // لكل IP، والقفل لكل حساب بعد 5 محاولات خاطئة (LoginGuard)
+        ->middleware('throttle:auth');  // 5 لكل بريد + 60 لكل IP (AppServiceProvider)
 
     // استعادة كلمة المرور بـ OTP
     Route::post('forgot-password', [SupervisorPasswordResetController::class, 'forgot'])
-        ->middleware('throttle:5,1');
+        ->middleware('throttle:auth');  // 5 لكل بريد + 60 لكل IP (AppServiceProvider)
 
     Route::post('verify-otp', [SupervisorPasswordResetController::class, 'verifyOtp'])
-        ->middleware('throttle:10,1');
+        ->middleware('throttle:auth');  // 5 لكل بريد + 60 لكل IP (AppServiceProvider)
 
     Route::post('reset-password', [SupervisorPasswordResetController::class, 'reset'])
-        ->middleware('throttle:5,1');
+        ->middleware('throttle:auth');  // 5 لكل بريد + 60 لكل IP (AppServiceProvider)
 
     // محمي: يحتاج token مشرف صالح
     Route::middleware(['auth:sanctum', 'abilities:supervisor'])->group(function () {
@@ -220,17 +220,17 @@ Route::prefix('supervisor')->group(function () {
 Route::prefix('committee')->group(function () {
     // عام: أي زائر (لا يوجد تسجيل: الإدارة تنشئ الحسابات)
     Route::post('login', [CommitteeAuthController::class, 'login'])
-        ->middleware('throttle:10,1');  // لكل IP، والقفل لكل حساب بعد 5 محاولات خاطئة (LoginGuard)
+        ->middleware('throttle:auth');  // 5 لكل بريد + 60 لكل IP (AppServiceProvider)
 
     // استعادة كلمة المرور بـ OTP
     Route::post('forgot-password', [CommitteePasswordResetController::class, 'forgot'])
-        ->middleware('throttle:5,1');
+        ->middleware('throttle:auth');  // 5 لكل بريد + 60 لكل IP (AppServiceProvider)
 
     Route::post('verify-otp', [CommitteePasswordResetController::class, 'verifyOtp'])
-        ->middleware('throttle:10,1');
+        ->middleware('throttle:auth');  // 5 لكل بريد + 60 لكل IP (AppServiceProvider)
 
     Route::post('reset-password', [CommitteePasswordResetController::class, 'reset'])
-        ->middleware('throttle:5,1');
+        ->middleware('throttle:auth');  // 5 لكل بريد + 60 لكل IP (AppServiceProvider)
 
     // محمي: يحتاج token عضو لجنة صالح
     Route::middleware(['auth:sanctum', 'abilities:committee'])->group(function () {
@@ -276,17 +276,17 @@ Route::prefix('committee')->group(function () {
 Route::prefix('admin')->group(function () {
     // عام: أي زائر (لا يوجد تسجيل: الحسابات من الـ Seeder)
     Route::post('login', [AdminAuthController::class, 'login'])
-        ->middleware('throttle:10,1');  // لكل IP، والقفل لكل حساب بعد 5 محاولات خاطئة (LoginGuard)
+        ->middleware('throttle:auth');  // 5 لكل بريد + 60 لكل IP (AppServiceProvider)
 
     // استعادة كلمة المرور بـ OTP
     Route::post('forgot-password', [AdminPasswordResetController::class, 'forgot'])
-        ->middleware('throttle:5,1');
+        ->middleware('throttle:auth');  // 5 لكل بريد + 60 لكل IP (AppServiceProvider)
 
     Route::post('verify-otp', [AdminPasswordResetController::class, 'verifyOtp'])
-        ->middleware('throttle:10,1');
+        ->middleware('throttle:auth');  // 5 لكل بريد + 60 لكل IP (AppServiceProvider)
 
     Route::post('reset-password', [AdminPasswordResetController::class, 'reset'])
-        ->middleware('throttle:5,1');
+        ->middleware('throttle:auth');  // 5 لكل بريد + 60 لكل IP (AppServiceProvider)
 
     // محمي: يحتاج token مدير صالح
     Route::middleware(['auth:sanctum', 'abilities:admin'])->group(function () {

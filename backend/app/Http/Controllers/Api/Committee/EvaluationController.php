@@ -180,7 +180,7 @@ class EvaluationController extends Controller
         });
 
         Notifier::toTeam($team, 'system', 'صدرت علامتك النهائية',
-            'اعتمدت لجنة المشاريع العلامات النهائية لفريق «' . $team->name . '»', '/student/dashboard', 'important');
+            'اعتمدت لجنة المشاريع العلامات النهائية لفريق «' . $team->name . '»', '/student/final-grade', 'important');
 
         return response()->json([
             'message' => 'تم اعتماد العلامات النهائية لفريق «' . $team->name . '»، ويستطيع الطلاب رؤيتها الآن',
