@@ -14,6 +14,7 @@ use App\Models\Submission;
 use App\Models\SupervisorNote;
 use App\Models\Task;
 use App\Models\Team;
+use App\Services\Notifier;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
@@ -75,6 +76,10 @@ class NoteController extends Controller
             'task_id'       => $data['task_id'] ?? null,
             'status'        => 'open',
         ]);
+
+        // إشعار لكل أعضاء الفريق (أهمية الإشعار = أولوية الملاحظة)
+        Notifier::toTeam($team, 'note', 'ملاحظة جديدة من المشرف: ' . $note->title,
+            $request->user()->name, '/student/supervisor-notes/' . $note->id, $note->priority);
 
         return response()->json([
             'message' => 'تم إرسال الملاحظة إلى «' . $team->name . '»',
@@ -163,6 +168,9 @@ class NoteController extends Controller
             'supervisor_id'      => $request->user()->id,
             'body'               => $request->validated('body'),
         ]);
+
+        Notifier::toTeam($note->team, 'note', 'رد المشرف على ملاحظة: ' . $note->title,
+            mb_strimwidth($reply->body, 0, 120, '…'), '/student/supervisor-notes/' . $note->id);
 
         return response()->json([
             'message' => 'تم إرسال الرد',

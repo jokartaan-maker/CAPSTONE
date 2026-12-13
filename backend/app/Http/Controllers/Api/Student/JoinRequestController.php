@@ -13,6 +13,7 @@ use App\Models\JoinRequest;
 use App\Models\Student;
 use App\Models\Team;
 use App\Models\TeamMember;
+use App\Services\Notifier;
 use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -92,6 +93,11 @@ class JoinRequestController extends Controller
             'status'           => 'pending',
             'message'          => $request->validated('message'),
         ]);
+
+        // إشعار للقائد: طلب انضمام جديد
+        Notifier::toLeader($team, 'join_request', 'طلب انضمام جديد',
+            $student->name . ' يطلب الانضمام إلى فريق «' . $team->name . '»',
+            '/student/join-requests');
 
         return response()->json([
             'message'      => 'تم إرسال طلب الانضمام إلى «' . $team->name . '»، بانتظار رد قائد الفريق',
@@ -225,6 +231,11 @@ class JoinRequestController extends Controller
             'message'          => $request->validated('message'),
         ]);
 
+        // إشعار للطالب المدعو
+        Notifier::to($invited, 'join_request', 'دعوة للانضمام إلى فريق',
+            $leader->name . ' يدعوك للانضمام إلى فريق «' . $team->name . '»',
+            '/student/join-requests', 'important');
+
         return response()->json([
             'message'      => 'تم إرسال الدعوة إلى ' . $invited->name,
             'join_request' => new JoinRequestResource($invitation->load(self::WITH)),
@@ -323,6 +334,15 @@ class JoinRequestController extends Controller
 
         $team = Team::with(['members.student', 'idea', 'supervisor', 'academicTerm'])->find($joinRequest->team_id);
 
+        // طلب قبله القائد ← إشعار لصاحب الطلب. دعوة قبلها الطالب ← إشعار للقائد
+        if ($joinRequest->type === 'request') {
+            Notifier::to($joinRequest->student, 'join_request', 'قُبل طلب انضمامك',
+                'أنت الآن عضو في فريق «' . $team->name . '»', '/student/my-team', 'important');
+        } else {
+            Notifier::toLeader($team, 'join_request', 'قُبلت دعوتك',
+                $joinRequest->student->name . ' انضم إلى فريقك «' . $team->name . '»', '/student/my-team');
+        }
+
         return response()->json([
             'message' => $joinRequest->type === 'request'
                 ? 'تم قبول ' . $joinRequest->student->name . ' في الفريق'
@@ -342,6 +362,15 @@ class JoinRequestController extends Controller
         }
 
         $joinRequest->close('rejected');
+
+        // طلب رفضه القائد ← إشعار لصاحب الطلب. دعوة رفضها الطالب ← إشعار للقائد
+        if ($joinRequest->type === 'request') {
+            Notifier::to($joinRequest->student, 'join_request', 'رُفض طلب انضمامك',
+                'رفض قائد فريق «' . $joinRequest->team->name . '» طلبك', '/student/join-requests');
+        } else {
+            Notifier::toLeader($joinRequest->team, 'join_request', 'رُفضت دعوتك',
+                $joinRequest->student->name . ' رفض دعوة فريق «' . $joinRequest->team->name . '»', '/student/join-requests');
+        }
 
         return response()->json([
             'message'      => $joinRequest->type === 'request' ? 'تم رفض طلب الانضمام' : 'تم رفض الدعوة',

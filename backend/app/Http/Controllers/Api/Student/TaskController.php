@@ -11,6 +11,7 @@ use App\Http\Resources\Student\TaskResource;
 use App\Models\AcademicTerm;
 use App\Models\Task;
 use App\Models\TeamMember;
+use App\Services\Notifier;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
@@ -73,6 +74,13 @@ class TaskController extends Controller
             'created_by_student_id' => $request->user()->id,
         ]);
 
+        // إشعار للطالب المُسند إليه (إلا إذا أسندها القائد لنفسه)
+        if ($task->assigned_to && $task->assigned_to !== $request->user()->id) {
+            Notifier::to($task->assignee, 'task', 'مهمة جديدة أُسندت إليك: ' . $task->title,
+                $task->due_date ? 'الموعد: ' . $task->due_date->toDateString() : null,
+                '/student/team/tasks', $task->priority === 'high' ? 'important' : 'normal');
+        }
+
         return response()->json([
             'message' => 'تم إنشاء المهمة',
             'task'    => new TaskResource($task->load(self::WITH)),
@@ -99,7 +107,16 @@ class TaskController extends Controller
             return $this->forbidden('هذه المهمة أنشأها المشرف، يمكنك تغيير حالتها فقط');
         }
 
+        $oldAssignee = $task->assigned_to;
+
         $task->update($request->validated());
+
+        // أُسندت المهمة لطالب آخر ← إشعار للمُسند إليه الجديد (إلا إذا كان القائد نفسه)
+        if ($task->assigned_to && $task->assigned_to !== $oldAssignee && $task->assigned_to !== $request->user()->id) {
+            Notifier::to($task->assignee, 'task', 'مهمة أُسندت إليك: ' . $task->title,
+                $task->due_date ? 'الموعد: ' . $task->due_date->toDateString() : null,
+                '/student/team/tasks', $task->priority === 'high' ? 'important' : 'normal');
+        }
 
         return response()->json([
             'message' => 'تم تعديل المهمة',

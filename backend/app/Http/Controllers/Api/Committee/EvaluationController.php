@@ -10,6 +10,7 @@ use App\Models\PresentationEvaluation;
 use App\Models\Team;
 use App\Models\TeamMember;
 use App\Services\GradeCalculator;
+use App\Services\Notifier;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -176,6 +177,9 @@ class EvaluationController extends Controller
                 'grades_finalized_by' => $request->user()->id,
             ]);
         });
+
+        Notifier::toTeam($team, 'system', 'صدرت علامتك النهائية',
+            'اعتمدت لجنة المشاريع العلامات النهائية لفريق «' . $team->name . '»', '/student/dashboard', 'important');
 
         return response()->json([
             'message' => 'تم اعتماد العلامات النهائية لفريق «' . $team->name . '»، ويستطيع الطلاب رؤيتها الآن',

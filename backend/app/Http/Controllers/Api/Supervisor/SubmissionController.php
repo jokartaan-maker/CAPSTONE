@@ -9,6 +9,7 @@ use App\Http\Requests\Supervisor\SubmissionIndexRequest;
 use App\Http\Resources\Supervisor\SubmissionResource;
 use App\Models\Submission;
 use App\Models\Team;
+use App\Services\Notifier;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
@@ -133,6 +134,10 @@ class SubmissionController extends Controller
             'graded_at' => now(),                 // عند التعديل: وقت آخر تعديل
         ]);
 
+        Notifier::toTeam($submission->team, 'submission',
+            ($wasGraded ? 'عُدّل تقييم: ' : 'قُيّم تسليم: ') . $submission->deadline->title,
+            'العلامة: ' . (float) $grade . ' من ' . $max, '/student/reports/' . $submission->deadline_id);
+
         return response()->json([
             'message'    => $wasGraded ? 'تم تعديل التقييم' : 'تم تقييم التسليم',
             'submission' => new SubmissionResource($submission->fresh(self::WITH)),
@@ -169,6 +174,9 @@ class SubmissionController extends Controller
             'returned_at'   => now(),
             'return_reason' => $request->validated('reason'),
         ]);
+
+        Notifier::toTeam($submission->team, 'submission', 'أُعيد تسليم للتعديل: ' . $submission->deadline->title,
+            'السبب: ' . $request->validated('reason'), '/student/reports/' . $submission->deadline_id, 'urgent');
 
         return response()->json([
             'message'    => 'تمت إعادة التسليم للتعديل، ويستطيع الفريق رفع إصدار جديد',

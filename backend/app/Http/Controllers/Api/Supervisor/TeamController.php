@@ -12,6 +12,7 @@ use App\Models\Submission;
 use App\Models\SupervisorNote;
 use App\Models\Task;
 use App\Models\Team;
+use App\Services\Notifier;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
@@ -99,6 +100,10 @@ class TeamController extends Controller
             'reviewed_at'      => now(),
         ]);
 
+        Notifier::toTeam($team, 'team', 'اعتمد المشرف فريقك',
+            $request->user()->name . ' اعتمد فريق «' . $team->name . '»، يمكنكم البدء بالعمل',
+            '/student/my-team', 'important');
+
         return response()->json([
             'message' => 'تم اعتماد الفريق «' . $team->name . '»',
             'team'    => $this->detail($team->fresh()),
@@ -127,6 +132,10 @@ class TeamController extends Controller
             'rejection_reason' => $request->validated('reason'),
             'reviewed_at'      => now(),
         ]);
+
+        Notifier::toTeam($team, 'team', 'رفض المشرف فريقك',
+            'السبب: ' . $request->validated('reason'),
+            '/student/my-team', 'urgent');
 
         return response()->json([
             'message' => 'تم رفض الفريق «' . $team->name . '»، وسيظهر سبب الرفض لأعضائه',

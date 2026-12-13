@@ -10,6 +10,7 @@ use App\Http\Resources\Committee\IdeaListResource;
 use App\Models\AcademicTerm;
 use App\Models\Idea;
 use App\Models\IdeaVote;
+use App\Services\Notifier;
 use Illuminate\Http\Exceptions\HttpResponseException;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Support\Facades\DB;
@@ -126,6 +127,16 @@ class IdeaController extends Controller
 
             return ['idea' => $idea, 'old' => $oldStatus, 'new' => $newStatus];
         });
+
+        // حُسمت الفكرة (اعتُمدت أو رُفضت) ← إشعار لصاحبها إن كانت مقترحة من طالب
+        if ($result['new'] !== $result['old'] && $result['new'] !== 'pending' && $result['idea']->proposed_by_student_id) {
+            $approved = $result['new'] === 'approved';
+
+            Notifier::to($result['idea']->proposedBy, 'idea',
+                ($approved ? 'اعتُمدت فكرتك: ' : 'رُفضت فكرتك: ') . $result['idea']->title,
+                $approved ? 'ظهرت فكرتك في بنك الأفكار، ويمكنك إنشاء فريق عليها' : 'يمكنك رؤية أسباب الرفض في أفكاري المقترحة',
+                '/student/my-ideas', $approved ? 'important' : 'normal');
+        }
 
         return response()->json([
             'message'        => $this->voteMessage($result['old'], $result['new']),

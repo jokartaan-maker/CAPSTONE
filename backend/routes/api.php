@@ -16,6 +16,7 @@ use App\Http\Controllers\Api\Committee\EvaluationController as CommitteeEvaluati
 use App\Http\Controllers\Api\Committee\IdeaController as CommitteeIdeaController;
 use App\Http\Controllers\Api\Committee\PasswordResetController as CommitteePasswordResetController;
 use App\Http\Controllers\Api\Committee\ProfileController as CommitteeProfileController;
+use App\Http\Controllers\Api\NotificationController;
 use App\Http\Controllers\Api\Student\AuthController;
 use App\Http\Controllers\Api\Student\DashboardController;
 use App\Http\Controllers\Api\Student\DeadlineController;
@@ -65,6 +66,11 @@ Route::prefix('student')->group(function () {
     Route::middleware(['auth:sanctum', 'abilities:student'])->group(function () {
         Route::get('me', [AuthController::class, 'me']);
         Route::post('logout', [AuthController::class, 'logout']);
+
+        // الإشعارات
+        Route::get('notifications', [NotificationController::class, 'index']);
+        Route::patch('notifications/{id}/read', [NotificationController::class, 'markRead']);
+        Route::post('notifications/read-all', [NotificationController::class, 'markAllRead']);
 
         // لوحة الطالب
         Route::get('dashboard', [DashboardController::class, 'show']);
@@ -161,6 +167,11 @@ Route::prefix('supervisor')->group(function () {
         Route::get('me', [SupervisorAuthController::class, 'me']);
         Route::post('logout', [SupervisorAuthController::class, 'logout']);
 
+        // الإشعارات
+        Route::get('notifications', [NotificationController::class, 'index']);
+        Route::patch('notifications/{id}/read', [NotificationController::class, 'markRead']);
+        Route::post('notifications/read-all', [NotificationController::class, 'markAllRead']);
+
         // لوحة المشرف
         Route::get('dashboard', [SupervisorDashboardController::class, 'show']);
 
@@ -226,6 +237,11 @@ Route::prefix('committee')->group(function () {
         Route::get('me', [CommitteeAuthController::class, 'me']);
         Route::post('logout', [CommitteeAuthController::class, 'logout']);
 
+        // الإشعارات
+        Route::get('notifications', [NotificationController::class, 'index']);
+        Route::patch('notifications/{id}/read', [NotificationController::class, 'markRead']);
+        Route::post('notifications/read-all', [NotificationController::class, 'markAllRead']);
+
         // الملف الشخصي (عرض فقط) + تغيير كلمة المرور
         Route::get('profile', [CommitteeProfileController::class, 'show']);
         Route::put('profile/password', [CommitteeProfileController::class, 'changePassword'])
@@ -276,6 +292,11 @@ Route::prefix('admin')->group(function () {
     Route::middleware(['auth:sanctum', 'abilities:admin'])->group(function () {
         Route::get('me', [AdminAuthController::class, 'me']);
         Route::post('logout', [AdminAuthController::class, 'logout']);
+
+        // الإشعارات
+        Route::get('notifications', [NotificationController::class, 'index']);
+        Route::patch('notifications/{id}/read', [NotificationController::class, 'markRead']);
+        Route::post('notifications/read-all', [NotificationController::class, 'markAllRead']);
 
         // الملف الشخصي + تغيير كلمة المرور
         Route::get('profile', [AdminProfileController::class, 'show']);

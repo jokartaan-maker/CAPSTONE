@@ -8,6 +8,7 @@ use App\Http\Requests\Student\StoreIdeaRequest;
 use App\Http\Resources\Student\IdeaResource;
 use App\Models\AcademicTerm;
 use App\Models\Idea;
+use App\Services\Notifier;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -122,6 +123,10 @@ class IdeaController extends Controller
         });
 
         $idea->load(['supervisor', 'academicTerm', 'team.members']);
+
+        // إشعار لكل أعضاء اللجنة المفعّلين: فكرة جديدة تنتظر التصويت
+        Notifier::toCommittee('idea', 'فكرة جديدة تنتظر التصويت: ' . $idea->title,
+            'اقترحها ' . $student->name . ' (' . $idea->code . ')', '/committee/ideas/' . $idea->id);
 
         return response()->json([
             'message' => 'تم إرسال الفكرة بنجاح، وهي الآن قيد المراجعة من اللجنة العلمية',

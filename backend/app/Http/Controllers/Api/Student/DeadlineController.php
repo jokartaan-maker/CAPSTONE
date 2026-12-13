@@ -11,6 +11,7 @@ use App\Models\Deadline;
 use App\Models\Submission;
 use App\Models\Team;
 use App\Models\TeamMember;
+use App\Services\Notifier;
 use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -133,6 +134,12 @@ class DeadlineController extends Controller
         }
 
         $submission->load(['uploader', 'grader']);
+
+        // إشعار للمشرف: تسليم جديد ينتظر التقييم
+        $team = Team::with('supervisor')->find($membership->team_id);
+        Notifier::to($team->supervisor, 'submission', 'تسليم جديد: ' . $deadline->title,
+            '«' . $team->name . '» رفع الإصدار ' . $version . ($submission->is_late ? ' (متأخر)' : ''),
+            '/supervisor/submissions', $submission->is_late ? 'important' : 'normal');
 
         return response()->json([
             'message'    => "تم رفع الإصدار {$version} بنجاح" . ($submission->is_late ? ' (متأخر)' : ''),

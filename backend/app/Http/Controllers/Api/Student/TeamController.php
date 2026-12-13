@@ -11,6 +11,7 @@ use App\Models\Idea;
 use App\Models\Supervisor;
 use App\Models\Team;
 use App\Models\TeamMember;
+use App\Services\Notifier;
 use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Support\Facades\DB;
@@ -120,6 +121,11 @@ class TeamController extends Controller
         }
 
         $team->load(self::WITH);
+
+        // إشعار للمشرف: فريق جديد على فكرته ينتظر الاعتماد
+        Notifier::to($team->supervisor, 'team', 'فريق جديد ينتظر اعتمادك',
+            'أنشأ ' . $student->name . ' فريق «' . $team->name . '» على فكرة «' . $idea->title . '»',
+            '/supervisor/teams/' . $team->id, 'important');
 
         return response()->json([
             'message' => 'تم إنشاء الفريق بنجاح، وأنت قائده',

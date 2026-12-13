@@ -7,6 +7,7 @@ use App\Http\Requests\Supervisor\LoginRequest;
 use App\Http\Requests\Supervisor\RegisterRequest;
 use App\Http\Resources\Supervisor\SupervisorResource;
 use App\Models\Supervisor;
+use App\Services\Notifier;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
@@ -48,6 +49,10 @@ class AuthController extends Controller
             'registration_status' => 'pending',
             'is_active'           => true,
         ]);
+
+        // إشعار للإدارة: طلب تسجيل مشرف ينتظر القرار
+        Notifier::toAdmins('system', 'طلب تسجيل مشرف جديد: ' . $supervisor->name,
+            $supervisor->department . ' — ' . $supervisor->employee_number, '/admin/supervisors/' . $supervisor->id, 'important');
 
         return response()->json([
             'message'    => 'تم إرسال طلب التسجيل بنجاح، وحسابك الآن بانتظار موافقة الإدارة',

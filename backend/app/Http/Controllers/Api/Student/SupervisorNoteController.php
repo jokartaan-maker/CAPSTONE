@@ -11,6 +11,7 @@ use App\Models\AcademicTerm;
 use App\Models\NoteReply;
 use App\Models\SupervisorNote;
 use App\Models\TeamMember;
+use App\Services\Notifier;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
@@ -83,6 +84,10 @@ class SupervisorNoteController extends Controller
             'student_id'         => $request->user()->id,
             'body'               => $request->validated('body'),
         ]);
+
+        // إشعار للمشرف: الطالب ينتظر جوابه
+        Notifier::to($note->supervisor, 'note', $request->user()->name . ' رد على ملاحظتك: ' . $note->title,
+            mb_strimwidth($reply->body, 0, 120, '…'), '/supervisor/notes/' . $note->id);
 
         return response()->json([
             'message' => 'تم إرسال الرد',
