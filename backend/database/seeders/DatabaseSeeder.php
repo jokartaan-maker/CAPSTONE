@@ -18,6 +18,7 @@ class DatabaseSeeder extends Seeder
             IdeaVoteSeeder::class,       // بعد الأفكار وأعضاء اللجنة: أصوات تجريبية
             TeamSeeder::class,           // بعد الأفكار: كل فريق على فكرة
             JoinRequestSeeder::class,    // بعد الفرق: طلبات ودعوات تجريبية
+            TeamExternalMemberSeeder::class, // بعد الفرق: عضو غير مسجّل تجريبي
             TaskSeeder::class,           // بعد الفرق: مهام تجريبية
             DeadlineSeeder::class,       // مواعيد التسليم في الفصل الحالي
             SubmissionSeeder::class,     // بعد المواعيد والفرق: تسليمات تجريبية

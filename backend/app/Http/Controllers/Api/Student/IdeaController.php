@@ -26,7 +26,7 @@ class IdeaController extends Controller
         $ideas = Idea::query()
             ->approved()
             ->inCurrentTerm()
-            ->with(['supervisor', 'academicTerm', 'team.members'])   // تحميل مسبق: يمنع استعلاماً لكل فكرة
+            ->with(['supervisor', 'academicTerm', 'team.members', 'team.externalMembers'])   // تحميل مسبق: يمنع استعلاماً لكل فكرة
             ->when($filters['search'] ?? null, function ($query, $search) {
                 $query->where(function ($q) use ($search) {
                     $q->where('title', 'like', "%{$search}%")
@@ -56,7 +56,7 @@ class IdeaController extends Controller
                 $q->where(fn ($q) => $q->approved()->inCurrentTerm())
                   ->orWhere('proposed_by_student_id', $studentId);
             })
-            ->with(['supervisor', 'academicTerm', 'team.members', 'votes'])
+            ->with(['supervisor', 'academicTerm', 'team.members', 'team.externalMembers', 'votes'])
             ->find($id);
 
         if (! $idea) {
@@ -122,7 +122,7 @@ class IdeaController extends Controller
             return $idea;
         });
 
-        $idea->load(['supervisor', 'academicTerm', 'team.members']);
+        $idea->load(['supervisor', 'academicTerm', 'team.members', 'team.externalMembers']);
 
         // إشعار لكل أعضاء اللجنة المفعّلين: فكرة جديدة تنتظر التصويت
         Notifier::toCommittee('idea', 'فكرة جديدة تنتظر التصويت: ' . $idea->title,
@@ -140,7 +140,7 @@ class IdeaController extends Controller
     {
         $ideas = Idea::query()
             ->where('proposed_by_student_id', $request->user()->id)
-            ->with(['supervisor', 'academicTerm', 'team.members', 'votes'])
+            ->with(['supervisor', 'academicTerm', 'team.members', 'team.externalMembers', 'votes'])
             ->latest()
             ->get();
 

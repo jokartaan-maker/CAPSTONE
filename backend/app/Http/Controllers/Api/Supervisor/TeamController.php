@@ -31,6 +31,7 @@ class TeamController extends Controller
             ->with(['idea', 'leader.student'])
             ->withCount([
                 'members',
+                'externalMembers',
                 'tasks',
                 'tasks as done_tasks_count'       => fn ($q) => $q->where('status', 'done'),
                 'supervisorNotes as open_notes_count' => fn ($q) => $q->where('status', 'open'),
@@ -90,7 +91,8 @@ class TeamController extends Controller
             return $this->fail('الفريق مغلق، لا يمكن اعتماده');
         }
 
-        if ($team->members()->count() < Team::MIN_MEMBERS_TO_APPROVE) {
+        // الحد الأدنى يشمل الأعضاء غير المسجّلين
+        if ($team->countMembers() < Team::MIN_MEMBERS_TO_APPROVE) {
             return $this->fail('لا يمكن اعتماد فريق فيه أقل من ' . Team::MIN_MEMBERS_TO_APPROVE . ' أعضاء');
         }
 
@@ -154,7 +156,7 @@ class TeamController extends Controller
     // تفاصيل الفريق مع ملخص المهام والتسليمات والملاحظات
     private function detail(Team $team): TeamDetailResource
     {
-        $team->load(['idea', 'members.student', 'academicTerm']);
+        $team->load(['idea', 'members.student', 'externalMembers', 'academicTerm']);
 
         // ملخص المهام: استعلام واحد
         $counts = Task::where('team_id', $team->id)

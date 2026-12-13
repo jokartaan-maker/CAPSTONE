@@ -19,7 +19,7 @@ use Illuminate\Support\Facades\DB;
 class TeamController extends Controller
 {
     // العلاقات التي يحتاجها TeamResource (تحميل مسبق يمنع N+1)
-    private const WITH = ['members.student', 'idea', 'supervisor', 'academicTerm'];
+    private const WITH = ['members.student', 'externalMembers', 'idea', 'supervisor', 'academicTerm'];
 
     // GET /api/student/teams/explore?search=&field=&status=open|full
     // فرق الفصل الحالي مع البحث والتصفية

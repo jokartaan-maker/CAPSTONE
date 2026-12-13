@@ -23,7 +23,7 @@ class JoinRequestResource extends JsonResource
                 'name'       => $this->team->name,
                 'idea_code'  => $this->team->idea?->code,
                 'idea_title' => $this->team->idea?->title,
-                'members'    => $this->team->members->count(),
+                'members'    => $this->team->occupiedSeats(),
                 'capacity'   => $this->team->capacity,
             ],
             'student'      => [

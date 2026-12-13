@@ -16,7 +16,7 @@ use Illuminate\Support\Facades\DB;
 class MyTeamController extends Controller
 {
     // العلاقات التي يحتاجها MyTeamResource
-    private const WITH = ['members.student', 'idea', 'supervisor', 'academicTerm'];
+    private const WITH = ['members.student', 'externalMembers', 'idea', 'supervisor', 'academicTerm'];
 
     // GET /api/student/my-team
     // فريق الطالب في الفصل الحالي، أو null إن لم يكن في فريق
@@ -63,17 +63,20 @@ class MyTeamController extends Controller
                 return ['must_transfer', $team->name];
             }
 
-            // قائد وحده ← يُحذف الفريق (العضويات والطلبات تُحذف معه بـ cascade) وتعود الفكرة متاحة
+            // قائد وحده ← يُحذف الفريق (العضويات والطلبات وغير المسجّلين تُحذف معه بـ cascade) وتعود الفكرة متاحة
+            $externals = $team->externalMembers()->count();
             $team->delete();
-            return ['deleted', $team->name];
+            return ['deleted', $team->name, $externals];
         });
 
         [$status, $teamName] = $result;
+        $externals = $result[2] ?? 0;
 
         return match ($status) {
             'left'          => response()->json(['message' => 'غادرت فريق «' . $teamName . '»']),
             'must_transfer' => $this->fail('أنت قائد الفريق، انقل القيادة لعضو آخر قبل المغادرة'),
-            'deleted'       => response()->json(['message' => 'غادرت فريق «' . $teamName . '» وتم حذفه لأنك كنت العضو الوحيد، والفكرة أصبحت متاحة']),
+            'deleted'       => response()->json(['message' => 'غادرت فريق «' . $teamName . '» وتم حذفه لأنك كنت العضو المسجّل الوحيد'
+                . ($externals > 0 ? ' (وأُزيل معه ' . $externals . ' عضو غير مسجّل)' : '') . '، والفكرة أصبحت متاحة']),
         };
     }
 

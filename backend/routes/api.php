@@ -20,6 +20,7 @@ use App\Http\Controllers\Api\NotificationController;
 use App\Http\Controllers\Api\Student\AuthController;
 use App\Http\Controllers\Api\Student\DashboardController;
 use App\Http\Controllers\Api\Student\DeadlineController;
+use App\Http\Controllers\Api\Student\ExternalMemberController;
 use App\Http\Controllers\Api\Student\FinalGradeController;
 use App\Http\Controllers\Api\Student\IdeaController;
 use App\Http\Controllers\Api\Student\JoinRequestController;
@@ -112,6 +113,10 @@ Route::prefix('student')->group(function () {
         Route::post('team/leave', [MyTeamController::class, 'leave']);
         Route::delete('team/members/{studentId}', [MyTeamController::class, 'removeMember'])->whereNumber('studentId');
         Route::post('team/transfer-leadership', [MyTeamController::class, 'transferLeadership']);
+
+        // أعضاء غير مسجّلين بالمنصة (القائد فقط)
+        Route::post('team/external-members', [ExternalMemberController::class, 'store']);
+        Route::delete('team/external-members/{id}', [ExternalMemberController::class, 'destroy'])->whereNumber('id');
 
         // المهام
         Route::get('team/tasks', [TaskController::class, 'index']);

@@ -31,7 +31,7 @@ class EvaluationController extends Controller
 
         $teams = Team::inCurrentTerm()
             ->where('status', 'active')
-            ->with(['members', 'supervisor:id,name', 'presentationEvaluations'])
+            ->with(['members', 'externalMembers', 'supervisor:id,name', 'presentationEvaluations'])
             ->orderBy('name')
             ->get();
 
@@ -43,6 +43,7 @@ class EvaluationController extends Controller
                 'name'                   => $team->name,
                 'supervisor'             => $team->supervisor?->name,
                 'members'                => $team->members->count(),
+                'external_members'       => $team->externalMembers->count(),   // غير مسجّلين: يمنعون الاعتماد
                 'supervisor_score'       => $this->grades->supervisor($team)['score'],
                 // كم طالباً اكتمل تقييمه (عضوان على الأقل)
                 'students_fully_evaluated' => $team->members->filter(
@@ -236,7 +237,7 @@ class EvaluationController extends Controller
     // كل بيانات شاشة تقييم الفريق (تُستخدم في العرض وبعد التقييم والاعتماد)
     private function teamDetail(Team $team, CommitteeMember $me): array
     {
-        $team->load(['members.student', 'supervisor:id,name', 'presentationEvaluations.member', 'gradesFinalizedBy:id,name']);
+        $team->load(['members.student', 'externalMembers', 'supervisor:id,name', 'presentationEvaluations.member', 'gradesFinalizedBy:id,name']);
 
         $min        = (int) config('committee.min_evaluators');
         $supervisor = $this->grades->supervisor($team);
@@ -245,6 +246,11 @@ class EvaluationController extends Controller
 
         if ($supervisor['pending_count'] > 0) {
             $blockers[] = 'يوجد ' . $supervisor['pending_count'] . ' تسليم بانتظار تقييم المشرف';
+        }
+
+        // عضو بلا حساب لا يمكن تقييمه: يجب أن يسجّل أو يزيله القائد
+        foreach ($team->externalMembers as $external) {
+            $blockers[] = 'في الفريق عضو غير مسجّل (' . $external->name . ')، يجب أن يسجّل في المنصة أولاً';
         }
 
         $students = $team->members->map(function (TeamMember $membership) use ($byStudent, $supervisor, $me, $min, &$blockers) {
@@ -282,6 +288,7 @@ class EvaluationController extends Controller
             ],
             'supervisor'   => $supervisor,
             'students'     => $students,
+            'external_members' => $team->externalMembers->map->toApi()->values(),
             'blockers'     => $blockers,
             'can_finalize' => $me->isChair() && ! $team->isFinalized() && empty($blockers),
             'rules'        => $this->rules(),

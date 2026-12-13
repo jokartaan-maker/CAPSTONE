@@ -6,8 +6,13 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\Student\LoginRequest;
 use App\Http\Requests\Student\RegisterRequest;
 use App\Models\Student;
+use App\Models\Team;
+use App\Models\TeamExternalMember;
+use App\Models\TeamMember;
+use App\Services\Notifier;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 
 class AuthController extends Controller
@@ -27,18 +32,32 @@ class AuthController extends Controller
     {
         $data = $request->validated();
 
-        $student = Student::create([
-            'name'              => $data['name'],
-            'email'             => $data['email'],
-            'password'          => $data['password'], // يُشفَّر تلقائياً (cast: hashed)
-            'university_number' => $data['university_number'],
-            'major'             => $data['major'],
-            'study_year'        => $data['study_year'],
-            'skills'            => $data['skills'] ?? [],
-        ]);
+        // إنشاء الحساب + الربط بالفريق معاً: إما ينجحان معاً أو لا شيء
+        [$student, $joined] = DB::transaction(function () use ($data) {
+            $student = Student::create([
+                'name'              => $data['name'],
+                'email'             => $data['email'],
+                'password'          => $data['password'], // يُشفَّر تلقائياً (cast: hashed)
+                'university_number' => $data['university_number'],
+                'major'             => $data['major'],
+                'study_year'        => $data['study_year'],
+                'skills'            => $data['skills'] ?? [],
+            ]);
+
+            return [$student, $this->linkExternalMembership($student)];
+        });
+
+        if ($joined) {
+            Notifier::toLeader($joined, 'team', 'انضم عضو إلى فريقك',
+                $student->name . ' سجّل في المنصة وانضم تلقائياً إلى فريق «' . $joined->name . '»', '/student/my-team');
+        }
+
+        $message = $joined
+            ? 'تم إنشاء الحساب بنجاح، وانضممت تلقائياً إلى فريق «' . $joined->name . '»'
+            : 'تم إنشاء الحساب بنجاح';
 
         // دخول تلقائي بعد التسجيل
-        return $this->tokenResponse($student, false, 'تم إنشاء الحساب بنجاح', 201);
+        return $this->tokenResponse($student, false, $message, 201);
     }
 
     // POST /api/student/login
@@ -82,6 +101,36 @@ class AuthController extends Controller
     }
 
     // ---------- دوال مساعدة ----------
+
+    // إذا أضافه قائد فريق مسبقاً بنفس البريد (عضو غير مسجّل): يُنقل إلى team_members ويُحذف السجل المؤقت
+    // يُرجع الفريق الذي انضم إليه، أو null
+    private function linkExternalMembership(Student $student): ?Team
+    {
+        $external = TeamExternalMember::with('team')
+            ->where('email', $student->email)
+            ->latest('id')
+            ->lockForUpdate()
+            ->first();
+
+        if (! $external || ! $external->team) {
+            return null;
+        }
+
+        TeamMember::create([
+            'team_id'          => $external->team_id,
+            'student_id'       => $student->id,
+            'academic_term_id' => $external->academic_term_id,
+            'role'             => 'member',
+            'joined_at'        => now(),
+        ]);
+
+        $team = $external->team;
+
+        // كل سجلاته المؤقتة تُحذف (سجل واحد في كل فصل حسب الـ unique)
+        TeamExternalMember::where('email', $student->email)->delete();
+
+        return $team;
+    }
 
     private function tokenResponse(Student $student, bool $remember, string $message, int $status = 200): JsonResponse
     {

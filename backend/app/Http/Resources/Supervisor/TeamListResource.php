@@ -16,7 +16,8 @@ class TeamListResource extends JsonResource
             'name'             => $this->name,
             'status'           => $this->status,                 // forming / active / rejected / closed
             'status_label'     => $this->statusLabel(),
-            'members'          => $this->members_count,
+            'members'          => $this->occupiedSeats(),       // المسجّلون + غير المسجّلين
+            'external_members' => $this->externalCount(),
             'capacity'         => $this->capacity,
             'leader'           => $this->leader?->student?->name,
             'idea'             => [
@@ -27,7 +28,7 @@ class TeamListResource extends JsonResource
             ],
             'progress'         => $this->tasks_count === 0 ? 0 : (int) round($this->done_tasks_count * 100 / $this->tasks_count),
             'open_notes'       => $this->open_notes_count,
-            'can_approve'      => $this->status !== 'active' && $this->members_count >= \App\Models\Team::MIN_MEMBERS_TO_APPROVE,
+            'can_approve'      => $this->status !== 'active' && $this->occupiedSeats() >= \App\Models\Team::MIN_MEMBERS_TO_APPROVE,
             'created_at'       => $this->created_at?->toDateString(),
         ];
     }

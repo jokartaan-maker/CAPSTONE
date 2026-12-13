@@ -6,7 +6,7 @@ use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 
 // شكل الفريق في صفحة "استكشاف الفرق"
-// يحتاج تحميلاً مسبقاً: members.student و idea و supervisor
+// يحتاج تحميلاً مسبقاً: members.student و externalMembers و idea و supervisor
 class TeamResource extends JsonResource
 {
     public function toArray(Request $request): array
@@ -17,7 +17,8 @@ class TeamResource extends JsonResource
             'id'            => $this->id,
             'name'          => $this->name,
             'status'        => $this->statusFor($request->user()),   // open / full / your_team
-            'members'       => $this->members->count(),
+            'members'       => $this->occupiedSeats(),           // المسجّلون + غير المسجّلين
+            'external_members' => $this->externalCount(),
             'capacity'      => $this->capacity,
             'idea'          => [
                 'id'    => $this->idea->id,

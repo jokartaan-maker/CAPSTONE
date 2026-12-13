@@ -106,7 +106,7 @@ class StatisticsController extends Controller
     public function teams(StatisticsRequest $request): JsonResponse
     {
         return $this->respond($request, function (AcademicTerm $term) {
-            $teams    = Team::where('academic_term_id', $term->id)->withCount('members')->get();
+            $teams    = Team::where('academic_term_id', $term->id)->withCount(['members', 'externalMembers'])->get();
             $byStatus = $teams->countBy('status');
 
             return [
@@ -114,9 +114,10 @@ class StatisticsController extends Controller
                 'forming'         => (int) ($byStatus['forming'] ?? 0),
                 'active'          => (int) ($byStatus['active'] ?? 0),
                 'rejected'        => (int) ($byStatus['rejected'] ?? 0),
-                'members_total'   => (int) $teams->sum('members_count'),
-                'average_members' => $teams->isEmpty() ? 0 : round($teams->avg('members_count'), 1),
-                'full_teams'      => $teams->filter(fn (Team $t) => $t->members_count >= $t->capacity)->count(),
+                'members_total'   => (int) $teams->sum(fn (Team $t) => $t->occupiedSeats()),
+                'external_members' => (int) $teams->sum('external_members_count'),   // لم يسجّلوا بعد
+                'average_members' => $teams->isEmpty() ? 0 : round($teams->avg(fn (Team $t) => $t->occupiedSeats()), 1),
+                'full_teams'      => $teams->filter(fn (Team $t) => $t->occupiedSeats() >= $t->capacity)->count(),
             ];
         });
     }

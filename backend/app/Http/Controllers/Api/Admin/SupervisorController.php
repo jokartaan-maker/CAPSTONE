@@ -71,7 +71,7 @@ class SupervisorController extends Controller
         $teams = $term
             ? Team::where('supervisor_id', $supervisor->id)
                 ->where('academic_term_id', $term->id)
-                ->withCount('members')
+                ->withCount(['members', 'externalMembers'])
                 ->orderBy('name')
                 ->get()
                 ->map(fn (Team $team) => [
@@ -79,7 +79,7 @@ class SupervisorController extends Controller
                     'name'         => $team->name,
                     'status'       => $team->status,
                     'status_label' => $team->statusLabel(),
-                    'members'      => $team->members_count,
+                    'members'      => $team->occupiedSeats(),
                 ])
             : collect();
 

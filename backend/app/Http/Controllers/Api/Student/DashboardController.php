@@ -53,7 +53,7 @@ class DashboardController extends Controller
 
     private function teamDashboard(Student $student, TeamMember $membership): array
     {
-        $team     = Team::with(['idea', 'supervisor'])->withCount('members')->find($membership->team_id);
+        $team     = Team::with(['idea', 'supervisor'])->withCount(['members', 'externalMembers'])->find($membership->team_id);
         $isLeader = $membership->role === 'leader';
 
         return [
@@ -65,7 +65,7 @@ class DashboardController extends Controller
                 'rejection_reason' => $team->rejection_reason,
                 'my_role'    => $membership->role,
                 'is_leader'  => $isLeader,
-                'members'    => $team->members_count,
+                'members'    => $team->occupiedSeats(),            // المسجّلون + غير المسجّلين
                 'capacity'   => $team->capacity,
                 'idea'       => ['id' => $team->idea->id, 'code' => $team->idea->code, 'title' => $team->idea->title],
                 'supervisor' => $team->supervisor?->name,

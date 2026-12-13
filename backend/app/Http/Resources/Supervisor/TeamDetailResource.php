@@ -14,7 +14,7 @@ class TeamDetailResource extends JsonResource
 
     public function toArray(Request $request): array
     {
-        $membersCount = $this->members->count();
+        $membersCount = $this->occupiedSeats();      // المسجّلون + غير المسجّلين
 
         return [
             'id'               => $this->id,
@@ -26,6 +26,7 @@ class TeamDetailResource extends JsonResource
             'can_approve'      => $this->status !== 'active' && $membersCount >= Team::MIN_MEMBERS_TO_APPROVE,
             'can_reject'       => $this->status !== 'rejected',
             'members_count'    => $membersCount,
+            'external_count'   => $this->externalCount(),
             'capacity'         => $this->capacity,
             'academic_term'    => $this->academicTerm?->name,
             'created_at'       => $this->created_at?->toDateString(),
@@ -51,6 +52,11 @@ class TeamDetailResource extends JsonResource
                 'role'       => $member->role,
                 'role_label' => $member->roleLabel(),
                 'joined_at'  => $member->joined_at?->toDateString(),
+            ])->values(),
+
+            // أعضاء غير مسجّلين بالمنصة بعد
+            'external_members' => $this->externalMembers->map(fn ($member) => $member->toApi() + [
+                'label' => 'غير مسجّل بالمنصة',
             ])->values(),
 
             'progress'         => $this->extra['progress'] ?? null,

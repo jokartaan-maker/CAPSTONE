@@ -58,6 +58,12 @@ class Team extends Model
         return $this->hasMany(TeamMember::class)->orderByRaw("role = 'leader' desc")->orderBy('joined_at');
     }
 
+    // أعضاء غير مسجّلين بالمنصة (حسب تاريخ الإضافة)
+    public function externalMembers(): HasMany
+    {
+        return $this->hasMany(TeamExternalMember::class)->orderBy('created_at')->orderBy('id');
+    }
+
     public function joinRequests(): HasMany
     {
         return $this->hasMany(JoinRequest::class);
@@ -108,27 +114,60 @@ class Team extends Model
         return $query->whereHas('academicTerm', fn (Builder $q) => $q->where('is_current', true));
     }
 
-    // الفرق التي فيها مكان شاغر / الممتلئة (العدّ داخل قاعدة البيانات)
+    // الفرق التي فيها مكان شاغر / الممتلئة (العدّ داخل قاعدة البيانات: المسجّلون + غير المسجّلين)
+    private const SEATS_SQL = '((select count(*) from team_members where team_members.team_id = teams.id)'
+        . ' + (select count(*) from team_external_members where team_external_members.team_id = teams.id))';
+
     public function scopeOpen(Builder $query): Builder
     {
-        return $query->whereRaw('(select count(*) from team_members where team_members.team_id = teams.id) < teams.capacity');
+        return $query->whereRaw(self::SEATS_SQL . ' < teams.capacity');
     }
 
     public function scopeFull(Builder $query): Builder
     {
-        return $query->whereRaw('(select count(*) from team_members where team_members.team_id = teams.id) >= teams.capacity');
+        return $query->whereRaw(self::SEATS_SQL . ' >= teams.capacity');
     }
 
     // ---------- دوال مساعدة ----------
 
+    // عدد المقاعد المشغولة باستعلام جديد (للفحوصات قبل الحفظ، داخل الـ transaction)
+    public function countMembers(): int
+    {
+        return $this->members()->count() + $this->externalMembers()->count();
+    }
+
+    // عدد المقاعد المشغولة للعرض: يستخدم withCount أو العلاقات المحمّلة إن وُجدت، فلا استعلام إضافي
+    public function occupiedSeats(): int
+    {
+        return $this->registeredCount() + $this->externalCount();
+    }
+
+    public function registeredCount(): int
+    {
+        if (array_key_exists('members_count', $this->attributes)) {
+            return (int) $this->attributes['members_count'];
+        }
+
+        return $this->relationLoaded('members') ? $this->members->count() : $this->members()->count();
+    }
+
+    public function externalCount(): int
+    {
+        if (array_key_exists('external_members_count', $this->attributes)) {
+            return (int) $this->attributes['external_members_count'];
+        }
+
+        return $this->relationLoaded('externalMembers') ? $this->externalMembers->count() : $this->externalMembers()->count();
+    }
+
     public function isFull(): bool
     {
-        return $this->members()->count() >= $this->capacity;
+        return $this->countMembers() >= $this->capacity;
     }
 
     public function freeSeats(): int
     {
-        return max(0, $this->capacity - $this->members()->count());
+        return max(0, $this->capacity - $this->countMembers());
     }
 
     // نسبة الإنجاز: المهام المنجزة ÷ كل المهام (0 إذا لا توجد مهام)
@@ -157,13 +196,13 @@ class Team extends Model
     }
 
     // حالة الفريق كما يراها طالب معيّن: your_team / full / open
-    // تعتمد على members المحمّلة مسبقاً، فلا تنفّذ استعلاماً إضافياً
+    // تعتمد على members المحمّلة مسبقاً (وعدد غير المسجّلين)
     public function statusFor(?Student $student): string
     {
         if ($student && $this->members->contains('student_id', $student->id)) {
             return 'your_team';
         }
 
-        return $this->members->count() >= $this->capacity ? 'full' : 'open';
+        return $this->occupiedSeats() >= $this->capacity ? 'full' : 'open';
     }
 }

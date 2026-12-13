@@ -22,7 +22,7 @@ use Illuminate\Support\Facades\DB;
 class JoinRequestController extends Controller
 {
     // العلاقات التي يحتاجها JoinRequestResource
-    private const WITH = ['team.idea', 'team.members', 'student'];
+    private const WITH = ['team.idea', 'team.members', 'team.externalMembers', 'student'];
 
     // =====================================================================
     //  جهة الطالب

@@ -31,7 +31,7 @@ class IdeaResource extends JsonResource
                     'id'       => $this->team->id,
                     'name'     => $this->team->name,
                     'status'   => $this->team->statusFor($request->user()),
-                    'members'  => $this->team->members->count(),
+                    'members'  => $this->team->occupiedSeats(),
                     'capacity' => $this->team->capacity,
                 ]]
                 : [],

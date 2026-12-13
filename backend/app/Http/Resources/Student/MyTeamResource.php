@@ -6,7 +6,7 @@ use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 
 // صفحة "فريقي": تفاصيل كاملة للفريق كما يراها أحد أعضائه
-// يحتاج تحميلاً مسبقاً: members.student و idea و supervisor و academicTerm
+// يحتاج تحميلاً مسبقاً: members.student و externalMembers و idea و supervisor و academicTerm
 class MyTeamResource extends JsonResource
 {
     public function toArray(Request $request): array
@@ -22,9 +22,11 @@ class MyTeamResource extends JsonResource
             'status_label'     => $this->statusLabel(),
             'rejection_reason' => $this->rejection_reason,          // سبب رفض المشرف (إن وُجد)
             'reviewed_at'      => $this->reviewed_at?->toDateTimeString(),
-            'members_count' => $this->members->count(),
+            'members_count'      => $this->occupiedSeats(),         // المسجّلون + غير المسجّلين
+            'registered_count'   => $this->registeredCount(),
+            'external_count'     => $this->externalCount(),
             'capacity'      => $this->capacity,
-            'free_seats'    => max(0, $this->capacity - $this->members->count()),
+            'free_seats'    => max(0, $this->capacity - $this->occupiedSeats()),
             'academic_term' => $this->academicTerm?->name,
             'created_at'    => $this->created_at?->toDateString(),
 
@@ -59,6 +61,9 @@ class MyTeamResource extends JsonResource
                 'is_me'      => $member->student_id === $me->id,
                 'joined_at'  => $member->joined_at?->toDateString(),
             ])->values(),
+
+            // أعضاء غير مسجّلين بالمنصة (يُعرضون بعد المسجّلين)
+            'external_members' => $this->externalMembers->map->toApi()->values(),
 
             // للقائد فقط: عدد طلبات الانضمام المعلّقة
             'pending_requests' => $isLeader

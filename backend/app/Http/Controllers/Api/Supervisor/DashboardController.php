@@ -28,7 +28,7 @@ class DashboardController extends Controller
         $teams = $term
             ? Team::where('supervisor_id', $supervisor->id)
                 ->where('academic_term_id', $term->id)
-                ->withCount('members')
+                ->withCount(['members', 'externalMembers'])
                 ->orderBy('id')
                 ->get()
             : collect();
@@ -79,10 +79,10 @@ class DashboardController extends Controller
             'items' => $forming->map(fn (Team $team) => [
                 'id'          => $team->id,
                 'name'        => $team->name,
-                'members'     => $team->members_count,
+                'members'     => $team->occupiedSeats(),
                 'capacity'    => $team->capacity,
                 // هل يكفي عدد الأعضاء للاعتماد؟ (يساعد الواجهة على إظهار زر الاعتماد)
-                'can_approve' => $team->members_count >= Team::MIN_MEMBERS_TO_APPROVE,
+                'can_approve' => $team->occupiedSeats() >= Team::MIN_MEMBERS_TO_APPROVE,
                 'created_at'  => $team->created_at?->toDateString(),
             ])->values(),
         ];
