@@ -135,7 +135,7 @@ export function SupervisorTeamsPage() {
                   <div className="sup-team-field">{t.idea.field}</div>
 
                   <div className="sup-team-meta-row">
-                    <span>{t.members}/{t.capacity} أعضاء</span>
+                    <span>{t.members}/{t.capacity} أعضاء{t.external_members > 0 && ` (${t.external_members} غير مسجّل)`}</span>
                     {t.open_notes > 0 && <span className="sup-notes-warn">{t.open_notes} ملاحظة مفتوحة</span>}
                   </div>
 

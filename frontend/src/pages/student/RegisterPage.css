@@ -2,40 +2,10 @@
    RegisterPage
    ============================================================ */
 
-/* ── Section divider title ── */
-.form-section-title {
-  font-size: var(--fs-xs);
-  font-weight: 600;
-  color: var(--fg-1);
-  letter-spacing: 0.3px;
-  text-transform: uppercase;
-  border-bottom: 1.5px solid var(--line);
-  padding-bottom: 8px;
-  margin: 6px 0 14px;
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-.form-section-title::before {
-  content: '';
-  display: inline-block;
-  width: 3px;
-  height: 13px;
-  background: var(--primary);
-  border-radius: 2px;
-  flex-shrink: 0;
-  opacity: 0.6;
-}
-
-/* ── Two/three column grids ── */
+/* ── Two columns ── */
 .form-grid-2 {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: 0 12px;
-}
-.form-grid-3 {
-  display: grid;
-  grid-template-columns: 1fr 1fr 1fr;
   gap: 0 12px;
 }
 
@@ -60,7 +30,7 @@
   margin-top: 2px;
   width: 15px;
   height: 15px;
-  accent-color: #0d2234;
+  accent-color: var(--primary);
   cursor: pointer;
   flex-shrink: 0;
 }
@@ -139,5 +109,4 @@
 
 @media (max-width: 720px) {
   .form-grid-2 { grid-template-columns: 1fr; }
-  .form-grid-3 { grid-template-columns: 1fr; }
 }

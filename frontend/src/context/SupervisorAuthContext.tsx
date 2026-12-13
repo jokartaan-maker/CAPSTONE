@@ -28,10 +28,9 @@ export function SupervisorAuthProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     let active = true
     if (!token) {
-      const t = setTimeout(() => { if (active) setLoading(false) }, 400)
-      return () => { active = false; clearTimeout(t) }
+      setLoading(false)
+      return
     }
-    const start = Date.now()
     void (async () => {
       try {
         const res = await supAuthApi.me()
@@ -42,10 +41,7 @@ export function SupervisorAuthProvider({ children }: { children: ReactNode }) {
           setAuthToken(null, 'supervisor'); setToken(null); setSupervisor(null)
         }
       } finally {
-        if (active) {
-          const wait = Math.max(0, 400 - (Date.now() - start))
-          setTimeout(() => { if (active) setLoading(false) }, wait)
-        }
+        if (active) setLoading(false)
       }
     })()
     return () => { active = false }

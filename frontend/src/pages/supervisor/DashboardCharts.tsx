@@ -3,14 +3,14 @@ import { Link } from 'react-router-dom'
 import { supTeamsApi } from '../../api/supervisor/teams'
 import { supSubmissionsApi } from '../../api/supervisor/submissions'
 import { supTasksApi } from '../../api/supervisor/tasks'
-import { EmptyState } from '../../components/ui/EmptyState'
-import { dayKey, formatDate, toDate } from '../../lib/format'
-import type { SupTeam, SupSubmission } from '../../types/supervisor'
+import { Panel, Quiet, Tag } from '../../components/dash/Dash'
+import { AR, countAr, dayKey, formatDate, formatDayMonth, parseDate, toDate } from '../../lib/format'
+import type { SupDashWorkload, SupTeam, SupSubmission, SupTeamDeadline } from '../../types/supervisor'
 import './DashboardCharts.css'
 
 /* ════════════════════════════════════════
    رسوم لوحة المشرف — كلها محسوبة في الواجهة من الـ endpoints الموجودة:
-   ‣ تقدّم كل فريق       ← GET /supervisor/teams           (progress)
+   ‣ جدول الفرق والمراحل ← GET /supervisor/teams + مراحل أول فريق (نفسها لكل الفرق) + التسليمات
    ‣ التسليم في الوقت     ← GET /supervisor/submissions     (is_late لآخر إصدار)
    ‣ نشاط آخر 7 أيام     ← التسليمات + GET /supervisor/teams/{id}/tasks (completed_at)
    الألوان مُتحقَّق منها بأداة dataviz (الوضعين الفاتح والداكن) — انظر DashboardCharts.css
@@ -20,6 +20,8 @@ interface DayActivity { key: string; label: string; short: string; uploads: numb
 
 interface ChartData {
   teams:    SupTeam[]
+  stages:   SupTeamDeadline[]
+  subs:     SupSubmission[]
   onTime:   number
   late:     number
   days:     DayActivity[]
@@ -30,7 +32,7 @@ async function loadChartData(): Promise<ChartData> {
     supTeamsApi.index(),
     supSubmissionsApi.index({}),
   ])
-  const teams = teamsRes.teams
+  const teams = teamsRes.teams.filter(t => t.status !== 'rejected')
   const subs: SupSubmission[] = subsRes.submissions
 
   // آخر 7 أيام (اليوم آخرها)
@@ -51,9 +53,10 @@ async function loadChartData(): Promise<ChartData> {
   }
 
   // المهام المنجزة: طلب لكل فريق (عدد فرق المشرف صغير، حد أقصى 6)
-  const taskLists = await Promise.all(
-    teams.filter(t => t.status !== 'rejected').map(t => supTasksApi.index(t.id).then(r => r.tasks).catch(() => [])),
-  )
+  const [stages, taskLists] = await Promise.all([
+    teams[0] ? supTeamsApi.show(teams[0].id).then(r => r.team.deadlines) : [],
+    Promise.all(teams.map(t => supTasksApi.index(t.id).then(r => r.tasks).catch(() => []))),
+  ])
   for (const list of taskLists) for (const t of list) {
     if (!t.completed_at) continue
     const day = byKey.get(dayKey(toDate(t.completed_at)))
@@ -61,7 +64,7 @@ async function loadChartData(): Promise<ChartData> {
   }
 
   return {
-    teams,
+    teams, stages, subs,
     onTime: subs.filter(s => !s.is_late).length,
     late:   subs.filter(s => s.is_late).length,
     days,
@@ -88,45 +91,41 @@ function useTooltip() {
   return { show, hide, node }
 }
 
-/* ════════ 1) تقدّم كل فريق ════════ */
-function TeamProgressChart({ teams }: { teams: SupTeam[] }) {
-  const { show, hide, node } = useTooltip()
-  const rows = teams.filter(t => t.status !== 'rejected').sort((a, b) => b.progress - a.progress)
+/* ════════ 1) الفرق × المراحل ════════ */
+function StageCell({ stage, sub }: { stage: SupTeamDeadline; sub?: SupSubmission }) {
+  if (sub?.status === 'graded')   return <Tag tone="good">{sub.grade} من {stage.max_score}</Tag>
+  if (sub?.status === 'returned') return <Tag tone="info">معاد للتعديل</Tag>
+  if (sub)                        return <Tag tone="warn">{sub.is_late ? 'متأخر، بلا تقييم' : 'بلا تقييم'}</Tag>
+  if (parseDate(stage.due_at) < new Date()) return <Tag tone="bad">لم يسلّم</Tag>
+  return <span className="later">لم يحن</span>
+}
 
+function TeamsMatrix({ teams, stages, subs, capacity }: Pick<ChartData, 'teams' | 'stages' | 'subs'> & { capacity: string }) {
+  const now = stages.find(s => parseDate(s.due_at) >= new Date())?.id
   return (
-    <div className="sl-card dc-card">
-      <div className="dc-head">
-        <div className="dc-title">تقدّم الفرق</div>
-        <div className="dc-sub">نسبة المهام المنجزة لكل فريق</div>
-      </div>
-      {rows.length === 0 ? (
-        <EmptyState compact art="team" title="لا توجد فرق بعد" />
-      ) : (
-        <>
-          <ul className="dc-bars" aria-hidden>
-            {rows.map(t => (
-              <li key={t.id}>
-                <Link to={`/supervisor/teams/${t.id}`} className="dc-bar-row"
-                  onMouseEnter={show(t.name, [`الإنجاز ${t.progress}%`, t.status_label, `${t.members} أعضاء`])}
-                  onMouseLeave={hide} onFocus={show(t.name, [`الإنجاز ${t.progress}%`, t.status_label])} onBlur={hide}>
-                  <span className="dc-bar-name">{t.name}</span>
-                  <span className="dc-bar-track">
-                    {t.progress > 0 && <span className="dc-bar" style={{ width: `${t.progress}%` }} />}
-                    <span className="dc-bar-val">{t.progress}%</span>
-                  </span>
-                </Link>
-              </li>
-            ))}
-          </ul>
-          <table className="sr-only">
-            <caption>تقدّم الفرق</caption>
-            <thead><tr><th>الفريق</th><th>نسبة الإنجاز</th><th>الحالة</th></tr></thead>
-            <tbody>{rows.map(t => <tr key={t.id}><td>{t.name}</td><td>{t.progress}%</td><td>{t.status_label}</td></tr>)}</tbody>
+    <Panel title="فرقي ومراحل التسليم" sub={capacity} link={{ to: '/supervisor/teams', label: 'كل الفرق' }}>
+      {teams.length === 0 ? <Quiet icon="users" title="لا توجد فرق بعد">تظهر هنا الفرق التي تتشكّل على أفكارك.</Quiet> : (
+        <div className="dx-matrix-wrap">
+          <table className="dx-matrix">
+            <thead>
+              <tr>
+                <th scope="col">الفريق</th><th scope="col">المهام</th>
+                {stages.map(s => <th key={s.id} scope="col" className={s.id === now ? 'now' : undefined}>{s.title}<small>{formatDayMonth(s.due_at)}</small></th>)}
+              </tr>
+            </thead>
+            <tbody>
+              {teams.map(t => (
+                <tr key={t.id}>
+                  <th scope="row"><Link to={`/supervisor/teams/${t.id}`}>{t.name}</Link><small>{t.status_label}</small></th>
+                  <td className="prog"><span>{t.progress}%</span><span className="dx-bar" aria-hidden="true"><span style={{ width: `${t.progress}%` }} /></span></td>
+                  {stages.map(s => <td key={s.id}><StageCell stage={s} sub={subs.find(x => x.team.id === t.id && x.deadline.id === s.id)} /></td>)}
+                </tr>
+              ))}
+            </tbody>
           </table>
-        </>
+        </div>
       )}
-      {node}
-    </div>
+    </Panel>
   )
 }
 
@@ -137,13 +136,13 @@ function OnTimeChart({ onTime, late }: { onTime: number; late: number }) {
   const pct = total === 0 ? 0 : Math.round(onTime * 100 / total)
 
   return (
-    <div className="sl-card dc-card">
+    <div className="dx-panel dc-card">
       <div className="dc-head">
         <div className="dc-title">التسليم في الوقت</div>
         <div className="dc-sub">آخر إصدار لكل فريق في كل مرحلة</div>
       </div>
       {total === 0 ? (
-        <EmptyState compact art="files" title="لا توجد تسليمات بعد" />
+        <Quiet icon="file" title="لا توجد تسليمات بعد" />
       ) : (
         <div className="dc-ontime">
           <div className="dc-hero">
@@ -183,17 +182,16 @@ function WeeklyActivityChart({ days }: { days: DayActivity[] }) {
   const totals = days.map(d => d.uploads + d.tasks)
   const max = Math.max(...totals)
   const scale = Math.max(max, 4)          // سقف أدنى حتى لا تبدو قيمة 1 كعمود ممتلئ
-  const peak = totals.indexOf(max)
   const sum = totals.reduce((a, b) => a + b, 0)
 
   return (
-    <div className="sl-card dc-card">
+    <div className="dx-panel dc-card">
       <div className="dc-head">
         <div className="dc-title">نشاط الأسبوع</div>
         <div className="dc-sub">ملفات مرفوعة ومهام منجزة في آخر 7 أيام · المجموع {sum}</div>
       </div>
       {sum === 0 ? (
-        <EmptyState compact art="calendar" title="لا يوجد نشاط هذا الأسبوع" />
+        <Quiet icon="calendar" title="لا يوجد نشاط هذا الأسبوع" />
       ) : (
         <>
           <div className="dc-cols" aria-hidden>
@@ -204,7 +202,7 @@ function WeeklyActivityChart({ days }: { days: DayActivity[] }) {
                 <div key={d.key} className="dc-col" tabIndex={0}
                   onMouseEnter={show(d.label, lines)} onMouseLeave={hide} onFocus={show(d.label, lines)} onBlur={hide}>
                   <div className="dc-col-plot">
-                    {i === peak && total > 0 && <span className="dc-col-val">{total}</span>}
+                    {total > 0 && <span className="dc-col-val">{total}</span>}
                     {total > 0 && <span className="dc-col-bar" style={{ height: `${(total / scale) * 100}%` }} />}
                   </div>
                   <span className="dc-col-label">{d.short}</span>
@@ -225,7 +223,7 @@ function WeeklyActivityChart({ days }: { days: DayActivity[] }) {
 }
 
 /* ════════ الحاوية ════════ */
-export function DashboardCharts() {
+export function DashboardOverview({ workload: w }: { workload: SupDashWorkload }) {
   const [data,  setData]  = useState<ChartData | null>(null)
   const [error, setError] = useState(false)
 
@@ -240,9 +238,9 @@ export function DashboardCharts() {
   if (error) return null   // الرسوم إضافة؛ فشلها لا يعطّل باقي اللوحة
 
   if (!data) return (
-    <div className="dc-grid">
-      {[1, 2, 3].map(i => (
-        <div key={i} className="sl-card dc-card">
+    <div className="dx-cols even">
+      {[1, 2].map(i => (
+        <div key={i} className="dx-panel dc-card">
           <div className="skel-block" style={{ width: '45%', height: 14, borderRadius: 5, marginBottom: 18 }} />
           <div className="skel-block" style={{ width: '100%', height: 120, borderRadius: 8 }} />
         </div>
@@ -251,10 +249,12 @@ export function DashboardCharts() {
   )
 
   return (
-    <div className="dc-grid">
-      <TeamProgressChart teams={data.teams} />
-      <OnTimeChart onTime={data.onTime} late={data.late} />
-      <WeeklyActivityChart days={data.days} />
-    </div>
+    <>
+      <TeamsMatrix {...data} capacity={`تشرف على ${w.current_teams} من أصل ${w.max_teams}${w.free_slots > 0 ? `، وبقي ${countAr(w.free_slots, AR.seat)}` : '، واكتمل العدد'}`} />
+      <div className="dx-cols even">
+        <OnTimeChart onTime={data.onTime} late={data.late} />
+        <WeeklyActivityChart days={data.days} />
+      </div>
+    </>
   )
 }

@@ -72,8 +72,8 @@ function StudentForm({ student: s, options, onClose, onSaved }: {
         <Input id="sd-num" label="الرقم الجامعي" required dir="ltr" inputMode="numeric" maxLength={20} value={form.university_number} onChange={e => set({ university_number: e.target.value })} error={errors.university_number} />
         <Input id="sd-email" label="البريد الإلكتروني" type="email" dir="ltr" required maxLength={100} value={form.email} onChange={e => set({ email: e.target.value })} error={errors.email} />
         <Input id="sd-phone" label="الهاتف" type="tel" dir="ltr" maxLength={20} value={form.phone} onChange={e => set({ phone: e.target.value })} error={errors.phone} />
-        <Select id="sd-major" label="القسم" required options={options.majors.map(m => ({ value: m, label: m }))} value={form.major} onChange={e => set({ major: e.target.value })} error={errors.major} />
-        <Select id="sd-year" label="السنة الدراسية" required options={options.study_years.map(y => ({ value: y, label: `السنة ${y}` }))} value={form.study_year} onChange={e => set({ study_year: Number(e.target.value) })} error={errors.study_year} />
+        <Select id="sd-major" label="القسم" required options={options.majors.map(m => ({ value: m, label: m }))} value={form.major} onChange={v => set({ major: v })} error={errors.major} />
+        <Select id="sd-year" label="السنة الدراسية" required options={options.study_years.map(y => ({ value: y, label: `السنة ${y}` }))} value={form.study_year} onChange={v => set({ study_year: Number(v) })} error={errors.study_year} />
       </div>
     </Modal>
   )

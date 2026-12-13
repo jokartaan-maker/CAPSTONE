@@ -195,6 +195,7 @@ export function NotificationsProvider({ role, children }: { role: AuthRole; chil
   const [items, setItems]     = useState<AppNotification[]>([])
   const [loading, setLoading] = useState(true)
   const [source, setSource]   = useState<NotificationsSource>('live')
+  const [notLoaded, setNotLoaded] = useState(0)   // غير مقروءة فوق حد الباك، تُحسب في العدد فقط
   const liveMissing = useRef(false)
   const knownIds    = useRef<Set<string> | null>(null)
 
@@ -216,9 +217,17 @@ export function NotificationsProvider({ role, children }: { role: AuthRole; chil
       if (!liveMissing.current) {
         try {
           const res = await notificationsApi.index(role)
+          let list = res.notifications
+          // غير مقروءة أقدم من آخر 30 إشعاراً: نجلبها كي لا تضيع
+          if (res.unread_count > list.filter(n => !n.read_at).length) {
+            const loaded = new Set(list.map(n => n.id))
+            const older = (await notificationsApi.unread(role)).notifications
+            list = [...list, ...older.filter(n => !loaded.has(n.id))]
+          }
           setSource('live')
-          setItems(res.notifications)
-          announce(res.notifications)
+          setNotLoaded(Math.max(0, res.unread_count - list.filter(n => !n.read_at).length))
+          setItems(list)
+          announce(list)
           return
         } catch (e) {
           if (e instanceof ApiError && (e.status === 404 || e.status === 405)) liveMissing.current = true
@@ -227,6 +236,7 @@ export function NotificationsProvider({ role, children }: { role: AuthRole; chil
       }
       const list = finalize(role, await DERIVE[role]())
       setSource('derived')
+      setNotLoaded(0)
       setItems(list)
       announce(list)
     } catch {
@@ -257,6 +267,7 @@ export function NotificationsProvider({ role, children }: { role: AuthRole; chil
 
   const markAllRead = useCallback(() => {
     const now = new Date().toISOString()
+    setNotLoaded(0)
     setItems(list => {
       if (source === 'derived') {
         const key = storeKey(role, 'read')
@@ -267,7 +278,7 @@ export function NotificationsProvider({ role, children }: { role: AuthRole; chil
     if (source === 'live') notificationsApi.markAllRead(role).catch(() => { /* optimistic */ })
   }, [role, source])
 
-  const unreadCount = items.filter(n => !n.read_at).length
+  const unreadCount = items.filter(n => !n.read_at).length + notLoaded
 
   const value = useMemo(
     () => ({ role, items, unreadCount, loading, source, refresh, markRead, markAllRead }),

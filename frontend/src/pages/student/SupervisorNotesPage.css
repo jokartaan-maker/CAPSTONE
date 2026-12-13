@@ -18,7 +18,7 @@
 }
 .sn-summary-card.urgent { border-color: var(--danger-line); background: var(--danger-bg); }
 .sn-summary-val   { font-size: var(--fs-3xl); font-weight: 700; color: var(--fg-1); line-height: 1; }
-.sn-summary-label { font-size: var(--fs-2xs); font-weight: 600; color: var(--fg-4); letter-spacing: .4px; text-transform: uppercase; }
+.sn-summary-label { font-size: var(--fs-2xs); font-weight: 600; color: var(--fg-4); text-transform: uppercase; }
 .sn-summary-card.urgent .sn-summary-val { color: var(--danger-fg); }
 
 /* ── Badge ── */
@@ -108,7 +108,7 @@
 .sn-replies { margin: 16px 0; }
 .sn-replies-title {
   font-size: var(--fs-xs); font-weight: 600; color: var(--fg-4);
-  letter-spacing: .4px; text-transform: uppercase;
+  text-transform: uppercase;
   margin-bottom: 10px;
 }
 

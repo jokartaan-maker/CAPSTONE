@@ -1,17 +1,16 @@
 import { useEffect, useState } from 'react'
-import { Link } from 'react-router-dom'
+import { Link, useSearchParams } from 'react-router-dom'
 import './JoinRequestsPage.css'
 import { joinRequestsApi } from '../../api/joinRequests'
 import { ApiError } from '../../api/client'
 import type { JoinRequest } from '../../types/api'
 import { HeaderBrand } from '../../components/ui/HeaderBrand'
-import { usePageLoader } from '../../hooks/usePageLoader'
 import { useToastMessage } from '../../components/ui/Toast'
 import { Alert } from '../../components/ui/Alert'
 
 import { EmptyState } from '../../components/ui/EmptyState'
 import { formatDayMonth } from '../../lib/format'
-type Tab = 'sent' | 'received' | 'team'
+type Tab = 'sent' | 'received' | 'team' | 'invited'
 
 function StatusBadge({ status }: { status: JoinRequest['status'] }) {
   const map = {
@@ -85,10 +84,13 @@ function EmptyList({ msg, text, action }: {
 }
 
 export function JoinRequestsPage() {
-  const pageLoading  = usePageLoader(350)
-  const [tab,         setTab]        = useState<Tab>('sent')
+  const [params] = useSearchParams()   // ?tab= من لوحة الطالب
+  const [tab,         setTab]        = useState<Tab>(() => {
+    const t = params.get('tab') as Tab
+    return ['sent', 'received', 'team', 'invited'].includes(t) ? t : 'sent'
+  })
   const [myRequests,  setMyRequests] = useState<{ sent: JoinRequest[]; received: JoinRequest[] }>({ sent:[], received:[] })
-  const [teamData,    setTeamData]   = useState<{ received: JoinRequest[]; sent: JoinRequest[] }>({ received:[], sent:[] })
+  const [teamData,    setTeamData]   = useState<{ isLeader: boolean; received: JoinRequest[]; sent: JoinRequest[] }>({ isLeader:false, received:[], sent:[] })
   const [loading,     setLoading]    = useState(true)
   const [error,       setError]      = useState('')
   const [,         setMsg]        = useToastMessage()
@@ -100,10 +102,11 @@ export function JoinRequestsPage() {
     try {
       const [mine, team] = await Promise.all([
         joinRequestsApi.mine(),
-        joinRequestsApi.teamRequests().catch(() => ({ team:{id:0,name:''}, received_requests:[], sent_invitations:[] })),
+        // 403 = ليس قائد فريق
+        joinRequestsApi.teamRequests().catch(() => null),
       ])
       setMyRequests({ sent: mine.sent_requests, received: mine.received_invitations })
-      setTeamData({ received: team.received_requests, sent: team.sent_invitations })
+      setTeamData({ isLeader: !!team, received: team?.received_requests ?? [], sent: team?.sent_invitations ?? [] })
     } catch (err) {
       setError(err instanceof ApiError ? err.message : 'تعذّر التحميل')
     } finally { setLoading(false) }
@@ -120,16 +123,17 @@ export function JoinRequestsPage() {
     catch (err) { setError(err instanceof ApiError ? err.message : 'تعذّر الرفض') }
   }
   const handleCancel = async (id: number) => {
-    try { await joinRequestsApi.cancel(id); flash('تم إلغاء الطلب.'); void load() }
+    try { const res = await joinRequestsApi.cancel(id); flash(res.message); void load() }
     catch (err) { setError(err instanceof ApiError ? err.message : 'تعذّر الإلغاء') }
   }
 
-  const isLoading = loading || pageLoading
+  const isLoading = loading
 
   const TABS = [
     { key: 'sent'     as Tab, label: `طلباتي المرسلة (${myRequests.sent.length})` },
     { key: 'received' as Tab, label: `دعوات وصلتني (${myRequests.received.length})` },
     { key: 'team'     as Tab, label: `طلبات فريقي (${teamData.received.length})` },
+    ...(teamData.isLeader ? [{ key: 'invited' as Tab, label: `دعوات أرسلتها (${teamData.sent.length})` }] : []),
   ]
 
   return (
@@ -200,6 +204,15 @@ export function JoinRequestsPage() {
                       {teamData.received.map(r =>
                         <RequestCard key={r.id} req={r} showActions="accept-reject"
                           onAccept={handleAccept} onReject={handleReject} />
+                      )}
+                    </div>
+              )}
+              {tab === 'invited' && (
+                teamData.sent.length === 0
+                  ? <EmptyList msg="لم ترسل أي دعوة بعد" text="ادعُ طلاباً لفريقك من صفحة فريقي." action={{ label: 'إضافة عضو', to: '/student/my-team' }} />
+                  : <div className="jr-list">
+                      {teamData.sent.map(r =>
+                        <RequestCard key={r.id} req={r} showActions="cancel" onCancel={handleCancel} />
                       )}
                     </div>
               )}

@@ -4,37 +4,41 @@ import type { StaffRole } from '../../api/staffAuth'
 import { CapstoneLogotype } from '../ui/CapstoneLogotype'
 import { NotificationsProvider } from '../../context/NotificationsContext'
 import { CommandPalette } from '../ui/CommandPalette'
-import { Icon } from '../ui/icons'
-import { initials } from '../../lib/utils'
+import { AppShell } from './AppShell'
+import { UserMenu } from './UserMenu'
+import { Icon, type IconName } from '../ui/icons'
 import './SupervisorLayout.css'
 import './StaffLayout.css'
 
-interface NavSection { title: string | null; links: { to: string; label: string }[] }
+interface NavSection { title: string | null; links: { to: string; icon: IconName; label: string }[] }
 
 const PORTAL: Record<StaffRole, { tagline: string; nav: NavSection[] }> = {
   committee: {
     tagline: 'Committee Portal',
     nav: [
-      { title: null, links: [{ to: '/committee/dashboard', label: 'نظرة عامة' }] },
+      { title: null, links: [{ to: '/committee/dashboard', icon: 'home', label: 'نظرة عامة' }] },
       { title: 'أعمال اللجنة', links: [
-        { to: '/committee/ideas',       label: 'مراجعة الأفكار' },
-        { to: '/committee/evaluations', label: 'تقييم العروض' },
-        { to: '/committee/deadlines',   label: 'مراحل التسليم' },
+        { to: '/committee/ideas', icon: 'bulb',       label: 'مراجعة الأفكار' },
+        { to: '/committee/evaluations', icon: 'grade', label: 'تقييم العروض' },
+        { to: '/committee/deadlines', icon: 'calendar',   label: 'مراحل التسليم' },
       ] },
-      { title: 'الحساب', links: [{ to: '/committee/profile', label: 'ملفي الشخصي' }] },
+      { title: 'الحساب', links: [{ to: '/committee/profile', icon: 'user', label: 'ملفي الشخصي' }] },
     ],
   },
   admin: {
     tagline: 'Admin Portal',
     nav: [
-      { title: null, links: [{ to: '/admin/dashboard', label: 'نظرة عامة' }] },
-      { title: 'الحسابات', links: [
-        { to: '/admin/supervisors', label: 'المشرفون' },
-        { to: '/admin/students',    label: 'الطلاب' },
-        { to: '/admin/committee',   label: 'أعضاء اللجنة' },
+      { title: null, links: [
+        { to: '/admin/dashboard', icon: 'home',  label: 'نظرة عامة' },
+        { to: '/admin/statistics', icon: 'chart', label: 'الإحصائيات' },
       ] },
-      { title: 'الإعدادات', links: [{ to: '/admin/terms', label: 'الفصول الدراسية' }] },
-      { title: 'الحساب',    links: [{ to: '/admin/profile', label: 'ملفي الشخصي' }] },
+      { title: 'الحسابات', links: [
+        { to: '/admin/supervisors', icon: 'shield', label: 'المشرفون' },
+        { to: '/admin/students', icon: 'users',    label: 'الطلاب' },
+        { to: '/admin/committee', icon: 'checkCircle',   label: 'أعضاء اللجنة' },
+      ] },
+      { title: 'الإعدادات', links: [{ to: '/admin/terms', icon: 'calendar', label: 'الفصول الدراسية' }] },
+      { title: 'الحساب',    links: [{ to: '/admin/profile', icon: 'user', label: 'ملفي الشخصي' }] },
     ],
   },
 }
@@ -55,7 +59,7 @@ export function StaffLayout({ role }: { role: StaffRole }) {
   return (
     <NotificationsProvider role={role}>
       <CommandPalette role={role} onLogout={handleLogout} />
-      <div className="sl-shell">
+      <AppShell className="sl-shell">
         <aside className="sl-sidebar">
           <div className="sl-logo">
             <CapstoneLogotype variant="white" height={38} tagline={tagline} />
@@ -67,27 +71,19 @@ export function StaffLayout({ role }: { role: StaffRole }) {
                 {section.title && <div className="sl-nav-section-title">{section.title}</div>}
                 {section.links.map(l => (
                   <NavLink key={l.to} to={l.to} className={({ isActive }) => 'sl-nav-link' + (isActive ? ' active' : '')}>
-                    <span>{l.label}</span>
+                    <Icon name={l.icon} size={18} strokeWidth={1.8} /><span>{l.label}</span>
                   </NavLink>
                 ))}
               </div>
             ))}
           </nav>
 
-          <div className="sl-user">
-            <div className="sl-user-avatar">{initials(user?.name)}</div>
-            <div className="sl-user-info">
-              <span className="sl-user-name">{user?.name ?? '—'}</span>
-              <span className="sl-user-role">{roleLabel}</span>
-            </div>
-            <button className="sl-logout-btn" onClick={() => void handleLogout()} title="تسجيل الخروج" aria-label="تسجيل الخروج">
-              <Icon name="logout" size={15} strokeWidth={2.2} />
-            </button>
-          </div>
+          <UserMenu name={user?.name} email={user?.email} roleLabel={roleLabel}
+            profileTo={`/${role}/profile`} profileLabel="ملفي الشخصي" onLogout={handleLogout} />
         </aside>
 
         <div className="sl-main"><Outlet /></div>
-      </div>
+      </AppShell>
     </NotificationsProvider>
   )
 }

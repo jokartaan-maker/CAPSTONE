@@ -13,7 +13,7 @@ export interface SupervisorRegisterOptions {
 }
 
 export const supAuthApi = {
-  login: (payload: { email: string; password: string }) =>
+  login: (payload: { email: string; password: string; remember?: boolean }) =>
     request<SupervisorAuthResponse>(`${BASE}/login`, { method: 'POST', body: payload }),
 
   me: () => request<SupervisorMeResponse>(`${BASE}/me`),

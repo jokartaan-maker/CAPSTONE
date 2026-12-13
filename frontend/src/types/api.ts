@@ -664,6 +664,8 @@ export interface DashboardWithTeam {
   my_tasks:       DashboardMyTasks
   next_deadline:  DashboardNextDeadline | null
   notes:          DashboardNotes
+  /** null حتى يعتمدها رئيس اللجنة */
+  final_grade?:   FinalGrade | null
   alerts:         { pending_join_requests: number | null }
 }
 

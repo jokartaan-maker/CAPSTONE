@@ -6,7 +6,6 @@ import { teamsApi } from '../../api/teams'
 import { ApiError, downloadFile } from '../../api/client'
 import type { Deadline, DeadlineStatus, Submission, TeamReviewStatus } from '../../types/api'
 import { HeaderBrand } from '../../components/ui/HeaderBrand'
-import { usePageLoader } from '../../hooks/usePageLoader'
 import { useToastMessage } from '../../components/ui/Toast'
 import { Alert } from '../../components/ui/Alert'
 
@@ -304,7 +303,6 @@ function DeadlineDetail({ id }: { id: number }) {
 /* ── Main Page ── */
 export function ReportsPage() {
   const { id } = useParams<{ id?: string }>()
-  const pageLoading = usePageLoader(350)
   const [deadlines, setDeadlines] = useState<Deadline[]>([])
   const [hasTeam,   setHasTeam]   = useState(true)
   const [loading,   setLoading]   = useState(true)
@@ -323,7 +321,7 @@ export function ReportsPage() {
     })()
   }, [id])
 
-  const isLoading = (loading || pageLoading) && !id
+  const isLoading = loading && !id
 
   return (
     <div className="db-wrap">

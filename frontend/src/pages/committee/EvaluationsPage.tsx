@@ -30,7 +30,7 @@ export function CommitteeEvaluationsPage() {
                     <tbody>
                       {teams.map(t => (
                         <tr key={t.id}>
-                          <td><div className="st-cell-main">{t.name}</div><div className="st-cell-sub">{t.supervisor ?? '—'}</div></td>
+                          <td><div className="st-cell-main">{t.name}</div><div className="st-cell-sub">{t.supervisor ?? '—'}{t.external_members > 0 && ` · ${t.external_members} غير مسجّل`}</div></td>
                           <td>{t.supervisor_score} من 100</td>
                           <td>{t.evaluated_by_me} من {t.members}</td>
                           <td>{t.students_fully_evaluated} من {t.members}</td>

@@ -81,6 +81,7 @@
   box-shadow: 0 10px 30px rgba(var(--shadow-rgb),.13); z-index: 400;
   max-height: 220px; overflow-y: auto;
 }
+.et-idea-none { padding: 12px 14px; font-size: var(--fs-sm); color: var(--fg-3); line-height: 1.7; }
 .et-idea-item {
   display: flex; align-items: center; gap: 8px;
   width: 100%; padding: 10px 14px;

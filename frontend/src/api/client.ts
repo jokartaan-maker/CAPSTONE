@@ -78,7 +78,11 @@ interface RequestOptions {
 }
 
 /** رفع multipart/form-data (ملفات). المتصفح يضبط Content-Type مع الـ boundary بنفسه. */
-export async function requestForm<T>(path: string, form: FormData): Promise<T> {
+export function requestForm<T>(path: string, form: FormData): Promise<T> {
+  return mutate(sendForm<T>(path, form))
+}
+
+async function sendForm<T>(path: string, form: FormData): Promise<T> {
   const headers = buildHeaders(path, true, false)
   const res = await fetch(`${BASE_URL}${path}`, { method: 'POST', headers, body: form })
   const data = await parseJson(res)
@@ -92,8 +96,8 @@ export async function requestForm<T>(path: string, form: FormData): Promise<T> {
  * يقبل رابطاً كاملاً من الخادم (download_url) أو مساراً نسبياً مثل /student/submissions/1/download.
  */
 export async function downloadFile(urlOrPath: string, filename: string): Promise<void> {
-  const pathname = new URL(urlOrPath, window.location.origin).pathname
-  const path = pathname.replace(/^\/api(?=\/)/, '')
+  const { pathname, search } = new URL(urlOrPath, window.location.origin)
+  const path = pathname.replace(/^\/api(?=\/)/, '') + search
   const headers = buildHeaders(path, true, false)
 
   const res = await fetch(`${BASE_URL}${path}`, { headers })
@@ -109,8 +113,29 @@ export async function downloadFile(urlOrPath: string, filename: string): Promise
   setTimeout(() => URL.revokeObjectURL(blobUrl), 1000)
 }
 
+/** طلبات GET الجارية الآن: طلب مطابق يصل قبل ردّ الأول يأخذ الرد نفسه بدل طلب ثانٍ. لا شيء يُحفظ بعد وصول الرد. */
+const inflight = new Map<string, Promise<unknown>>()
+
+/** بعد أي تعديل لا نعيد استخدام قراءة بدأت قبله، كي لا تظهر بيانات قديمة. */
+function mutate<T>(run: Promise<T>): Promise<T> {
+  inflight.clear()
+  return run.finally(() => inflight.clear())
+}
+
+export function request<T>(path: string, opts: RequestOptions = {}): Promise<T> {
+  if (opts.method && opts.method !== 'GET') return mutate(send<T>(path, opts))
+
+  const key = `${path} ${buildHeaders(path, opts.auth ?? true, false).Authorization ?? ''}`
+  const running = inflight.get(key)
+  if (running) return running as Promise<T>
+
+  const run = send<T>(path, opts).finally(() => { if (inflight.get(key) === run) inflight.delete(key) })
+  inflight.set(key, run)
+  return run
+}
+
 /** دالة fetch عامة تضيف JSON headers + الـ Bearer token وتحوّل الأخطاء إلى ApiError. */
-export async function request<T>(path: string, opts: RequestOptions = {}): Promise<T> {
+async function send<T>(path: string, opts: RequestOptions): Promise<T> {
   const { method = 'GET', body, auth = true } = opts
 
   const headers = buildHeaders(path, auth, true)

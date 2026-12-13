@@ -140,7 +140,7 @@ export function NotificationBell() {
 
           {role === 'student' && (
             <button type="button" className="nb-foot" onClick={() => { setOpen(false); navigate('/student/account') }}>
-              كل الإشعارات والتفضيلات
+              كل الإشعارات
               <Icon name="arrowL" size={14} />
             </button>
           )}

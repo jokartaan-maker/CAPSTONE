@@ -1,156 +1,64 @@
 import { type ReactNode } from 'react'
-import { CapstoneLogotype } from '../../components/ui/CapstoneLogotype'
-import { ThemeToggle } from '../../components/ui/ThemeToggle'
 import { Link } from 'react-router-dom'
+import { CapstoneLogotype } from '../ui/CapstoneLogotype'
+import { ThemeToggle } from '../ui/ThemeToggle'
+import { Icon } from '../ui/icons'
+import { RoleScene } from '../auth/RoleScene'
+import { ROLES, type RoleKey } from '../auth/roles'
 import './AuthLayout.css'
 
-interface AuthLayoutProps {
-  children:     ReactNode
-  eyebrow?:     string
-  topLink?:     ReactNode
-  footer?:      ReactNode
-  roleEyebrow?: unknown
-}
-
-export function AuthLayout({ children, eyebrow, topLink, footer }: AuthLayoutProps) {
+/** لوحة بلون الدور + النموذج. على الموبايل تصير اللوحة شريطاً أعلى الصفحة. */
+export function AuthLayout({ role, back, footer, next, wide = false, children }: {
+  role:     RoleKey
+  back:     { to: string; label: string }
+  footer?:  ReactNode
+  /** ما يحدث بعد التسجيل: يظهر على اللوحة بدل المشهد */
+  next?:    { title: string; steps: string[] }
+  wide?:    boolean
+  children: ReactNode
+}) {
+  const info = ROLES[role]
   return (
-    <div className="al-shell" dir="rtl">
-
-      {/* ══════════ PANEL: LEFT ══════════ */}
-      <div className="al-panel">
-
-        {/* header: شعار */}
-        <div className="al-panel-header">
-          <CapstoneLogotype variant="white" height={40} />
+    <div className="al-shell">
+      <aside className="al-panel">
+        <div className="al-panel-top">
+          <Link to="/" aria-label="Capstone، الصفحة الأولى"><CapstoneLogotype variant="white" height={38} /></Link>
+          <span className="al-portal"><Icon name={info.icon} size={14} />{info.portal}</span>
         </div>
 
-        {/* body: أيقونة + عنوان + وصف */}
-        <div className="al-panel-body">
-
-          <div className="al-panel-icon">
-            <svg width="32" height="32" viewBox="0 0 24 24" fill="none"
-              stroke="rgba(255,255,255,0.85)" strokeWidth="1.5"
-              strokeLinecap="round" strokeLinejoin="round">
-              <path d="M22 10v6M2 10l10-5 10 5-10 5z"/>
-              <path d="M6 12v5c3.33 1.67 8.67 1.67 12 0v-5"/>
-            </svg>
+        {next ? (
+          <div className="al-next">
+            <h2>{next.title}</h2>
+            <ol>{next.steps.map((s, i) => <li key={s}><span>{i + 1}</span>{s}</li>)}</ol>
           </div>
-
-          <h2 className="al-panel-title">منصة إدارة<br />مشاريع التخرج</h2>
-
-          <p className="al-panel-sub">
-            بيئة أكاديمية متكاملة تجمع الطلبة
-            والمشرفين واللجنة العلمية في مكان واحد.
-          </p>
-        </div>
-
-        {/* features list */}
-        <div className="al-panel-features">
-          {[
-            {
-              label: 'تشكيل الفرق وإدارة الأعضاء',
-              icon: (
-                <svg width="13" height="13" viewBox="0 0 24 24" fill="none"
-                  stroke="currentColor" strokeWidth="2.2"
-                  strokeLinecap="round" strokeLinejoin="round">
-                  <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/>
-                  <circle cx="9" cy="7" r="4"/>
-                  <path d="M23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/>
-                </svg>
-              ),
-            },
-            {
-              label: 'متابعة تقدم المشروع خطوة بخطوة',
-              icon: (
-                <svg width="13" height="13" viewBox="0 0 24 24" fill="none"
-                  stroke="currentColor" strokeWidth="2.2"
-                  strokeLinecap="round" strokeLinejoin="round">
-                  <polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/>
-                </svg>
-              ),
-            },
-            {
-              label: 'التواصل المباشر مع المشرف الأكاديمي',
-              icon: (
-                <svg width="13" height="13" viewBox="0 0 24 24" fill="none"
-                  stroke="currentColor" strokeWidth="2.2"
-                  strokeLinecap="round" strokeLinejoin="round">
-                  <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
-                </svg>
-              ),
-            },
-            {
-              label: 'اعتماد المقترحات من اللجنة العلمية',
-              icon: (
-                <svg width="13" height="13" viewBox="0 0 24 24" fill="none"
-                  stroke="currentColor" strokeWidth="2.2"
-                  strokeLinecap="round" strokeLinejoin="round">
-                  <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
-                </svg>
-              ),
-            },
-          ].map((f, i) => (
-            <div key={i} className="al-feature">
-              <div className="al-feature-icon">{f.icon}</div>
-              <span>{f.label}</span>
+        ) : (
+          <>
+            <div className="al-scene"><RoleScene role={role} /></div>
+            <div className="al-panel-copy">
+              <h2>{info.panelTitle}</h2>
+              <p>{info.panelText}</p>
             </div>
-          ))}
-        </div>
+          </>
+        )}
+      </aside>
 
-        {/* panel footer */}
-        <div className="al-panel-footer">
-          <span className="al-panel-footer-pill">Capstone · 2027–2026</span>
-        </div>
+      <div className="al-side">
+        <header className="al-bar">
+          <Link to={back.to} className="al-back"><Icon name="arrowL" size={16} className="al-back-arrow" />{back.label}</Link>
+          <ThemeToggle />
+        </header>
 
-      </div>
-
-      {/* ══════════ FORM SIDE: RIGHT ══════════ */}
-      <div className="al-form-side">
-
-        {/* topbar */}
-        <div className="al-topbar">
-          <Link to="/" className="al-topbar-logo" aria-label="Capstone — الصفحة الرئيسية">
-            <CapstoneLogotype height={34} />
-          </Link>
-          <div className="al-topbar-end">
-            <span className="al-topbar-year">العام الأكاديمي 2026–2027</span>
-            <ThemeToggle />
-          </div>
-        </div>
-
-        {/* scrollable area */}
-        <div className="al-scroll">
-          <div className="al-box">
-
-            {topLink && <div className="al-back-wrap">{topLink}</div>}
-            {eyebrow  && <p className="al-eyebrow">{eyebrow}</p>}
-
+        <main className="al-main">
+          <div className={`al-box${wide ? ' wide' : ''}`}>
             {children}
-
-            {footer && <div className="al-footer-row">{footer}</div>}
-
-            <div className="al-secure-note">
-              <svg width="11" height="11" viewBox="0 0 24 24" fill="none"
-                stroke="currentColor" strokeWidth="2"
-                strokeLinecap="round" strokeLinejoin="round">
-                <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
-              </svg>
-              بياناتك محمية ضمن البيئة الجامعية الآمنة
-            </div>
-
+            {footer && <p className="al-foot">{footer}</p>}
           </div>
-        </div>
+        </main>
 
-        {/* page footer */}
-        <div className="al-page-footer">
-          <span>© 2027-2026 Capstone — جميع الحقوق محفوظة</span>
-          <div className="al-page-footer-links">
-            <Link to="/privacy">سياسة الخصوصية</Link>
-            <span>·</span>
-            <Link to="/terms">شروط الاستخدام</Link>
-          </div>
-        </div>
-
+        <footer className="al-legal">
+          <Link to="/privacy">سياسة الخصوصية</Link>
+          <Link to="/terms">شروط الاستخدام</Link>
+        </footer>
       </div>
     </div>
   )

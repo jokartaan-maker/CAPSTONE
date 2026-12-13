@@ -27,7 +27,7 @@ function applyTheme(t: Theme) {
   const root = document.documentElement
   root.dataset.theme = t
   document.querySelector('meta[name="theme-color"]')
-    ?.setAttribute('content', t === 'dark' ? '#060d17' : '#f0f2f5')
+    ?.setAttribute('content', t === 'dark' ? '#131519' : '#f0f2f5')
 }
 
 type ViewTransitionDoc = Document & {

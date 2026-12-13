@@ -3,6 +3,8 @@ import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import './NotesPage.css'
 import { supNotesApi } from '../../api/supervisor/notes'
 import { supTeamsApi } from '../../api/supervisor/teams'
+import { supSubmissionsApi } from '../../api/supervisor/submissions'
+import { supTasksApi } from '../../api/supervisor/tasks'
 import { ApiError } from '../../api/client'
 import type { SupNote, SupTeam } from '../../types/supervisor'
 import { HeaderBrand } from '../../components/ui/HeaderBrand'
@@ -13,6 +15,55 @@ import { useConfirm } from '../../components/ui/ConfirmDialog'
 
 import { EmptyState } from '../../components/ui/EmptyState'
 import { formatDayMonth } from '../../lib/format'
+import { Dropdown, FilterSelect, type DropdownOption } from '../../components/ui/Dropdown'
+
+const PRIORITIES = [
+  { value: 'normal',    label: 'عادية' },
+  { value: 'important', label: 'مهمة' },
+  { value: 'urgent',    label: 'عاجلة' },
+]
+/* ── ربط الملاحظة بتسليم أو مهمة: القيمة "submission:3" أو "task:5" أو فارغة ── */
+type Related = SupNote['related']
+const linkValue = (r: Related) => r ? `${r.type}:${r.id}` : ''
+const linkPayload = (v: string) => {
+  const [type, id] = v.split(':')
+  return { submission_id: type === 'submission' ? Number(id) : null, task_id: type === 'task' ? Number(id) : null }
+}
+
+function LinkField({ teamId, value, onChange, current }: {
+  teamId: number | null; value: string; onChange: (v: string) => void
+  /** الربط المحفوظ: قد يكون إصداراً أقدم لا تعيده قائمة التسليمات */
+  current?: Related
+}) {
+  const [options, setOptions] = useState<DropdownOption[]>([])
+  const [loading, setLoading] = useState(false)
+  useEffect(() => {
+    let alive = true
+    setOptions([]); setLoading(!!teamId)
+    if (teamId) void Promise.all([
+      supSubmissionsApi.index({ team_id: teamId }).then(r => r.submissions).catch(() => []),
+      supTasksApi.index(teamId).then(r => r.tasks).catch(() => []),
+    ]).then(([subs, tasks]) => {
+      if (!alive) return
+      setLoading(false)
+      setOptions([
+        ...subs.map(s => ({ value: `submission:${s.id}`, label: `تسليم: ${s.deadline.title} (الإصدار ${s.version})` })),
+        ...tasks.map(t => ({ value: `task:${t.id}`, label: `مهمة: ${t.title}` })),
+      ])
+    })
+    return () => { alive = false }
+  }, [teamId])
+  const saved = current && !options.some(o => o.value === linkValue(current)) ? [{ value: linkValue(current), label: current.label }] : []
+  return (
+    <div className="field">
+      <label className="field-label">مرتبطة بـ (اختياري)</label>
+      <Dropdown label="مرتبطة بـ" value={value} onChange={onChange}
+        options={[{ value: '', label: teamId ? 'ملاحظة عامة للفريق' : 'اختر الفريق أولاً' }, ...saved, ...options]} />
+      {loading && <span className="field-hint">جارٍ تحميل تسليمات الفريق ومهامه…</span>}
+    </div>
+  )
+}
+
 function PBadge({ p, l }: { p: string; l: string }) {
   const cls = p === 'urgent' ? 'sn-badge-urgent' : p === 'important' ? 'sn-badge-important' : 'sn-badge-normal'
   return <span className={`sn-badge ${cls}`}>{l}</span>
@@ -129,12 +180,15 @@ export function SupervisorNotesPage() {
   const [newTitle,  setNewTitle]  = useState('')
   const [newBody,   setNewBody]   = useState('')
   const [newPrio,   setNewPrio]   = useState('normal')
+  const [newLink,   setNewLink]   = useState('')
+  const [editLink,  setEditLink]  = useState('')
+  const [prio,      setPrio]      = useState('')
   const [saving,    setSaving]    = useState(false)
 
-  const load = async (s = filter) => {
+  const load = async (s = filter, p = prio) => {
     setLoading(true); setError('')
     try {
-      const res = await supNotesApi.index({ status: s === 'all' ? undefined : s, team_id: teamId })
+      const res = await supNotesApi.index({ status: s === 'all' ? undefined : s, team_id: teamId, priority: p || undefined })
       setNotes(res.notes); setSummary(res.summary)
     } catch (err) { setError(err instanceof ApiError ? err.message : 'خطأ') }
     finally { setLoading(false) }
@@ -158,8 +212,8 @@ export function SupervisorNotesPage() {
     if (!newTeamId || !newTitle.trim() || !newBody.trim()) return
     setSaving(true)
     try {
-      await supNotesApi.store(newTeamId, { title: newTitle.trim(), body: newBody.trim(), priority: newPrio })
-      setMsg('تم إرسال الملاحظة!'); setShowNew(false); setNewTitle(''); setNewBody(''); setNewTeamId(null); setNewPrio('normal')
+      await supNotesApi.store(newTeamId, { title: newTitle.trim(), body: newBody.trim(), priority: newPrio, ...linkPayload(newLink) })
+      setMsg('تم إرسال الملاحظة!'); setShowNew(false); setNewTitle(''); setNewBody(''); setNewTeamId(null); setNewPrio('normal'); setNewLink('')
       void load()
     } catch (err) { setError(err instanceof ApiError ? err.message : 'خطأ') }
     finally { setSaving(false) }
@@ -173,6 +227,8 @@ export function SupervisorNotesPage() {
         title:    editing.title.trim(),
         body:     editing.body.trim(),
         priority: editing.priority,
+        // فقط إذا تغيّر الربط
+        ...(editLink !== linkValue(editing.related) && linkPayload(editLink)),
       })
       setMsg('تم تعديل الملاحظة!'); setEditing(null)
       void load()
@@ -234,14 +290,10 @@ export function SupervisorNotesPage() {
                     </div>
                     <div className="field">
                       <label className="field-label">الأولوية</label>
-                      <select className="control no-icon" value={editing.priority}
-                        onChange={e => setEditing({ ...editing, priority: e.target.value as SupNote['priority'] })}
-                        style={{ direction:'rtl' }}>
-                        <option value="normal">عادية</option>
-                        <option value="important">مهمة</option>
-                        <option value="urgent">عاجلة</option>
-                      </select>
+                      <Dropdown label="الأولوية" value={editing.priority} options={PRIORITIES}
+                        onChange={v => setEditing({ ...editing, priority: v as SupNote['priority'] })} />
                     </div>
+                    <LinkField teamId={editing.team.id} value={editLink} onChange={setEditLink} current={editing.related} />
                     <div className="field">
                       <label className="field-label">المحتوى <span className="req">*</span></label>
                       <textarea className="control no-icon" rows={4} value={editing.body}
@@ -266,22 +318,17 @@ export function SupervisorNotesPage() {
                   <div className="sl-card-body" style={{ display:'flex', flexDirection:'column', gap:12 }}>
                     <div className="field">
                       <label className="field-label">الفريق <span className="req">*</span></label>
-                      <select className="control no-icon" value={newTeamId ?? ''} onChange={e => setNewTeamId(Number(e.target.value) || null)} style={{ direction:'rtl' }}>
-                        <option value="">— اختر فريق —</option>
-                        {teams.map(t => <option key={t.id} value={t.id}>{t.name}</option>)}
-                      </select>
+                      <Dropdown label="الفريق" placeholder="— اختر فريق —" emptyText="لا توجد فرق معتمدة" value={String(newTeamId ?? '')}
+                        options={teams.map(t => ({ value: t.id, label: t.name }))} onChange={v => { setNewTeamId(Number(v)); setNewLink('') }} />
                     </div>
+                    <LinkField teamId={newTeamId} value={newLink} onChange={setNewLink} />
                     <div className="field">
                       <label className="field-label">العنوان <span className="req">*</span></label>
                       <input className="control no-icon" value={newTitle} onChange={e => setNewTitle(e.target.value)} placeholder="عنوان الملاحظة" />
                     </div>
                     <div className="field">
                       <label className="field-label">الأولوية</label>
-                      <select className="control no-icon" value={newPrio} onChange={e => setNewPrio(e.target.value)} style={{ direction:'rtl' }}>
-                        <option value="normal">عادية</option>
-                        <option value="important">مهمة</option>
-                        <option value="urgent">عاجلة</option>
-                      </select>
+                      <Dropdown label="الأولوية" value={newPrio} options={PRIORITIES} onChange={setNewPrio} />
                     </div>
                     <div className="field">
                       <label className="field-label">المحتوى <span className="req">*</span></label>
@@ -301,11 +348,14 @@ export function SupervisorNotesPage() {
                 <div className="sn-summary-card"><div className="sn-summary-val">{summary.resolved}</div><div className="sn-summary-label">مُغلقة</div></div>
               </div>
 
-              <div className="ideas-tabs" style={{ marginBottom:14 }}>
+              <div className="filter-row" style={{ marginBottom:14 }}>
+              <div className="ideas-tabs">
                 {[{ key:'open', label:`مفتوحة (${summary.open})` }, { key:'resolved', label:`مُغلقة (${summary.resolved})` }, { key:'all', label:'الكل' }].map(f => (
                   <button key={f.key} className={`idea-tab${filter===f.key?' idea-tab-active':''}`}
                     onClick={() => { setFilter(f.key); void load(f.key) }}>{f.label}</button>
                 ))}
+              </div>
+              <FilterSelect label="الأولوية" value={prio} options={PRIORITIES} onChange={v => { setPrio(v); void load(filter, v) }} />
               </div>
 
               {teamId && (
@@ -334,6 +384,7 @@ export function SupervisorNotesPage() {
                           <span className={`sn-status ${n.status==='open'?'sn-status-open':'sn-status-resolved'}`}><span className="sn-status-dot"/>{n.status_label}</span>
                         </div>
                       </div>
+                      {n.related && <div className="sn-related">{n.related.label}</div>}
                       <p className="sn-card-body">{n.body.slice(0,120)}{n.body.length>120?'…':''}</p>
                       <div className="sn-card-footer">
                         <span className="sn-card-date">{formatDayMonth(n.created_at)}</span>
@@ -341,7 +392,7 @@ export function SupervisorNotesPage() {
                           {/* Edit button — always visible for supervisor's own notes */}
                           <button
                             className="sup-tt-edit-btn"
-                            onClick={e => { e.stopPropagation(); setEditing(n); setShowNew(false) }}
+                            onClick={e => { e.stopPropagation(); setEditing(n); setEditLink(linkValue(n.related)); setShowNew(false) }}
                             title="تعديل"
                           >
                             <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">

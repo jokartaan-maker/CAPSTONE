@@ -20,7 +20,7 @@
   gap: 10px;
 }
 .sup-task-progress-pct   { font-size: var(--fs-2xl); font-weight: 700; color: var(--fg-1); flex-shrink: 0; }
-.sup-task-progress-label { font-size: var(--fs-2xs); font-weight: 600; color: var(--fg-4); letter-spacing: .4px; text-transform: uppercase; flex-shrink: 0; }
+.sup-task-progress-label { font-size: var(--fs-2xs); font-weight: 600; color: var(--fg-4); text-transform: uppercase; flex-shrink: 0; }
 
 /* ── Modal row ── */
 .sup-task-modal-row {
@@ -47,7 +47,7 @@
 }
 .sup-tt-creator {
   font-size: var(--fs-2xs); font-weight: 600; color: var(--fg-4);
-  letter-spacing: .3px; text-transform: uppercase;
+  text-transform: uppercase;
   margin-right: auto;
 }
 
@@ -79,6 +79,6 @@
   .sup-task-modal-row    { grid-template-columns: 1fr; }
 }
 @media (max-width: 680px) {
-  .sup-task-summary      { flex-direction: column; }
-  .sup-task-progress-card{ width: 100%; }
+  .sup-task-summary      { display: grid; grid-template-columns: repeat(auto-fit, minmax(96px, 1fr)); align-items: stretch; }
+  .sup-task-progress-card{ grid-column: 1 / -1; }
 }

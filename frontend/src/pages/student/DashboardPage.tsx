@@ -1,472 +1,233 @@
 import './DashboardPage.css'
-import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { dashboardApi } from '../../api/dashboard'
-import { HeaderBrand } from '../../components/ui/HeaderBrand'
-import { DashboardPageSkeleton } from '../../components/ui/Skeleton'
-import type {
-  DashboardResponse,
-  DashboardWithTeam,
-  DashboardNoTeam,
-  DashboardTaskItem,
-} from '../../types/api'
-
+import { deadlinesApi } from '../../api/deadlines'
+import { teamsApi } from '../../api/teams'
+import { useAuth } from '../../context/AuthContext'
+import { useLoad } from '../../hooks/useLoad'
+import { StaffPage } from '../../components/layout/StaffPage'
 import { EmptyState } from '../../components/ui/EmptyState'
-import { formatDate, formatDayMonth } from '../../lib/format'
-/* ════════════════════════════════════════
-   Milestone — مشتق من team.status + idea
-════════════════════════════════════════ */
-const MILESTONES = [
-  { key: 'form',   label: 'تشكيل الفريق',    desc: 'اختر أعضاء الفريق وأكمل التسجيل' },
-  { key: 'idea',   label: 'اعتماد الفكرة',    desc: 'قدّم فكرة المشروع للمشرف'         },
-  { key: 'design', label: 'التحليل والتصميم', desc: 'ضع خطة المشروع والتصميم التقني'  },
-  { key: 'dev',    label: 'التطوير',           desc: 'ابدأ تطوير المشروع حسب الخطة'     },
-  { key: 'final',  label: 'التسليم النهائي',  desc: 'الاختبار والتسليم النهائي'         },
-]
+import { Icon } from '../../components/ui/icons'
+import {
+  DashSkeleton, Figures, NextUp, Panel, Quiet, Split, StageRail, Tag, WorkQueue, todayLine,
+  type QueueItem, type Stage, type Tone,
+} from '../../components/dash/Dash'
+import { AR, countAr, daysUntil, formatDayMonth } from '../../lib/format'
+import { initials } from '../../lib/utils'
+import type { DashboardNoTeam, DashboardWithTeam, Deadline, MyTeam } from '../../types/api'
 
-function getMilestoneIndex(data: DashboardWithTeam): number {
-  if (data.team.status === 'closed') return 5
-  if (data.team.idea)                   return 2
-  return 1
+const STAGE_STATE: Record<Deadline['status'], Stage['state']> = {
+  graded: 'done', submitted: 'wait', late: 'wait', returned: 'bad', missed: 'bad', not_submitted: 'later',
 }
 
-/* ── SVG icons ── */
-const ICONS = {
-  team: <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg>,
-  tasks: <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>,
-  reports: <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>,
-  notes: <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>,
-  calendar: <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>,
+function toStages(deadlines: Deadline[], hasTeam: boolean): Stage[] {
+  const next = deadlines.find(d => !d.is_past)?.id
+  return deadlines.map(d => {
+    const sub = d.latest_submission
+    const past = new Date(d.due_at) < new Date()
+    const state = !hasTeam ? 'later' : d.status === 'not_submitted' && past ? 'bad' : STAGE_STATE[d.status]
+    return {
+      id: d.id, title: d.title, due_at: d.due_at,
+      state: state === 'later' && d.id === next ? 'next' : state,
+      note:  !hasTeam ? (past ? 'انتهى موعدها' : d.max_score ? `${d.max_score} علامة` : '')
+        : d.status === 'graded' && sub ? `العلامة ${sub.grade} من ${d.max_score}`
+        : d.status === 'submitted' || d.status === 'late' ? 'ينتظر التقييم'
+        : d.status === 'returned' ? 'معاد للتعديل'
+        : d.status === 'not_submitted' ? (past ? 'لم يُسلَّم' : d.id === next ? 'الموعد القادم' : d.max_score ? `${d.max_score} علامة` : '')
+        : d.status_label,
+      to: hasTeam ? `/student/reports/${d.id}` : undefined,
+    }
+  })
 }
 
-/* ════════════════════════════════════════
-   WITH-TEAM view
-════════════════════════════════════════ */
-function WithTeamView({ data }: { data: DashboardWithTeam }) {
-  const { team, progress, my_tasks, next_deadline, notes, alerts } = data
-  const milestoneIdx = getMilestoneIndex(data)
-  const pct = progress.percent
-
+function Stages({ deadlines, hasTeam }: { deadlines: Deadline[]; hasTeam: boolean }) {
+  const done = deadlines.filter(d => d.latest_submission && !d.latest_submission.is_returned).length
   return (
-    <>
-      {/* Hero */}
-      <div className="db-project-card">
-        <div className="db-project-card-inner">
-          <div className="db-project-badges">
-            <span className="db-badge db-badge-muted">مشروع التخرج · {team.name}</span>
-            <span className={`db-badge db-badge-${team.status === 'active' || team.status === 'closed' ? 'success' : team.status === 'rejected' ? 'danger' : 'warning'}`}>
-              <span className="db-badge-dot" />{team.status_label}
-            </span>
-            {team.is_leader && alerts.pending_join_requests != null && alerts.pending_join_requests > 0 && (
-              <Link to="/student/join-requests" className="db-badge db-badge-warning" style={{ textDecoration:'none' }}>
-                {alerts.pending_join_requests} طلب انضمام
-              </Link>
-            )}
-          </div>
-          <div className="db-project-name">{team.idea.title}</div>
-          <div className="db-project-meta">
-            {[team.supervisor && `إشراف: ${team.supervisor}`, data.academic_term].filter(Boolean).join(' · ')}
-          </div>
-          <div className="db-progress-wrap">
-            <div className="db-progress-label">
-              <span>تقدم المهام</span>
-              <span className="db-progress-pct">{pct}%</span>
-            </div>
-            <div className="db-progress-bar-track">
-              <div className="db-progress-bar-fill" style={{ width: `${pct}%` }} />
-            </div>
-          </div>
-        </div>
-      </div>
-
-      {/* Stats */}
-      <div className="db-stats-row">
-        <div className="db-stat-card">
-          <div className="db-stat-icon db-stat-icon-blue">{ICONS.team}</div>
-          <div className="db-stat-body">
-            <div className="db-stat-label">أعضاء الفريق</div>
-            <div className="db-stat-value">{team.members}</div>
-            <div className="db-stat-sub">{team.members}/{team.capacity} عضو</div>
-          </div>
-        </div>
-        <div className="db-stat-card">
-          <div className="db-stat-icon db-stat-icon-purple">{ICONS.tasks}</div>
-          <div className="db-stat-body">
-            <div className="db-stat-label">المهام المكتملة</div>
-            <div className="db-stat-value">{progress.done}<span className="db-stat-total">/{progress.total}</span></div>
-            <div className="db-stat-sub">{my_tasks.overdue_count > 0 ? `${my_tasks.overdue_count} متأخرة` : `${progress.total - progress.done} متبقية`}</div>
-          </div>
-        </div>
-        <div className="db-stat-card">
-          <div className="db-stat-icon db-stat-icon-amber">{ICONS.notes}</div>
-          <div className="db-stat-body">
-            <div className="db-stat-label">ملاحظات المشرف</div>
-            <div className="db-stat-value">{notes.open_count}</div>
-            <div className="db-stat-sub">{notes.urgent_count > 0 ? `${notes.urgent_count} عاجلة` : 'مفتوحة'}</div>
-          </div>
-        </div>
-        <div className="db-stat-card">
-          <div className="db-stat-icon db-stat-icon-green">{ICONS.calendar}</div>
-          <div className="db-stat-body">
-            <div className="db-stat-label">الموعد التالي</div>
-            <div className="db-stat-value" style={{ fontSize: next_deadline ? 20 : 28 }}>
-              {next_deadline ? `${next_deadline.days_left}` : '—'}
-            </div>
-            <div className="db-stat-sub">
-              {next_deadline ? `يوم · ${next_deadline.title}` : 'لا مواعيد قادمة'}
-            </div>
-          </div>
-        </div>
-      </div>
-
-      {/* Grid */}
-      <div className="db-grid">
-        <div className="db-left-col">
-
-          {/* Timeline */}
-          <div className="db-card" style={{ marginBottom: 16 }}>
-            <div className="db-card-header">
-              <div>
-                <div className="db-card-title">مسار مشروع التخرج</div>
-                <div className="db-card-sub">أنت في مرحلة: {MILESTONES[milestoneIdx]?.label ?? '—'}</div>
-              </div>
-              <div className="db-card-badge">{milestoneIdx + 1} / {MILESTONES.length}</div>
-            </div>
-            <div className="db-timeline">
-              {MILESTONES.map((m, idx) => {
-                const done   = milestoneIdx > idx
-                const active = milestoneIdx === idx
-                return (
-                  <div className="db-timeline-step" key={m.key}>
-                    <div className={`db-timeline-node${done ? ' done' : active ? ' active' : ''}`}>
-                      {done ? (
-                        <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round">
-                          <polyline points="20 6 9 17 4 12"/>
-                        </svg>
-                      ) : active ? (
-                        <div className="db-timeline-pulse" />
-                      ) : (
-                        <span className="db-timeline-num">{idx + 1}</span>
-                      )}
-                    </div>
-                    <div className="db-timeline-info">
-                      <div className={`db-timeline-step-label${!done && !active ? ' muted' : ''}`}>{m.label}</div>
-                      <div className="db-timeline-step-desc">{m.desc}</div>
-                    </div>
-                  </div>
-                )
-              })}
-            </div>
-          </div>
-
-          {/* Two-col: tasks + notes */}
-          <div className="db-row">
-
-            {/* مهامي */}
-            <div className="db-card">
-              <div className="db-card-header">
-                <div className="db-card-title">مهامي القادمة</div>
-                {my_tasks.open_count > 0 && (
-                  <Link to="/student/team/tasks" className="db-card-link">عرض الكل</Link>
-                )}
-              </div>
-              <div className="db-task-list">
-                {my_tasks.items.length === 0 ? (
-                  <EmptyState compact art="tasks" title="لا توجد مهام مسندة إليك"
-                    text="عندما يسند لك القائد مهمة ستظهر هنا."
-                    action={{ label: 'مهام الفريق', to: '/student/team/tasks' }} />
-                ) : (
-                  my_tasks.items.map((t: DashboardTaskItem) => (
-                    <div key={t.id} className="db-task-item">
-                      <div className={`db-task-status-dot ${t.is_overdue ? 'pending' : 'soon'}`} />
-                      <div className="db-task-info">
-                        <div className="db-task-title">{t.title}</div>
-                        <div className="db-task-date">
-                          {t.due_date
-                            ? formatDayMonth(t.due_date)
-                            : t.status_label}
-                        </div>
-                      </div>
-                      <span className={`db-task-badge ${t.is_overdue ? 'db-task-badge-warning' : 'db-task-badge-info'}`}>
-                        {t.priority_label}
-                      </span>
-                    </div>
-                  ))
-                )}
-              </div>
-            </div>
-
-            {/* ملاحظات المشرف */}
-            <div className="db-card">
-              <div className="db-card-header">
-                <div className="db-card-title">ملاحظات المشرف</div>
-                {notes.open_count > 0 && (
-                  <Link to="/student/supervisor-notes" className="db-card-link">عرض الكل</Link>
-                )}
-              </div>
-              <div className="db-task-list">
-                {notes.latest.length === 0 ? (
-                  <EmptyState compact art="done" title="لا توجد ملاحظات مفتوحة"
-                    text="كل ملاحظات المشرف تم التعامل معها." />
-                ) : (
-                  notes.latest.map(n => (
-                    <div key={n.id} className="db-task-item">
-                      <div className={`db-task-status-dot ${n.priority === 'urgent' ? 'pending' : 'soon'}`} />
-                      <div className="db-task-info">
-                        <div className="db-task-title">{n.title}</div>
-                        <div className="db-task-date">{n.priority_label}</div>
-                      </div>
-                      <span className={`db-task-badge ${n.priority === 'urgent' ? 'db-task-badge-warning' : 'db-task-badge-info'}`}>
-                        {formatDayMonth(n.created_at)}
-                      </span>
-                    </div>
-                  ))
-                )}
-              </div>
-            </div>
-
-          </div>
-        </div>
-
-        {/* Right col */}
-        <div className="db-right-col">
-
-          {/* الموعد الأقرب */}
-          <div className="db-card">
-            <div className="db-card-header">
-              <div className="db-card-title">الموعد الأقرب</div>
-              <Link to="/student/reports" className="db-card-link">كل المواعيد</Link>
-            </div>
-            <div className="db-card-body" style={{ paddingTop: 12 }}>
-              {!next_deadline ? (
-                <EmptyState compact art="calendar" title="لا توجد مواعيد قادمة"
-                  text="ستظهر هنا أقرب مرحلة تسليم عند إضافتها." />
-              ) : (
-                <div className="db-upcoming-deadline">
-                  <div className="db-upcoming-label">
-                    <span className="db-upcoming-dot"/>
-                    {next_deadline.days_left === 0 ? 'اليوم'
-                      : next_deadline.days_left <= 3 ? `متبقٍ ${next_deadline.days_left} أيام`
-                      : `متبقٍ ${next_deadline.days_left} يوماً`}
-                  </div>
-                  <div className="db-upcoming-title">{next_deadline.title}</div>
-                  <div className="db-upcoming-date">
-                    {formatDate(next_deadline.due_at)}
-                  </div>
-                  {next_deadline.is_submitted && (
-                    <div style={{ marginTop:8, fontSize: 'var(--fs-xs)', color:'var(--success-fg)', fontWeight:600, display:'flex', gap:5 }}>
-                      <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
-                        <polyline points="20 6 9 17 4 12"/>
-                      </svg>
-                      تم التسليم (v{next_deadline.latest_version})
-                    </div>
-                  )}
-                </div>
-              )}
-            </div>
-          </div>
-
-          {/* أعضاء الفريق */}
-          <div className="db-card">
-            <div className="db-card-header">
-              <div className="db-card-title">أعضاء الفريق</div>
-              <Link to="/student/my-team" className="db-card-link">عرض الفريق</Link>
-            </div>
-            <div className="db-members-list">
-              <div className="db-member-item">
-                <div className="db-member-avatar">
-                  {team.name.split(' ').slice(0,2).map(w=>w[0]).join('').toUpperCase()}
-                </div>
-                <div>
-                  <div className="db-member-name">{team.name}</div>
-                  <div className="db-member-role">{team.members} / {team.capacity} عضو</div>
-                </div>
-              </div>
-            </div>
-          </div>
-
-        </div>
-      </div>
-    </>
+    <Panel title="مراحل التسليم" sub={hasTeam && deadlines.length > 0 ? `سلّمتم ${done} من ${deadlines.length}` : undefined}
+      link={{ to: '/student/calendar', label: 'التقويم' }}>
+      {deadlines.length === 0
+        ? <Quiet icon="calendar" title="لم تُحدَّد مراحل التسليم بعد">تظهر هنا عندما تضيفها اللجنة.</Quiet>
+        : <StageRail stages={toStages(deadlines, hasTeam)} />}
+    </Panel>
   )
 }
 
-/* ════════════════════════════════════════
-   NO-TEAM view
-════════════════════════════════════════ */
-function NoTeamView({ data }: { data: DashboardNoTeam }) {
-  const { available_ideas, alerts, invitations, my_ideas } = data
+/* ════════ طالب في فريق ════════ */
+const TEAM_TONE: Record<string, Tone> = { active: 'good', closed: 'good', rejected: 'bad' }
 
+function queueOf({ team, my_tasks, notes, alerts, final_grade }: DashboardWithTeam, deadlines: Deadline[]): QueueItem[] {
+  const out: QueueItem[] = []
+  if (team.status === 'rejected') out.push({
+    id: 'rejected', kind: 'team', icon: 'alert', tone: 'bad', title: 'المشرف رفض الفريق',
+    meta: team.rejection_reason, to: '/student/my-team', action: 'فريقي',
+  })
+  for (const d of deadlines) if (d.status === 'returned') out.push({
+    id: `returned-${d.id}`, kind: 'submission', icon: 'refresh', tone: 'bad', title: `عدّلوا تسليم «${d.title}» وارفعوه من جديد`,
+    meta: d.latest_submission?.return_reason, to: `/student/reports/${d.id}`, action: 'التسليم',
+  })
+  if (alerts.pending_join_requests) out.push({
+    id: 'join', kind: 'team', icon: 'users', tone: 'warn', title: `${countAr(alerts.pending_join_requests, AR.request)} للانضمام إلى فريقك`,
+    meta: 'القبول أو الرفض لك كقائد للفريق', to: '/student/join-requests?tab=team', action: 'الرد',
+  })
+  if (final_grade) out.push({
+    id: 'grade', kind: 'team', icon: 'grade', tone: 'info', title: 'صدرت علامتك النهائية',
+    meta: 'اعتمدتها اللجنة', to: '/student/final-grade', action: 'عرض',
+  })
+  for (const n of notes.latest) out.push({
+    id: `note-${n.id}`, kind: 'note', icon: 'message', tone: n.priority === 'urgent' ? 'bad' : n.priority === 'important' ? 'warn' : 'muted',
+    title: n.title, meta: `ملاحظة من المشرف · ${formatDayMonth(n.created_at)}`, tag: n.priority_label, to: `/student/supervisor-notes/${n.id}`, action: 'قراءة',
+  })
+  for (const t of my_tasks.items) {
+    const days = t.due_date ? daysUntil(t.due_date) : null
+    out.push({
+      id: `task-${t.id}`, kind: 'task', icon: 'task', tone: t.is_overdue ? 'bad' : days !== null && days <= 3 ? 'warn' : 'muted',
+      title: t.title, meta: `مهمة ${t.status_label} · أولوية ${t.priority_label}`,
+      tag: days === null ? undefined : days < 0 ? `متأخرة ${countAr(-days, AR.day)}` : days === 0 ? 'اليوم' : `بقي ${countAr(days, AR.day)}`,
+      to: '/student/team/tasks', action: 'المهمة',
+    })
+  }
+  return out
+}
+
+function TeamPanel({ team }: { team: MyTeam }) {
+  const external = team.external_members ?? []
   return (
-    <>
-      {/* Hero */}
-      <div className="db-project-card">
-        <div className="db-project-card-inner">
-          <div className="db-project-empty">
-            <div className="db-project-empty-icon">
-              <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="rgba(255,255,255,0.4)" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
-                <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/>
-                <path d="M23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/>
-              </svg>
-            </div>
-            <div className="db-project-empty-title">لم تنضم إلى فريق بعد</div>
-            <div className="db-project-empty-sub">
-              يوجد {available_ideas} فكرة متاحة حالياً — أنشئ فريقاً أو انضم لفريق موجود.
-            </div>
-            <Link to="/student/ideas" className="db-project-empty-cta">استعراض بنك الأفكار ←</Link>
-          </div>
-        </div>
-      </div>
-
-      {/* Stats */}
-      <div className="db-stats-row">
-        <div className="db-stat-card">
-          <div className="db-stat-icon db-stat-icon-blue">{ICONS.team}</div>
-          <div className="db-stat-body">
-            <div className="db-stat-label">أفكار متاحة</div>
-            <div className="db-stat-value">{available_ideas}</div>
-            <div className="db-stat-sub">فكرة معتمدة</div>
-          </div>
-        </div>
-        <div className="db-stat-card">
-          <div className="db-stat-icon db-stat-icon-amber">{ICONS.notes}</div>
-          <div className="db-stat-body">
-            <div className="db-stat-label">دعوات واردة</div>
-            <div className="db-stat-value">{alerts.pending_invitations}</div>
-            <div className="db-stat-sub">تنتظر ردك</div>
-          </div>
-        </div>
-        <div className="db-stat-card">
-          <div className="db-stat-icon db-stat-icon-purple">{ICONS.tasks}</div>
-          <div className="db-stat-body">
-            <div className="db-stat-label">طلباتي</div>
-            <div className="db-stat-value">{alerts.my_pending_requests}</div>
-            <div className="db-stat-sub">طلب معلّق</div>
-          </div>
-        </div>
-        <div className="db-stat-card">
-          <div className="db-stat-icon db-stat-icon-green">{ICONS.reports}</div>
-          <div className="db-stat-body">
-            <div className="db-stat-label">أفكاري</div>
-            <div className="db-stat-value">{my_ideas.pending + my_ideas.approved}</div>
-            <div className="db-stat-sub">{my_ideas.pending} قيد المراجعة</div>
-          </div>
-        </div>
-      </div>
-
-      {/* Invitations */}
-      {invitations.length > 0 && (
-        <div className="db-card" style={{ marginBottom: 16 }}>
-          <div className="db-card-header">
-            <div className="db-card-title">دعوات الانضمام</div>
-            <Link to="/student/join-requests" className="db-card-link">عرض الكل</Link>
-          </div>
-          <div className="db-task-list">
-            {invitations.map(inv => (
-              <div key={inv.id} className="db-task-item">
-                <div className="db-task-status-dot soon" />
-                <div className="db-task-info">
-                  <div className="db-task-title">{inv.team}</div>
-                  <div className="db-task-date">{inv.idea_title ?? '—'}</div>
-                </div>
-                <Link to="/student/join-requests" className="db-task-badge db-task-badge-info" style={{ textDecoration:'none' }}>
-                  رد الآن
-                </Link>
-              </div>
-            ))}
-          </div>
-        </div>
-      )}
-
-      {/* Timeline — مرحلة 0 */}
-      <div className="db-card">
-        <div className="db-card-header">
-          <div>
-            <div className="db-card-title">مسار مشروع التخرج</div>
-            <div className="db-card-sub">ابدأ رحلتك بتشكيل الفريق واختيار الفكرة</div>
-          </div>
-          <div className="db-card-badge">0 / {MILESTONES.length}</div>
-        </div>
-        <div className="db-timeline">
-          {MILESTONES.map((m, idx) => (
-            <div className="db-timeline-step" key={m.key}>
-              <div className="db-timeline-node">
-                <span className="db-timeline-num">{idx + 1}</span>
-              </div>
-              <div className="db-timeline-info">
-                <div className="db-timeline-step-label muted">{m.label}</div>
-                <div className="db-timeline-step-desc">{m.desc}</div>
-              </div>
-            </div>
-          ))}
-        </div>
-      </div>
-    </>
+    <Panel title="الفريق" sub={team.free_seats > 0 ? `بقي ${countAr(team.free_seats, AR.seat)}` : 'مكتمل العدد'} link={{ to: '/student/my-team', label: 'فريقي' }}>
+      <ul className="dx-people">
+        {team.team_members.map(m => (
+          <li key={m.id}>
+            <span className="dx-avatar">{initials(m.name)}</span>
+            <div><strong>{m.name}{m.is_me && ' (أنت)'}</strong><small>{m.major ?? '—'}</small></div>
+            {m.role_key === 'leader' && <Tag tone="info">القائد</Tag>}
+          </li>
+        ))}
+        {external.map(m => (
+          <li key={`x-${m.id}`}>
+            <span className="dx-avatar ghost">{initials(m.name)}</span>
+            <div><strong>{m.name}</strong><small>لم يسجّل بالمنصة بعد</small></div>
+          </li>
+        ))}
+      </ul>
+    </Panel>
   )
 }
 
-/* ════════════════════════════════════════
-   Main Page
-════════════════════════════════════════ */
-export function DashboardPage() {
-  const [data,    setData]    = useState<DashboardResponse | null>(null)
-  const [loading, setLoading] = useState(true)
-
-  useEffect(() => {
-    void (async () => {
-      try {
-        const res = await dashboardApi.show()
-        setData(res)
-      } finally {
-        setLoading(false)
-      }
-    })()
-  }, [])
-
-  if (loading) return <DashboardPageSkeleton />
-
+function WithTeam({ data, deadlines, team }: { data: DashboardWithTeam; deadlines: Deadline[]; team: MyTeam | null }) {
+  const { team: t, progress, my_tasks, next_deadline: next, notes, alerts } = data
+  const items = queueOf(data, deadlines)
+  const count = (kind: string) => items.filter(i => i.kind === kind).length
   return (
-    <div className="db-wrap">
-      <header className="db-topbar">
-        <div className="db-topbar-breadcrumb">
-          <Link to="/student/dashboard">مساحة الطالب</Link>
-          <span className="db-topbar-sep">/</span>
-          <span className="db-topbar-current">نظرة عامة</span>
-        </div>
-        <div className="db-topbar-right">
-          <HeaderBrand />
-        </div>
-      </header>
-
-      <div className="db-body">
-        <div className="db-body-inner">
-
-          <div className="db-page-head">
-            <div className="db-page-eyebrow">
-              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>
-                <polyline points="9 22 9 12 15 12 15 22"/>
-              </svg>
-              <Link to="/student/dashboard">مساحة الطالب</Link>
-            </div>
-            <h1 className="db-page-title">
-              {data ? data.student.greeting : 'مرحباً 👋'}
-            </h1>
-            <p className="db-page-sub">هذه نظرة شاملة على حالة مشروعك وما يحتاج انتباهك اليوم.</p>
+    <div className="dx">
+      <div className="dx-cols next-first">
+        <section className="dx-panel dx-project">
+          <div className="dx-project-top">
+            <Tag tone={TEAM_TONE[t.status] ?? 'warn'}>{t.status_label}</Tag>
+            <span>{t.idea.code}</span>
           </div>
+          <h2>{t.idea.title}</h2>
+          <p className="dx-facts">
+            <span><Icon name="users" size={15} />{t.name}، {t.members} من {t.capacity} أعضاء</span>
+            {t.supervisor && <span><Icon name="user" size={15} />المشرف {t.supervisor}</span>}
+          </p>
+          <div className="dx-project-progress">
+            <div><span>{progress.total > 0 ? `مهام الفريق: أُنجز ${progress.done} من ${progress.total}` : 'لا توجد مهام بعد'}</span><strong>{progress.percent}%</strong></div>
+            <Split label="مهام الفريق" parts={[
+              { label: 'منجزة',       value: progress.done,        tone: 'good' },
+              { label: 'قيد التنفيذ', value: progress.in_progress, tone: 'main' },
+              { label: 'لم تبدأ',     value: progress.todo,        tone: 'none' },
+            ]} />
+          </div>
+        </section>
 
-          {data
-            ? data.has_team
-              ? <WithTeamView data={data as DashboardWithTeam} />
-              : <NoTeamView  data={data as DashboardNoTeam}   />
-            : (
-              <EmptyState card art="error" title="تعذّر تحميل البيانات"
-                text="تحقق من اتصالك ثم أعد المحاولة."
-                action={{ label: 'إعادة المحاولة', onClick: () => window.location.reload() }} />
-            )}
+        <NextUp title={next?.title} due={next?.due_at} empty="لا توجد مواعيد تسليم قادمة."
+          action={next ? { to: `/student/reports/${next.id}`, label: next.is_submitted ? 'عرض التسليم' : 'رفع التسليم' } : { to: '/student/reports', label: 'كل التسليمات' }}>
+          <div className="dx-next-state">
+            <Icon name={next?.is_submitted ? 'checkCircle' : 'upload'} size={17} />
+            {next?.is_submitted ? `تم التسليم، الإصدار ${next.latest_version}` : 'لم يرفع الفريق ملفاً بعد'}
+          </div>
+        </NextUp>
+      </div>
 
-        </div>
+      <Stages deadlines={deadlines} hasTeam />
+
+      <div className="dx-cols">
+        <WorkQueue items={items} empty="لا مهام ولا ملاحظات تنتظرك." kinds={[
+          { key: 'task',       label: 'مهامي',          count: my_tasks.open_count, to: '/student/team/tasks' },
+          { key: 'note',       label: 'ملاحظات المشرف', count: notes.open_count,    to: '/student/supervisor-notes' },
+          { key: 'submission', label: 'تسليمات معادة',  count: count('submission'), to: '/student/reports' },
+          { key: 'team',       label: 'الفريق',         count: count('team') - (alerts.pending_join_requests ? 1 : 0) + (alerts.pending_join_requests ?? 0), to: '/student/my-team' },
+        ]} />
+        {team && <TeamPanel team={team} />}
       </div>
     </div>
+  )
+}
+
+/* ════════ طالب بلا فريق ════════ */
+function NoTeam({ data, deadlines }: { data: DashboardNoTeam; deadlines: Deadline[] }) {
+  const { available_ideas, alerts, invitations, my_ideas } = data
+  const next = deadlines.find(d => !d.is_past)
+  return (
+    <div className="dx">
+      <div className="dx-cols">
+        <section className="dx-panel dx-project">
+          <h2 style={{ marginTop: 0 }}>ابدأ بتشكيل فريقك</h2>
+          <p className="dx-facts">اختر فكرة وأنشئ فريقاً عليها، أو انضم إلى فريق موجود.</p>
+          <div className="dx-btns">
+            <Link to="/student/ideas" className="btn btn-primary">بنك الأفكار</Link>
+            <Link to="/student/teams/explore" className="btn btn-secondary">استكشاف الفرق</Link>
+          </div>
+          <ol className="dx-steps">
+            <li><strong>اختر الفكرة</strong>من بنك الأفكار، أو اقترح فكرتك لتراجعها اللجنة.</li>
+            <li><strong>شكّل الفريق</strong>ادعُ زملاءك. يحتاج الاعتماد إلى عضوين على الأقل.</li>
+            <li><strong>اعتماد المشرف</strong>يراجع المشرف الفريق، وبعدها يبدأ العمل.</li>
+          </ol>
+        </section>
+        <NextUp title={next?.title} due={next?.due_at} label="أول موعد قادم" empty="لا توجد مواعيد تسليم قادمة." action={{ to: '/student/calendar', label: 'التقويم' }}>
+          <div className="dx-next-state"><Icon name="info" size={17} />يحتاج التسليم إلى فريق</div>
+        </NextUp>
+      </div>
+
+      <WorkQueue empty="لا توجد دعوات من فرق تنتظر ردّك." kinds={[{ key: 'invite', label: 'دعوات', count: alerts.pending_invitations, to: '/student/join-requests?tab=received' }]}
+        items={invitations.map(i => ({
+          id: `inv-${i.id}`, kind: 'invite', icon: 'users' as const, tone: 'warn' as const, title: `دعوة من ${i.team}`,
+          meta: i.message ? `«${i.message}»` : i.idea_title, to: '/student/join-requests?tab=received', action: 'الرد',
+        }))} />
+
+      <Figures items={[
+        { label: 'أفكار متاحة',     value: available_ideas,            sub: 'بلا فريق حتى الآن',   to: '/student/ideas' },
+        { label: 'دعوات واردة',     value: alerts.pending_invitations, sub: 'تنتظر ردّك',           to: '/student/join-requests?tab=received' },
+        { label: 'طلبات أرسلتها',   value: alerts.my_pending_requests, sub: 'تنتظر رد القادة',      to: '/student/join-requests' },
+        { label: 'أفكاري المعتمدة', value: my_ideas.approved,          sub: 'يمكن بناء فريق عليها', to: '/student/my-ideas' },
+        { label: 'أفكاري المعلّقة', value: my_ideas.pending,           sub: 'لدى اللجنة',           to: '/student/my-ideas' },
+      ]} />
+
+      <Stages deadlines={deadlines} hasTeam={false} />
+    </div>
+  )
+}
+
+export function DashboardPage() {
+  const { student } = useAuth()
+  const { data, loading, error, reload } = useLoad(async () => {
+    // المراحل والأعضاء إضافة: فشلها لا يعطّل اللوحة
+    const [dash, deadlines, team] = await Promise.all([
+      dashboardApi.show(),
+      deadlinesApi.index().then(r => r.deadlines).catch(() => []),
+      teamsApi.myTeam().then(r => r.team).catch(() => null),
+    ])
+    return { dash, deadlines, team }
+  }, [])
+
+  return (
+    <StaffPage crumbs={[{ label: 'مساحة الطالب' }, { label: 'نظرة عامة' }]}
+      title={data?.dash.student.greeting ?? `مرحباً، ${student?.name ?? ''}`} sub={todayLine(data?.dash.academic_term)}>
+      {data
+        ? data.dash.has_team
+          ? <WithTeam data={data.dash} deadlines={data.deadlines} team={data.team} />
+          : <NoTeam data={data.dash} deadlines={data.deadlines} />
+        : loading ? <DashSkeleton />
+        : <EmptyState card art="error" title="تعذّر تحميل البيانات" text={error} action={{ label: 'إعادة المحاولة', onClick: reload }} />}
+    </StaffPage>
   )
 }

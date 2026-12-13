@@ -7,6 +7,7 @@ import type { SupSubmission } from '../../types/supervisor'
 import { HeaderBrand } from '../../components/ui/HeaderBrand'
 import { Alert } from '../../components/ui/Alert'
 import { Button } from '../../components/ui/Button'
+import { FilterSelect } from '../../components/ui/Dropdown'
 import { useToastMessage } from '../../components/ui/Toast'
 import { useConfirm } from '../../components/ui/ConfirmDialog'
 
@@ -106,17 +107,30 @@ export function SupervisorSubmissionsPage() {
   const [reason,  setReason]  = useState('')
   const [history, setHistory] = useState<number | null>(null)
 
-  const load = async (s = filter) => {
+  const [team,     setTeam]     = useState('')
+  const [deadline, setDeadline] = useState('')
+  /* خيارات الفلاتر من كل التسليمات */
+  const [choices,  setChoices]  = useState<SupSubmission[]>([])
+  const optionsOf = (key: 'team' | 'deadline') =>
+    [...new Map(choices.map(s => [s[key].id, 'name' in s[key] ? s.team.name : s.deadline.title]))].map(([id, label]) => ({ value: String(id), label }))
+
+  const load = async (s = filter, t = team, d = deadline) => {
     setLoading(true); setError('')
     try {
-      const res = await supSubmissionsApi.index({ status: s === 'all' ? undefined : s as never })
+      const res = await supSubmissionsApi.index({
+        status: s === 'all' ? undefined : s as never,
+        team_id: Number(t) || undefined, deadline_id: Number(d) || undefined,
+      })
       setSubs(res.submissions); setSummary(res.summary)
     } catch (err) {
       setError(err instanceof ApiError ? err.message : 'تعذّر التحميل')
     } finally { setLoading(false) }
   }
 
-  useEffect(() => { void load() }, [])
+  useEffect(() => {
+    void load()
+    void supSubmissionsApi.index().then(r => setChoices(r.submissions)).catch(() => null)
+  }, [])
 
   const handleGrade = async (id: number, maxScore: number | null) => {
     const g = Number(grade)
@@ -187,6 +201,10 @@ export function SupervisorSubmissionsPage() {
               </button>
             ))}
           </div>
+          <div className="filter-row" style={{ marginBottom:14 }}>
+            <FilterSelect label="الفريق" value={team} options={optionsOf('team')} onChange={v => { setTeam(v); void load(filter, v, deadline) }} />
+            <FilterSelect label="المرحلة" value={deadline} options={optionsOf('deadline')} onChange={v => { setDeadline(v); void load(filter, team, v) }} />
+          </div>
 
           {loading ? (
             <div className="sup-subs-list">
@@ -194,8 +212,8 @@ export function SupervisorSubmissionsPage() {
             </div>
           ) : subs.length === 0 ? (
             <EmptyState card art={filter === 'pending' ? 'done' : 'inbox'}
-              title={filter === 'pending' ? 'لا توجد تسليمات تنتظر التقييم' : 'لا توجد تسليمات'}
-              text={filter === 'pending' ? 'أنهيت كل التقييمات. ستظهر هنا التسليمات الجديدة فور رفعها.' : 'عندما ترفع فرقك ملفات ستظهر هنا.'}
+              title={team || deadline ? 'لا توجد تسليمات مطابقة' : filter === 'pending' ? 'لا توجد تسليمات تنتظر التقييم' : 'لا توجد تسليمات'}
+              text={team || deadline ? 'غيّر الفريق أو المرحلة.' : filter === 'pending' ? 'أنهيت كل التقييمات. ستظهر هنا التسليمات الجديدة فور رفعها.' : 'عندما ترفع فرقك ملفات ستظهر هنا.'}
               action={filter !== 'all' ? { label: 'عرض الكل', onClick: () => { setFilter('all'); void load('all') } } : undefined} />
           ) : (
             <div className="sup-subs-list">

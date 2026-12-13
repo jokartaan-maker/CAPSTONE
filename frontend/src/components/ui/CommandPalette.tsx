@@ -72,6 +72,7 @@ const PAGES: Record<AuthRole, Omit<Cmd, 'group'>[]> = {
   ],
   admin: [
     { id: 'p-dash',   title: 'نظرة عامة',          icon: 'home',     path: '/admin/dashboard',          keywords: 'الرئيسية لوحة dashboard' },
+    { id: 'p-stats',  title: 'الإحصائيات',          icon: 'chart',    path: '/admin/statistics',         keywords: 'تقارير نتائج علامات تصدير statistics' },
     { id: 'p-sup',    title: 'المشرفون',            icon: 'users',    path: '/admin/supervisors',        keywords: 'مشرف تسجيل قبول رفض supervisors' },
     { id: 'p-stu',    title: 'الطلاب',              icon: 'users',    path: '/admin/students',           keywords: 'طالب حسابات students' },
     { id: 'p-com',    title: 'أعضاء اللجنة',        icon: 'shield',   path: '/admin/committee',          keywords: 'لجنة رئيس عضو committee' },

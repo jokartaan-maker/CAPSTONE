@@ -1,29 +1,30 @@
 /* ============================================================
    CAPSTONE — Global Styles
-   Fonts: Inter (Latin + digits) + Noto Kufi Arabic (Arabic glyphs)
-   Inter comes first so numbers/Latin use it; Arabic falls through to Kufi
+   Font: IBM Plex Sans Arabic — one family for Arabic, Latin and digits (weights 300–700)
+   Never put letter-spacing on Arabic text: it breaks the joins between letters
    Type scale: --fs-* tokens below — never hard-code font sizes
    Colors: tokens in ./theme.css (light / dark)
    ============================================================ */
 
 @import './theme.css';
+@import './roles.css';
 
 :root {
-  --font:         'Inter', 'Noto Kufi Arabic', 'Segoe UI', Tahoma, system-ui, sans-serif;
-  --font-display: 'Inter', 'Noto Kufi Arabic', 'Segoe UI', system-ui, sans-serif;
+  --font:         'IBM Plex Sans Arabic', 'Segoe UI', Tahoma, system-ui, sans-serif;
+  --font-display: var(--font);
 
   /* ── Type scale (1.125 minor-third-ish, tuned for Arabic UI) ── */
-  --fs-2xs:  11.5px;   /* micro labels, badges        */
-  --fs-xs:   12.5px;   /* meta, captions, timestamps  */
-  --fs-sm:   13.5px;   /* secondary text, table cells */
-  --fs-base: 14.5px;   /* body, inputs, buttons, nav  */
-  --fs-md:   15.5px;   /* emphasized body, card title */
-  --fs-lg:   17px;     /* section titles              */
-  --fs-xl:   19px;
-  --fs-2xl:  22px;     /* stats                       */
-  --fs-3xl:  26px;     /* page titles                 */
-  --fs-4xl:  30px;
-  --fs-5xl:  36px;
+  --fs-2xs:  12px;     /* micro labels, badges        */
+  --fs-xs:   13px;     /* meta, captions, timestamps  */
+  --fs-sm:   14px;     /* secondary text, table cells */
+  --fs-base: 15px;     /* body, inputs, buttons, nav  */
+  --fs-md:   16.5px;   /* emphasized body, card title */
+  --fs-lg:   18px;     /* section titles              */
+  --fs-xl:   20px;
+  --fs-2xl:  23px;     /* stats                       */
+  --fs-3xl:  28px;     /* page titles                 */
+  --fs-4xl:  32px;
+  --fs-5xl:  38px;
 
   --lh-tight: 1.25;
   --lh-snug:  1.45;
@@ -59,7 +60,6 @@ html, body, #root {
   -moz-osx-font-smoothing: grayscale;
   text-rendering: optimizeLegibility;
   font-kerning: normal;
-  font-feature-settings: 'kern' 1, 'liga' 1, 'calt' 1, 'cv11' 1; /* Inter: single-storey a */
 }
 /* Every element inherits the one family — kills stray UA fonts on form controls */
 body *, button, input, select, textarea, optgroup, option {
@@ -69,8 +69,10 @@ input, select, textarea, button { font-size: inherit; color: inherit; letter-spa
 /* Numbers line up in tables, stats and dates */
 table, time, .tabular, [class*='-stat'], [class*='-count'], [class*='-num'] { font-variant-numeric: tabular-nums; }
 
-a { color: var(--brand-fg); text-decoration: none; }
-a:hover { text-decoration: underline; }
+/* لا خط تحت الروابط إطلاقاً: التمرير يغيّر اللون. :where يُبقي الأولوية لألوان المكوّنات */
+:where(a) { color: var(--brand-fg); transition: color .15s; }
+:where(a:hover) { color: var(--accent); }
+a { text-decoration: none; }
 h1,h2,h3,h4,h5,h6 {
   font-family: var(--font-display);
   color: var(--fg-1);
@@ -82,83 +84,9 @@ p, li, dd { text-wrap: pretty; }
 small { font-size: var(--fs-xs); }
 label { line-height: var(--lh-snug); }
 input, textarea, select { line-height: var(--lh-snug); }
-::placeholder { font-weight: 300; opacity: 1; }
+::placeholder { font-weight: 400; opacity: 1; }
 strong, b { font-weight: 600; }
 :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
-
-/* ============================================================
-   AUTH SHELL — styles moved to AuthLayout.css
-   Keeping only legacy helper classes used across pages
-   ============================================================ */
-
-/* ── Page heading (used in Login, Register, ForgotPassword, Reset) ── */
-.auth-heading {
-  margin-bottom: 24px;
-  text-align: right;
-}
-.auth-heading h1 {
-  font-size: clamp(22px, 2.8vw, 30px);
-  font-weight: 700;
-  color: var(--fg-1);
-  letter-spacing: 0;
-  margin-bottom: 7px;
-  line-height: 1.2;
-}
-.auth-heading p {
-  font-size: var(--fs-base);
-  color: var(--fg-3);
-  line-height: 1.75;
-  font-weight: 400;
-}
-
-/* ── Back link ── */
-.auth-back-link {
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  font-size: var(--fs-xs);
-  font-weight: 600;
-  color: var(--fg-3);
-  text-decoration: none;
-  transition: color .15s;
-  white-space: nowrap;
-  padding: 5px 0;
-}
-.auth-back-link:hover { color: var(--fg-1); text-decoration: none; }
-
-/* ── Breadcrumb ── */
-.auth-breadcrumb {
-  display: flex;
-  align-items: center;
-  gap: 5px;
-  font-size: var(--fs-2xs);
-  color: var(--fg-3);
-  margin-top: 4px;
-}
-.auth-breadcrumb a { color: var(--fg-3); font-weight: 600; }
-.auth-breadcrumb a:hover { color: var(--fg-1); text-decoration: none; }
-.auth-breadcrumb-sep { font-size: var(--fs-2xs); color: var(--fg-4); }
-
-/* ── Form footer link row (ليس لديك حساب؟ / لديك حساب؟) ── */
-.auth-form-footer {
-  margin-top: 16px;
-  text-align: center;
-  font-size: var(--fs-sm);
-  color: var(--fg-3);
-  line-height: 1.8;
-}
-.auth-form-footer a { color: var(--brand-fg); font-weight: 600; }
-
-/* ── Uni note (bottom of form) ── */
-.auth-uni-note {
-  display: flex;
-  align-items: center;
-  gap: 5px;
-  font-size: var(--fs-2xs);
-  color: var(--fg-4);
-  margin-top: 10px;
-  justify-content: center;
-}
 
 /* ============================================================
    FORM FIELDS  (shared across all pages)
@@ -247,30 +175,6 @@ input::-webkit-strong-password-auto-fill-button { display: none !important; visi
 .control[type="text"]  { padding-left: 12px; }
 .input-wrap .control[type="password"],
 .input-wrap .control[type="text"]  { padding-left: 52px; }
-.auth-form {
-  display: flex;
-  flex-direction: column;
-}
-
-/* ── Form helpers ── */
-.auth-form-footer {
-  margin-top: 16px;
-  text-align: center;
-  font-size: var(--fs-sm);
-  color: var(--fg-3);
-  line-height: 1.8;
-}
-.auth-form-footer a { color: var(--brand-fg); font-weight: 600; }
-
-.auth-uni-note {
-  display: flex;
-  align-items: center;
-  gap: 5px;
-  font-size: var(--fs-2xs);
-  color: var(--fg-4);
-  margin-top: 10px;
-  justify-content: center;
-}
 
 /* ============================================================
    CUSTOM SELECT  (cselect)
@@ -393,7 +297,7 @@ input::-webkit-strong-password-auto-fill-button { display: none !important; visi
   display: inline-flex; align-items: center; justify-content: center;
   gap: 8px; border: 1.5px solid transparent; border-radius: var(--r-md);
   padding: 10px 20px; font-size: var(--fs-base); font-weight: 600;
-  font-family: var(--font); cursor: pointer; letter-spacing: .2px;
+  font-family: var(--font); cursor: pointer; 
   line-height: 1.2; transition: all .18s; text-decoration: none;
   user-select: none; white-space: nowrap; min-height: 40px;
 }
@@ -432,7 +336,8 @@ input::-webkit-strong-password-auto-fill-button { display: none !important; visi
 .alert-success { background: var(--success-bg); color: var(--success-fg); border-color: var(--success-line); }
 .alert-warning { background: var(--warning-bg); color: var(--warning-fg); border-color: var(--warning-line); }
 .alert-info    { background: var(--info-bg); color: var(--brand-fg); border-color: var(--info-line); }
-.alert a { font-weight: 600; color: inherit; text-decoration: underline; }
+.alert a { font-weight: 700; color: inherit; }
+.alert a:hover { opacity: .8; }
 
 /* ============================================================
    SPINNER / LOADING
@@ -476,13 +381,6 @@ input::-webkit-strong-password-auto-fill-button { display: none !important; visi
 .not-found { text-align: center; display: flex; flex-direction: column; align-items: center; gap: 14px; }
 .not-found-code { font-size: 90px; font-weight: 700; color: var(--fg-1); line-height: 1; opacity: .1; }
 .not-found h1 { font-size: var(--fs-2xl); color: var(--fg-1); }
-
-/* ============================================================
-   RESPONSIVE
-   ============================================================ */
-@media (max-width: 720px) {
-  .auth-form { gap: 0; }
-}
 
 /* ============================================================
    Shared Modal
@@ -612,5 +510,5 @@ select.control:focus {
 }
 
 /* رابط شروط الاستخدام / الخصوصية داخل مربع الموافقة */
-.legal-link { color: var(--brand-fg); font-weight: 600; text-decoration: underline; text-underline-offset: 2px; }
-.legal-link:hover { color: var(--fg-1); }
+.legal-link { color: var(--brand-fg); font-weight: 600; }
+.legal-link:hover { color: var(--accent); }

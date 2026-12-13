@@ -41,6 +41,7 @@
   --danger-solid:  #c0392b;
   --warning-fg:    #856404;   --warning-bg: #fef5e6;   --warning-line: #f0d898;
   --info-bg:       #e8f0fb;   --info-line:  #c4d8f0;
+  --mark-good:     #1a7a4a;   --mark-warn:  #d9981c;   --mark-bad:     #c0392b;   /* أجزاء الرسوم، متحقَّق منها لعمى الألوان */
   --purple-fg:     #6d28d9;   --purple-bg:  #f0ebfb;   --purple-line:  #d4c4f0;
   --teal-fg:       #0d6060;   --teal-bg:    #e6f7f7;   --teal-line:    #a8dfe0;
 
@@ -79,67 +80,59 @@
 :root[data-theme='dark'] {
   color-scheme: dark;
 
-  --bg-app:        #060d17;
-  --surface:       #0d1726;
-  --surface-2:     #0a131f;
-  --surface-3:     #142134;
-  --surface-4:     #1b2a3f;
-  --surface-5:     #2a3c55;
-  --glass:         rgba(13, 23, 38, .72);
+  --bg-app:        #131519;
+  --surface:       #1c1f24;
+  --surface-2:     #181a1f;
+  --surface-3:     #25292f;
+  --surface-4:     #2f343b;
+  --surface-5:     #424850;
+  --glass:         rgba(28,31,36,.78);
 
-  --fg-1:          #e9eff7;
-  --fg-2:          #c1cddb;
-  --fg-3:          #93a5b8;
-  --fg-4:          #6b7f95;
-  --fg-5:          #43546a;
+  --fg-1:          #e8eaed;
+  --fg-2:          #c4c9d0;
+  --fg-3:          #a0a7b0;
+  --fg-4:          #858d98;
+  --fg-5:          #585f69;
 
-  --line:          #1c2a3d;
-  --line-soft:     #152233;
-  --line-strong:   #2b3d55;
+  --line:          #2b2f36;
+  --line-soft:     #24282e;
+  --line-strong:   #3d434c;
 
-  --primary:       #3a7be0;
-  --primary-hover: #5591ec;
-  --brand-fg:      #8bbaf7;
-  --accent:        #6aa5f5;
+  --primary:       #3f6ea6;
+  --primary-hover: #4c7db8;
+  --brand-fg:      #a6c5e8;
+  --accent:        #7ba6d6;
 
-  --success-fg:    #4fd18b;   --success-bg: rgba(79, 209, 139, .12);  --success-line: rgba(79, 209, 139, .30);
-  --danger-fg:     #ff8a7d;   --danger-bg:  rgba(255, 110, 95, .12);  --danger-line:  rgba(255, 110, 95, .32);
-  --danger-solid:  #e0503f;
-  --warning-fg:    #f5c45e;   --warning-bg: rgba(245, 196, 94, .11);  --warning-line: rgba(245, 196, 94, .30);
-  --info-bg:       rgba(110, 165, 240, .12);  --info-line: rgba(110, 165, 240, .30);
-  --purple-fg:     #bba4ff;   --purple-bg:  rgba(170, 140, 255, .13); --purple-line:  rgba(170, 140, 255, .32);
-  --teal-fg:       #52d8d0;   --teal-bg:    rgba(82, 216, 208, .11);  --teal-line:    rgba(82, 216, 208, .30);
+  --success-fg:    #78c79c;   --success-bg: rgba(120,199,156,.11);  --success-line: rgba(120,199,156,.26);
+  --danger-fg:     #e99a90;   --danger-bg:  rgba(233,130,118,.10);  --danger-line:  rgba(233,130,118,.28);
+  --danger-solid:  #b9493c;
+  --warning-fg:    #dfbd78;   --warning-bg: rgba(223,189,120,.10);  --warning-line: rgba(223,189,120,.26);
+  --info-bg:       rgba(150,185,225,.11);  --info-line: rgba(150,185,225,.26);
+  --mark-good:     #268f5b;   --mark-warn:  #c8932a;   --mark-bad:     #d8483a;
+  --purple-fg:     #bdb0e6;   --purple-bg:  rgba(175,160,225,.12); --purple-line:  rgba(175,160,225,.27);
+  --teal-fg:       #86c9c3;   --teal-bg:    rgba(134,201,195,.11);  --teal-line:    rgba(134,201,195,.26);
 
   --shadow-rgb:    0, 0, 0;
-  --tint-rgb:      170, 200, 240;
-  --brand-rgb:     110, 165, 240;
-  --danger-rgb:    255, 120, 105;
-  --success-rgb:   79, 209, 139;
-  --warning-rgb:   245, 196, 94;
-  --teal-rgb:      82, 216, 208;
+  --tint-rgb:      220, 226, 235;
+  --brand-rgb:     150, 185, 225;
+  --danger-rgb:    233, 130, 118;
+  --success-rgb:   120, 199, 156;
+  --warning-rgb:   223, 189, 120;
+  --teal-rgb:      134, 201, 195;
 
-  --scroll-thumb:  #2a3c55;
+  --scroll-thumb:  #424850;
   --icon-filter:   brightness(0) invert(.9);
 
-  --chrome-1: #08131f;
-  --chrome-2: #0b1b2e;
-  --chrome-3: #050c16;
-  --chrome-glow-a: rgba(59, 130, 246, .16);
-  --chrome-glow-b: rgba(139, 92, 246, .12);
+  --chrome-1: #22272e;
+  --chrome-2: #1c2026;
+  --chrome-3: #16191d;
+  --chrome-glow-a: rgba(255,255,255,.03);
+  --chrome-glow-b: transparent;
 }
 
 /* ── Dark-mode refinements that tokens alone can't express ── */
-:root[data-theme='dark'] .ds-sidebar,
-:root[data-theme='dark'] .sl-sidebar {
-  background: linear-gradient(170deg, #0a1726 0%, #08121f 55%, #050c16 100%);
-  box-shadow: inset 1px 0 0 rgba(255, 255, 255, .04);
-}
 :root[data-theme='dark'] .modal-overlay { background: rgba(0, 0, 0, .62); }
-:root[data-theme='dark'] .db-project-card {
-  background: linear-gradient(145deg, #12305a 0%, #0f2747 50%, #0b1d36 100%);
-  box-shadow: inset 0 0 0 1px rgba(110, 165, 240, .18), 0 10px 40px rgba(0, 0, 0, .35);
-}
-:root[data-theme='dark'] ::selection { background: rgba(110, 165, 240, .35); color: #fff; }
+:root[data-theme='dark'] ::selection { background: rgba(var(--brand-rgb), .32); color: #fff; }
 ::selection { background: rgba(26, 74, 115, .18); }
 
 /* ── View-transition theme reveal (circular wipe from the toggle) ── */

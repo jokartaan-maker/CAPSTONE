@@ -10,7 +10,7 @@
 
 .fg-total { display: flex; flex-direction: column; align-items: center; gap: 8px; padding-block: 28px; text-align: center; }
 .fg-total-label { font-size: var(--fs-sm); font-weight: 600; color: var(--fg-3); }
-.fg-total-value { font-size: 56px; font-weight: 800; line-height: 1.1; }
+.fg-total-value { font-size: 56px; font-weight: 700; line-height: 1.1; }
 .fg-total-value.ok { color: var(--success-fg); }
 .fg-total-value.no { color: var(--danger-fg); }
 .fg-total-date { margin-top: 6px; font-size: var(--fs-xs); color: var(--fg-4); }

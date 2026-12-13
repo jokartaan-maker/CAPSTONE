@@ -86,3 +86,26 @@ export function normalizeAr(s: string): string {
     .replace(/ئ/g, 'ي')
     .trim()
 }
+
+/** كم يوماً تقويمياً بقي حتى الموعد (0 = اليوم، سالب = مضى) */
+export function daysUntil(iso: DateInput): number {
+  const day = (d: Date) => new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime()
+  return Math.round((day(toDate(iso)) - day(new Date())) / 86400000)
+}
+
+/** صيغة العدد بالعربية: countAr(2, ['فريق', 'فريقان', 'فرق', 'فريقاً']) ← "فريقان"، و3 ← "3 فرق"، و11 ← "11 فريقاً" */
+export function countAr(n: number, [one, two, few, many]: readonly [string, string, string, string]): string {
+  if (n === 1) return one
+  if (n === 2) return two
+  const r = n % 100
+  return `${n} ${r >= 3 && r <= 10 ? few : r >= 11 ? many : one}`
+}
+export const AR = {
+  day:     ['يوم واحد', 'يومان', 'أيام', 'يوماً'],
+  team:    ['فريق واحد', 'فريقان', 'فرق', 'فريقاً'],
+  student: ['طالب واحد', 'طالبان', 'طلاب', 'طالباً'],
+  task:    ['مهمة واحدة', 'مهمتان', 'مهام', 'مهمة'],
+  seat:    ['مكان واحد', 'مكانان', 'أماكن', 'مكاناً'],
+  idea:    ['فكرة واحدة', 'فكرتان', 'أفكار', 'فكرة'],
+  request: ['طلب واحد', 'طلبان', 'طلبات', 'طلباً'],
+} as const

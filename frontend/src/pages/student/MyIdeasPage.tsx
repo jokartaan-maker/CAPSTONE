@@ -5,7 +5,6 @@ import { ideasApi } from '../../api/ideas'
 import { ApiError } from '../../api/client'
 import type { Idea } from '../../types/api'
 import { HeaderBrand } from '../../components/ui/HeaderBrand'
-import { usePageLoader } from '../../hooks/usePageLoader'
 import { Alert } from '../../components/ui/Alert'
 
 import { EmptyState } from '../../components/ui/EmptyState'
@@ -57,7 +56,6 @@ function IdeaRow({ idea }: { idea: Idea }) {
 }
 
 export function MyIdeasPage() {
-  const pageLoading = usePageLoader(350)
   const [ideas,   setIdeas]   = useState<Idea[]>([])
   const [loading, setLoading] = useState(true)
   const [error,   setError]   = useState('')
@@ -73,7 +71,7 @@ export function MyIdeasPage() {
     })()
   }, [])
 
-  const isLoading = loading || pageLoading
+  const isLoading = loading
 
   return (
     <div className="db-wrap">

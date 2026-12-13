@@ -21,7 +21,7 @@ export const supNotesApi = {
 
   store: (teamId: number, payload: {
     title: string; body: string; priority?: string
-    submission_id?: number; task_id?: number
+    submission_id?: number | null; task_id?: number | null
   }) =>
     request<SupNoteActionResponse>(`${BASE}/teams/${teamId}/notes`, {
       method: 'POST', body: payload,
@@ -32,7 +32,7 @@ export const supNotesApi = {
 
   update: (id: number, payload: Partial<{
     title: string; body: string; priority: string
-    submission_id: number; task_id: number
+    submission_id: number | null; task_id: number | null
   }>) =>
     request<SupNoteActionResponse>(`${BASE}/notes/${id}`, {
       method: 'PATCH', body: payload,

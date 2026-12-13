@@ -10,6 +10,7 @@ import { HeaderBrand } from '../../components/ui/HeaderBrand'
 import { Alert }        from '../../components/ui/Alert'
 import { Button }       from '../../components/ui/Button'
 import { CustomSelect } from '../../components/ui/controls'
+import { FilterSelect } from '../../components/ui/Dropdown'
 import { useToastMessage } from '../../components/ui/Toast'
 import { useConfirm }   from '../../components/ui/ConfirmDialog'
 
@@ -256,9 +257,13 @@ export function SupervisorTeamTasksPage() {
 
   const teamId = Number(id)
 
-  const loadTasks = async () => {
+  const [assignee, setAssignee] = useState('')
+  const [created,  setCreated]  = useState('')
+  const narrowed = !!assignee || !!created
+
+  const loadTasks = async (a = assignee, c = created) => {
     try {
-      const res = await supTasksApi.index(teamId)
+      const res = await supTasksApi.index(teamId, { assignee: a, created: c })
       setTasks(res.tasks); setSummary(res.summary)
     } catch (err) {
       setError(err instanceof ApiError ? err.message : 'تعذّر تحميل المهام')
@@ -342,7 +347,7 @@ export function SupervisorTeamTasksPage() {
                   مهام {team?.name ?? '—'}
                 </h1>
                 <p className="sl-page-sub">
-                  المهام التي أنشأتها أنت كمشرف — يمكنك تعديلها وحذفها.
+                  كل مهام الفريق، ويمكنك تعديل المهام التي أنشأتها أنت وحذفها.
                 </p>
               </div>
               <button className="btn btn-primary" onClick={() => setShowModal(true)}>
@@ -397,6 +402,12 @@ export function SupervisorTeamTasksPage() {
                 </button>
               ))}
             </div>
+            <div className="filter-row">
+              <FilterSelect label="المسؤول" value={assignee} options={[{ value: 'none', label: 'بلا مسؤول' }, ...members.map(m => ({ value: String(m.id), label: m.name }))]}
+                onChange={v => { setAssignee(v); void loadTasks(v, created) }} />
+              <FilterSelect label="أنشأها" value={created} options={[{ value: 'mine', label: 'أنا' }, { value: 'team', label: 'الفريق' }]}
+                onChange={v => { setCreated(v); void loadTasks(assignee, v) }} />
+            </div>
           </div>
 
           {/* Content */}
@@ -416,9 +427,9 @@ export function SupervisorTeamTasksPage() {
             </div>
           ) : filtered.length === 0 ? (
             <EmptyState card art="tasks"
-              title={filter === 'all' ? 'لا توجد مهام بعد' : 'لا توجد مهام بهذه الحالة'}
-              text={filter === 'all' ? 'أضف مهمة للفريق، وسيراها القائد والأعضاء في لوحتهم.' : 'جرّب تبويباً آخر.'}
-              action={filter === 'all' ? { label: 'إضافة مهمة', onClick: () => setShowModal(true) } : undefined} />
+              title={narrowed ? 'لا توجد مهام مطابقة' : filter === 'all' ? 'لا توجد مهام بعد' : 'لا توجد مهام بهذه الحالة'}
+              text={narrowed ? 'غيّر المسؤول أو من أنشأ المهمة.' : filter === 'all' ? 'أضف مهمة للفريق، وسيراها القائد والأعضاء في لوحتهم.' : 'جرّب تبويباً آخر.'}
+              action={filter === 'all' && !narrowed ? { label: 'إضافة مهمة', onClick: () => setShowModal(true) } : undefined} />
           ) : filter !== 'all' ? (
             /* Flat list when filtered */
             <div className="tt-flat-list">

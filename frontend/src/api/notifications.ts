@@ -52,6 +52,10 @@ export const notificationsApi = {
   index: (role: AuthRole, limit = 30) =>
     request<NotificationsResponse>(`/${role}/notifications?limit=${limit}`),
 
+  /** غير المقروءة فقط (100 هو الحد الأعلى في الباك) */
+  unread: (role: AuthRole) =>
+    request<NotificationsResponse>(`/${role}/notifications?unread=1&limit=100`),
+
   markRead: (role: AuthRole, id: string) =>
     request<{ message: string }>(`/${role}/notifications/${encodeURIComponent(id)}/read`, { method: 'PATCH' }),
 

@@ -3,11 +3,12 @@ import { Link } from 'react-router-dom'
 import './MyTeamPage.css'
 import { teamsApi } from '../../api/teams'
 import { joinRequestsApi } from '../../api/joinRequests'
+import { authApi } from '../../api/auth'
+import { FilterSelect } from '../../components/ui/Dropdown'
 import { ApiError, toFieldErrors } from '../../api/client'
 import type { MyTeam, MyTeamMember, AvailableStudent, ExternalTeamMember } from '../../types/api'
 import { Input } from '../../components/ui/controls'
 import { HeaderBrand } from '../../components/ui/HeaderBrand'
-import { usePageLoader } from '../../hooks/usePageLoader'
 import { Alert } from '../../components/ui/Alert'
 import { Button } from '../../components/ui/Button'
 import { useToastMessage } from '../../components/ui/Toast'
@@ -127,12 +128,15 @@ function InviteMemberModal({ onClose, onInvited, onExternalAdded, existingEmails
   const [inviting,   setInviting]   = useState<number | null>(null)
   const [error,      setError]      = useState('')
   const [invited,    setInvited]    = useState<number[]>([])
+  const [major,      setMajor]      = useState('')
+  const [majors,     setMajors]     = useState<string[]>([])
+  const [message,    setMessage]    = useState('')
 
   /* جلب الطلاب المتاحين */
-  const loadStudents = async (q = '') => {
+  const loadStudents = async (q = search, m = major) => {
     setLoading(true)
     try {
-      const res = await teamsApi.availableStudents({ search: q || undefined })
+      const res = await teamsApi.availableStudents({ search: q || undefined, major: m || undefined })
       setStudents(res.students)
     } catch { setError('تعذّر تحميل الطلاب') }
     finally { setLoading(false) }
@@ -140,6 +144,7 @@ function InviteMemberModal({ onClose, onInvited, onExternalAdded, existingEmails
 
   useEffect(() => {
     void loadStudents()
+    void authApi.registerOptions().then(r => setMajors(r.majors)).catch(() => null)
     const h = (e: KeyboardEvent) => { if (e.key === 'Escape') onClose() }
     window.addEventListener('keydown', h)
     return () => window.removeEventListener('keydown', h)
@@ -148,7 +153,7 @@ function InviteMemberModal({ onClose, onInvited, onExternalAdded, existingEmails
   const handleInvite = async (studentId: number) => {
     setInviting(studentId); setError('')
     try {
-      await joinRequestsApi.invite({ student_id: studentId })
+      await joinRequestsApi.invite({ student_id: studentId, message: message.trim() || undefined })
       setInvited(prev => [...prev, studentId])
       onInvited()
     } catch (err) {
@@ -208,6 +213,18 @@ function InviteMemberModal({ onClose, onInvited, onExternalAdded, existingEmails
               onChange={e => setSearch(e.target.value)}
               onKeyDown={e => e.key === 'Enter' && void loadStudents(search)}
             />
+          </div>
+
+          <div className="filter-row" style={{ marginBottom: 14 }}>
+            <FilterSelect label="التخصص" value={major} options={majors.map(m => ({ value: m, label: m }))}
+              onChange={v => { setMajor(v); void loadStudents(search, v) }} />
+          </div>
+
+          <div className="field" style={{ marginBottom: 14 }}>
+            <label className="field-label" htmlFor="invite-message">رسالة مع الدعوة (اختياري)</label>
+            <textarea id="invite-message" className="control no-icon" rows={2} maxLength={500}
+              placeholder="مثال: نحتاج شخصاً للواجهات، ورأينا مهاراتك مناسبة"
+              value={message} onChange={e => setMessage(e.target.value)} />
           </div>
 
           {/* Students list */}
@@ -359,7 +376,6 @@ function ExternalMemberRow({ member, canManage, onRemove }:
 }
 
 export function MyTeamPage() {
-  const pageLoading = usePageLoader(350)
   const { dialog, confirm } = useConfirm()
   const [team,       setTeam]       = useState<MyTeam | null>(null)
   const [loading,    setLoading]    = useState(true)
@@ -463,7 +479,7 @@ export function MyTeamPage() {
     ? [...team.team_members.map(m => m.email), ...externalMembers.map(m => m.email)].map(e => e.toLowerCase())
     : []
 
-  const isLoading = loading || pageLoading
+  const isLoading = loading
 
   return (
     <div className="db-wrap">

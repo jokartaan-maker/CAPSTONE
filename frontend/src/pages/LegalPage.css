@@ -31,7 +31,7 @@
 .lg-switch a.active { background: var(--surface); color: var(--fg-1); box-shadow: 0 1px 3px rgba(var(--shadow-rgb), .12); }
 
 .lg-head { margin-bottom: 26px; }
-.lg-title   { font-size: var(--fs-3xl); font-weight: 800; color: var(--fg-1); line-height: 1.25; }
+.lg-title   { font-size: var(--fs-3xl); font-weight: 700; color: var(--fg-1); line-height: 1.25; }
 .lg-sub     { font-size: var(--fs-md); color: var(--fg-3); margin-top: 6px; line-height: 1.7; }
 .lg-updated { font-size: var(--fs-xs); color: var(--fg-4); margin-top: 8px; }
 
@@ -60,12 +60,12 @@
 .lg-section:last-of-type { border-bottom: none; }
 .lg-section h2 {
   display: flex; align-items: center; gap: 10px;
-  font-size: var(--fs-lg); font-weight: 800; color: var(--fg-1); margin-bottom: 10px;
+  font-size: var(--fs-lg); font-weight: 700; color: var(--fg-1); margin-bottom: 10px;
 }
 .lg-num {
   width: 26px; height: 26px; border-radius: 8px; flex-shrink: 0;
   display: grid; place-items: center;
-  font-size: var(--fs-xs); font-weight: 800;
+  font-size: var(--fs-xs); font-weight: 700;
   color: var(--brand-fg); background: var(--info-bg); border: 1px solid var(--info-line);
 }
 .lg-section p, .lg-section li { font-size: var(--fs-base); color: var(--fg-2); line-height: 1.9; }

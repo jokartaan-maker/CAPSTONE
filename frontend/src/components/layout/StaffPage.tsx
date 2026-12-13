@@ -133,17 +133,7 @@ export function SearchBox({ value, onChange, placeholder }: { value: string; onC
   )
 }
 
-/** قائمة تصفية مختصرة في شريط الأدوات */
-export function FilterSelect({ label, value, onChange, options }: {
-  label: string; value: string; onChange: (v: string) => void; options: { value: string; label: string }[]
-}) {
-  return (
-    <select className="control no-icon st-filter" aria-label={label} value={value} onChange={e => onChange(e.target.value)}>
-      <option value="">{label}: الكل</option>
-      {options.map(o => <option key={o.value} value={o.value}>{o.label}</option>)}
-    </select>
-  )
-}
+export { FilterSelect } from '../ui/Dropdown'
 
 export function InfoList({ rows }: { rows: { label: string; value: ReactNode }[] }) {
   return (

@@ -1,9 +1,10 @@
 import { useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import { committeeApi } from '../../api/committee'
+import { authApi } from '../../api/auth'
 import { useDebounced, useLoad } from '../../hooks/useLoad'
 import { formatDate } from '../../lib/format'
-import { StaffPage, LoadState, Tabs, SearchBox, Badge, decisionTone } from '../../components/layout/StaffPage'
+import { StaffPage, LoadState, Tabs, SearchBox, FilterSelect, Badge, decisionTone } from '../../components/layout/StaffPage'
 import { EmptyState } from '../../components/ui/EmptyState'
 
 /** awaiting = قيد المراجعة ولم أصوّت عليها بعد */
@@ -16,12 +17,15 @@ export function CommitteeIdeasPage() {
   const tab: Tab = TABS.includes(raw) ? raw : 'pending'
   const [search, setSearch] = useState('')
   const q = useDebounced(search.trim())
+  const [field, setField] = useState('')
+  const majors = useLoad(() => authApi.registerOptions(), []).data?.majors ?? []   // مجالات الأفكار = التخصصات
 
   const state = useLoad(() => committeeApi.ideas({
     status:  tab === 'all' ? undefined : tab === 'awaiting' ? 'pending' : tab,
     my_vote: tab === 'awaiting' ? 'not_voted' : undefined,
     search:  q,
-  }), [tab, q])
+    field,
+  }), [tab, q, field])
 
   return (
     <StaffPage crumbs={[{ label: 'نظرة عامة', to: '/committee/dashboard' }, { label: 'مراجعة الأفكار' }]}
@@ -29,6 +33,7 @@ export function CommitteeIdeasPage() {
       sub={state.data ? `تُحسم الفكرة عند ${state.data.summary.votes_required} أصوات متطابقة، ويمكنك تغيير صوتك لاحقاً.` : 'صوّت على الأفكار المقترحة في الفصل الحالي.'}>
       <div className="st-toolbar">
         <SearchBox value={search} onChange={setSearch} placeholder="ابحث بعنوان الفكرة أو رمزها" />
+        <FilterSelect label="المجال" value={field} onChange={setField} options={majors.map(m => ({ value: m, label: m }))} />
       </div>
       <LoadState {...state} onRetry={state.reload}>
         {({ ideas, summary: s }) => (
@@ -41,9 +46,9 @@ export function CommitteeIdeasPage() {
               { key: 'all',      label: 'الكل' },
             ]} />
             {ideas.length === 0 ? (
-              <EmptyState card art={q ? 'search' : 'ideas'}
-                title={q ? 'لا توجد أفكار تطابق البحث' : 'لا توجد أفكار هنا'}
-                text={q ? 'جرّب كلمة أخرى أو تبويباً آخر.' : tab === 'awaiting' ? 'صوّتَّ على كل الأفكار قيد المراجعة.' : undefined} />
+              <EmptyState card art={q || field ? 'search' : 'ideas'}
+                title={q || field ? 'لا توجد أفكار تطابق البحث' : 'لا توجد أفكار هنا'}
+                text={q || field ? 'جرّب كلمة أخرى أو تبويباً آخر.' : tab === 'awaiting' ? 'صوّتَّ على كل الأفكار قيد المراجعة.' : undefined} />
             ) : (
               <div className="st-list">
                 {ideas.map(i => (
