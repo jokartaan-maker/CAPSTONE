@@ -9,6 +9,7 @@ use App\Http\Requests\Student\VerifyOtpRequest;
 use App\Models\Supervisor;
 use App\Notifications\SupervisorOtpNotification;
 use App\Notifications\SupervisorPasswordChangedNotification;
+use App\Services\SecurityLog;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
@@ -146,6 +147,8 @@ class PasswordResetController extends Controller
         DB::table(self::TABLE)->where('email', $data['email'])->delete();
 
         $supervisor->notify(new SupervisorPasswordChangedNotification());
+
+        SecurityLog::event('password_reset', ['role' => 'supervisor', 'email' => $supervisor->email]);
 
         return response()->json([
             'message' => 'تم تغيير كلمة المرور بنجاح، يمكنك تسجيل الدخول الآن',

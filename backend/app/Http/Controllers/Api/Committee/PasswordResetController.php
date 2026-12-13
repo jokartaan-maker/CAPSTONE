@@ -9,6 +9,7 @@ use App\Http\Requests\Student\VerifyOtpRequest;
 use App\Models\CommitteeMember;
 use App\Notifications\CommitteeOtpNotification;
 use App\Notifications\CommitteePasswordChangedNotification;
+use App\Services\SecurityLog;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
@@ -146,6 +147,8 @@ class PasswordResetController extends Controller
         DB::table(self::TABLE)->where('email', $data['email'])->delete();
 
         $member->notify(new CommitteePasswordChangedNotification());
+
+        SecurityLog::event('password_reset', ['role' => 'committee', 'email' => $member->email]);
 
         return response()->json([
             'message' => 'تم تغيير كلمة المرور بنجاح، يمكنك تسجيل الدخول الآن',

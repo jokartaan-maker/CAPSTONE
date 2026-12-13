@@ -7,6 +7,7 @@ use App\Http\Requests\Student\ChangePasswordRequest;
 use App\Http\Requests\Student\UpdateProfileRequest;
 use App\Models\Student;
 use App\Notifications\StudentPasswordChangedNotification;
+use App\Services\SecurityLog;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Support\Facades\Hash;
 
@@ -57,6 +58,8 @@ class ProfileController extends Controller
 
         // 4) إيميل التنبيه الأمني
         $student->notify(new StudentPasswordChangedNotification(keptCurrentDevice: true));
+
+        SecurityLog::event('password_changed', ['role' => 'student', 'email' => $request->user()->email]);
 
         return response()->json([
             'message' => 'تم تغيير كلمة المرور بنجاح، وتم تسجيل الخروج من الأجهزة الأخرى',

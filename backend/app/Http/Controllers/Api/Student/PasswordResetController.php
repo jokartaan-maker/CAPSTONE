@@ -9,6 +9,7 @@ use App\Http\Requests\Student\VerifyOtpRequest;
 use App\Models\Student;
 use App\Notifications\StudentOtpNotification;
 use App\Notifications\StudentPasswordChangedNotification;
+use App\Services\SecurityLog;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
@@ -154,6 +155,8 @@ class PasswordResetController extends Controller
         DB::table('student_otp_tokens')->where('email', $email)->delete();
 
         $student->notify(new StudentPasswordChangedNotification());
+
+        SecurityLog::event('password_reset', ['role' => 'student', 'email' => $student->email]);
 
         return response()->json([
             'message' => 'تم تغيير كلمة المرور بنجاح، يمكنك تسجيل الدخول الآن',

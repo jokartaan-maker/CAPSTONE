@@ -8,6 +8,8 @@ use App\Http\Requests\Supervisor\RegisterRequest;
 use App\Http\Resources\Supervisor\SupervisorResource;
 use App\Models\Supervisor;
 use App\Services\Notifier;
+use App\Services\LoginGuard;
+use App\Services\SecurityLog;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
@@ -64,10 +66,17 @@ class AuthController extends Controller
     public function login(LoginRequest $request): JsonResponse
     {
         $data       = $request->validated();
+
+        // الحساب مقفل مؤقتاً بعد محاولات خاطئة متكررة
+        if ($locked = LoginGuard::locked('supervisor', $data['email'])) {
+            return $locked;
+        }
         $supervisor = Supervisor::where('email', strtolower(trim($data['email'])))->first();
 
         // نفس الرسالة للبريد الخطأ وكلمة المرور الخطأ (لا نكشف أي البريدات مسجّلة)
         if (! $supervisor || ! Hash::check($data['password'], $supervisor->password)) {
+            LoginGuard::failed('supervisor', $data['email']);
+
             return response()->json([
                 'message' => 'البريد الإلكتروني أو كلمة المرور غير صحيحة',
             ], 401);
@@ -75,6 +84,8 @@ class AuthController extends Controller
 
         // كلمة المرور صحيحة لكن الحساب لا يستطيع الدخول: نوضح السبب
         if (! $supervisor->canLogin()) {
+            SecurityLog::event('login_blocked', ['role' => 'supervisor', 'email' => $supervisor->email], 'warning');
+
             return response()->json([
                 'message'             => $this->blockedMessage($supervisor),
                 'registration_status' => $supervisor->registration_status,
@@ -82,6 +93,8 @@ class AuthController extends Controller
                 'is_active'           => $supervisor->is_active,
             ], 403);
         }
+
+        LoginGuard::succeeded('supervisor', $data['email']);
 
         $remember  = $request->boolean('remember');
         $expiresAt = $remember ? now()->addDays(30) : now()->addDay();

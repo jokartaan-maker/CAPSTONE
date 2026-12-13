@@ -9,6 +9,7 @@ use App\Http\Requests\Admin\UpdateCommitteeMemberRequest;
 use App\Http\Resources\Admin\CommitteeMemberResource;
 use App\Models\CommitteeMember;
 use App\Notifications\CommitteeWelcomeNotification;
+use App\Services\SecurityLog;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
@@ -85,6 +86,8 @@ class CommitteeMemberController extends Controller
             Log::error('Committee welcome mail failed', ['id' => $member->id, 'error' => $e->getMessage()]);
         }
 
+        SecurityLog::event('admin_action', ['action' => 'committee_store', 'target' => $member->email, 'by' => SecurityLog::actor()]);
+
         return response()->json([
             'message' => 'تم إنشاء حساب «' . $member->name . '» (' . $member->roleLabel() . ')، وأُرسل له إيميل لتعيين كلمة المرور',
             'member'  => new CommitteeMemberResource($this->find($member->id)),
@@ -129,6 +132,8 @@ class CommitteeMemberController extends Controller
             $member->update($data);
         });
 
+        SecurityLog::event('admin_action', ['action' => 'committee_update', 'target' => $member->email, 'by' => SecurityLog::actor()]);
+
         return response()->json([
             'message' => 'تم تعديل بيانات «' . $member->name . '»'
                 . ($previousChair ? '، وأصبح رئيس اللجنة بدلاً من «' . $previousChair . '»' : ''),
@@ -150,6 +155,8 @@ class CommitteeMemberController extends Controller
         }
 
         $member->update(['is_active' => true]);
+
+        SecurityLog::event('admin_action', ['action' => 'committee_activate', 'target' => $member->email, 'by' => SecurityLog::actor()]);
 
         return response()->json([
             'message' => 'تم تفعيل حساب «' . $member->name . '»',
@@ -179,6 +186,8 @@ class CommitteeMemberController extends Controller
             $member->update(['is_active' => false]);
             $member->tokens()->delete();
         });
+
+        SecurityLog::event('admin_action', ['action' => 'committee_deactivate', 'target' => $member->email, 'by' => SecurityLog::actor()]);
 
         return response()->json([
             'message' => 'تم تعطيل حساب «' . $member->name . '» وتسجيل خروجه من كل الأجهزة',

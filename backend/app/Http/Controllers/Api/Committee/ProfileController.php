@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\Student\ChangePasswordRequest;
 use App\Http\Resources\Committee\CommitteeMemberResource;
 use App\Notifications\CommitteePasswordChangedNotification;
+use App\Services\SecurityLog;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
@@ -54,6 +55,8 @@ class ProfileController extends Controller
 
         // 4) إيميل التنبيه الأمني
         $member->notify(new CommitteePasswordChangedNotification(keptCurrentDevice: true));
+
+        SecurityLog::event('password_changed', ['role' => 'committee', 'email' => $request->user()->email]);
 
         return response()->json([
             'message' => 'تم تغيير كلمة المرور بنجاح، وتم تسجيل الخروج من الأجهزة الأخرى',

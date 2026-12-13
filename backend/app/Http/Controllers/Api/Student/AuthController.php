@@ -10,6 +10,8 @@ use App\Models\Team;
 use App\Models\TeamExternalMember;
 use App\Models\TeamMember;
 use App\Services\Notifier;
+use App\Services\LoginGuard;
+use App\Services\SecurityLog;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -65,19 +67,30 @@ class AuthController extends Controller
     {
         $data = $request->validated();
 
+        // الحساب مقفل مؤقتاً بعد محاولات خاطئة متكررة
+        if ($locked = LoginGuard::locked('student', $data['email'])) {
+            return $locked;
+        }
+
         $student = Student::where('email', strtolower(trim($data['email'])))->first();
 
         if (! $student || ! Hash::check($data['password'], $student->password)) {
+            LoginGuard::failed('student', $data['email']);
+
             return response()->json([
                 'message' => 'البريد الإلكتروني أو كلمة المرور غير صحيحة',
             ], 401);
         }
 
         if (! $student->is_active) {
+            SecurityLog::event('login_blocked', ['role' => 'student', 'email' => $student->email], 'warning');
+
             return response()->json([
                 'message' => 'الحساب معطّل، يرجى مراجعة الإدارة',
             ], 403);
         }
+
+        LoginGuard::succeeded('student', $data['email']);
 
         return $this->tokenResponse($student, $request->boolean('remember'), 'تم تسجيل الدخول بنجاح');
     }

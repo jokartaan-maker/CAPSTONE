@@ -11,6 +11,7 @@ use App\Models\Idea;
 use App\Models\Student;
 use App\Models\Team;
 use App\Services\GradeCalculator;
+use App\Services\SecurityLog;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Support\Facades\DB;
 
@@ -108,6 +109,8 @@ class StudentController extends Controller
 
         $student->update($data);
 
+        SecurityLog::event('admin_action', ['action' => 'student_update', 'target' => $student->email, 'by' => SecurityLog::actor()]);
+
         return response()->json([
             'message' => 'تم تعديل بيانات «' . $student->name . '»',
             'student' => new StudentResource($this->find($id)),
@@ -128,6 +131,8 @@ class StudentController extends Controller
         }
 
         $student->update(['is_active' => true]);
+
+        SecurityLog::event('admin_action', ['action' => 'student_activate', 'target' => $student->email, 'by' => SecurityLog::actor()]);
 
         return response()->json([
             'message' => 'تم تفعيل حساب «' . $student->name . '»',
@@ -162,6 +167,8 @@ class StudentController extends Controller
                 ? 'تنبيه: الطالب قائد فريق «' . $membership->team->name . '»'
                 : 'تنبيه: الطالب عضو في فريق «' . $membership->team->name . '»';
         }
+
+        SecurityLog::event('admin_action', ['action' => 'student_deactivate', 'target' => $student->email, 'by' => SecurityLog::actor()]);
 
         return response()->json([
             'message' => 'تم تعطيل حساب «' . $student->name . '» وتسجيل خروجه من كل الأجهزة',

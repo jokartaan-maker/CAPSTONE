@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\Student\ChangePasswordRequest;
 use App\Http\Resources\Admin\AdminResource;
 use App\Notifications\AdminPasswordChangedNotification;
+use App\Services\SecurityLog;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
@@ -41,6 +42,8 @@ class ProfileController extends Controller
         $admin->tokens()->where('id', '!=', $admin->currentAccessToken()->id)->delete();
 
         $admin->notify(new AdminPasswordChangedNotification(keptCurrentDevice: true));
+
+        SecurityLog::event('password_changed', ['role' => 'admin', 'email' => $request->user()->email]);
 
         return response()->json([
             'message' => 'تم تغيير كلمة المرور بنجاح، وتم تسجيل الخروج من الأجهزة الأخرى',

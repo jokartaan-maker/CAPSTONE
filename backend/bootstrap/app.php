@@ -23,6 +23,12 @@ return Application::configure(basePath: dirname(__DIR__))
 
         // لا توجد صفحة login في Laravel (الواجهة React)، فلا نعيد التوجيه أبداً
         $middleware->redirectGuestsTo(fn () => null);
+
+        // ترويسات أمان على كل ردود الـ API
+        $middleware->api(append: [\App\Http\Middleware\SecurityHeaders::class]);
+
+        // حد عام لكل روابط الـ API (المحدِّد 'api' معرّف في AppServiceProvider)
+        $middleware->throttleApi('api');
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         // كل أخطاء الـ API ترجع JSON

@@ -1,6 +1,5 @@
 <?php
 
-use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\Api\Admin\AuthController as AdminAuthController;
 use App\Http\Controllers\Api\Admin\CommitteeMemberController as AdminCommitteeMemberController;
@@ -40,10 +39,6 @@ use App\Http\Controllers\Api\Supervisor\SubmissionController as SupervisorSubmis
 use App\Http\Controllers\Api\Supervisor\TaskController as SupervisorTaskController;
 use App\Http\Controllers\Api\Supervisor\TeamController as SupervisorTeamController;
 
-Route::get('/user', function (Request $request) {
-    return $request->user();
-})->middleware('auth:sanctum');
-
 Route::prefix('student')->group(function () {
     // عام: أي زائر
     Route::get('register-options', [AuthController::class, 'registerOptions']);
@@ -52,7 +47,7 @@ Route::prefix('student')->group(function () {
         ->middleware('throttle:5,1');
 
     Route::post('login', [AuthController::class, 'login'])
-        ->middleware('throttle:5,1');
+        ->middleware('throttle:10,1');  // لكل IP، والقفل لكل حساب بعد 5 محاولات خاطئة (LoginGuard)
 
     Route::post('forgot-password', [PasswordResetController::class, 'forgot'])
         ->middleware('throttle:5,1');
@@ -155,7 +150,7 @@ Route::prefix('supervisor')->group(function () {
         ->middleware('throttle:5,1');
 
     Route::post('login', [SupervisorAuthController::class, 'login'])
-        ->middleware('throttle:5,1');
+        ->middleware('throttle:10,1');  // لكل IP، والقفل لكل حساب بعد 5 محاولات خاطئة (LoginGuard)
 
     // استعادة كلمة المرور بـ OTP
     Route::post('forgot-password', [SupervisorPasswordResetController::class, 'forgot'])
@@ -225,7 +220,7 @@ Route::prefix('supervisor')->group(function () {
 Route::prefix('committee')->group(function () {
     // عام: أي زائر (لا يوجد تسجيل: الإدارة تنشئ الحسابات)
     Route::post('login', [CommitteeAuthController::class, 'login'])
-        ->middleware('throttle:5,1');
+        ->middleware('throttle:10,1');  // لكل IP، والقفل لكل حساب بعد 5 محاولات خاطئة (LoginGuard)
 
     // استعادة كلمة المرور بـ OTP
     Route::post('forgot-password', [CommitteePasswordResetController::class, 'forgot'])
@@ -281,7 +276,7 @@ Route::prefix('committee')->group(function () {
 Route::prefix('admin')->group(function () {
     // عام: أي زائر (لا يوجد تسجيل: الحسابات من الـ Seeder)
     Route::post('login', [AdminAuthController::class, 'login'])
-        ->middleware('throttle:5,1');
+        ->middleware('throttle:10,1');  // لكل IP، والقفل لكل حساب بعد 5 محاولات خاطئة (LoginGuard)
 
     // استعادة كلمة المرور بـ OTP
     Route::post('forgot-password', [AdminPasswordResetController::class, 'forgot'])

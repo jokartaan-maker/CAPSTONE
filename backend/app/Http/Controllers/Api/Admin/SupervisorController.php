@@ -13,6 +13,7 @@ use App\Models\Supervisor;
 use App\Models\Team;
 use App\Notifications\SupervisorRegistrationApprovedNotification;
 use App\Notifications\SupervisorRegistrationRejectedNotification;
+use App\Services\SecurityLog;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Support\Facades\DB;
@@ -120,6 +121,8 @@ class SupervisorController extends Controller
 
         $this->notify($supervisor, new SupervisorRegistrationApprovedNotification());
 
+        SecurityLog::event('admin_action', ['action' => 'supervisor_approve', 'target' => $supervisor->email, 'by' => SecurityLog::actor()]);
+
         return response()->json([
             'message'    => 'تم قبول طلب تسجيل «' . $supervisor->name . '»، وأُرسل له إيميل بذلك',
             'supervisor' => new SupervisorResource($this->find($id)),
@@ -159,6 +162,8 @@ class SupervisorController extends Controller
 
         $this->notify($supervisor, new SupervisorRegistrationRejectedNotification($reason));
 
+        SecurityLog::event('admin_action', ['action' => 'supervisor_reject', 'target' => $supervisor->email, 'by' => SecurityLog::actor()]);
+
         return response()->json([
             'message'    => 'تم رفض طلب تسجيل «' . $supervisor->name . '»، وأُرسل له إيميل بالسبب',
             'supervisor' => new SupervisorResource($this->find($id)),
@@ -190,6 +195,8 @@ class SupervisorController extends Controller
 
         $supervisor->update($data);
 
+        SecurityLog::event('admin_action', ['action' => 'supervisor_update', 'target' => $supervisor->email, 'by' => SecurityLog::actor()]);
+
         return response()->json([
             'message'    => 'تم تعديل بيانات «' . $supervisor->name . '»',
             'supervisor' => new SupervisorResource($this->find($id)),
@@ -210,6 +217,8 @@ class SupervisorController extends Controller
         }
 
         $supervisor->update(['is_active' => true]);
+
+        SecurityLog::event('admin_action', ['action' => 'supervisor_activate', 'target' => $supervisor->email, 'by' => SecurityLog::actor()]);
 
         return response()->json([
             'message'    => 'تم تفعيل حساب «' . $supervisor->name . '»',
@@ -237,6 +246,8 @@ class SupervisorController extends Controller
         });
 
         $teams = $supervisor->current_teams_count;
+
+        SecurityLog::event('admin_action', ['action' => 'supervisor_deactivate', 'target' => $supervisor->email, 'by' => SecurityLog::actor()]);
 
         return response()->json([
             'message'    => 'تم تعطيل حساب «' . $supervisor->name . '» وتسجيل خروجه من كل الأجهزة',

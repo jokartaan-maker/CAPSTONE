@@ -7,6 +7,7 @@ use App\Http\Requests\Admin\StoreTermRequest;
 use App\Http\Requests\Admin\UpdateTermRequest;
 use App\Http\Resources\Admin\AcademicTermResource;
 use App\Models\AcademicTerm;
+use App\Services\SecurityLog;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Support\Facades\DB;
 
@@ -95,6 +96,8 @@ class TermController extends Controller
             $term->update(['is_current' => true]);
         });
 
+        SecurityLog::event('admin_action', ['action' => 'term_activate', 'target' => $term->name, 'by' => SecurityLog::actor()]);
+
         return response()->json([
             'message'  => 'أصبح «' . $term->name . '» هو الفصل الحالي',
             'previous' => $previous?->name,
@@ -123,6 +126,8 @@ class TermController extends Controller
         }
 
         $term->delete();
+
+        SecurityLog::event('admin_action', ['action' => 'term_destroy', 'target' => $term->name, 'by' => SecurityLog::actor()]);
 
         return response()->json([
             'message' => 'تم حذف «' . $term->name . '»',
