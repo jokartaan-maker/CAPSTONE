@@ -24,6 +24,7 @@ const NAV_SECTIONS = [
       { to: '/student/team/tasks',       label: 'مهام الفريق'       },
       { to: '/student/reports',          label: 'التقارير والملفات' },
       { to: '/student/supervisor-notes', label: 'ملاحظات المشرف'    },
+      { to: '/student/final-grade',      label: 'علامتي النهائية'   },
     ],
   },
   {

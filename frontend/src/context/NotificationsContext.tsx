@@ -1,16 +1,19 @@
 /**
- * Notifications for the signed-in student / supervisor.
+ * Notifications for the signed-in user (all four roles).
  *
  * Source of truth is the backend (`/{role}/notifications`, see api/notifications.ts).
  * While that endpoint doesn't exist (404/405), we derive actionable alerts from the
- * role's dashboard endpoint so the bell is useful today. Read-state for derived
+ * role's existing endpoints so the bell is useful today. Read-state for derived
  * alerts is kept in localStorage.
  */
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { ApiError, type AuthRole } from '../api/client'
 import { notificationsApi, type AppNotification } from '../api/notifications'
+import { finalGradeApi } from '../api/finalGrade'
 import { dashboardApi } from '../api/dashboard'
 import { supDashboardApi } from '../api/supervisor/dashboard'
+import { committeeApi } from '../api/committee'
+import { adminApi } from '../api/admin'
 import { daysLeftLabel, toDate } from '../lib/format'
 import { toast } from '../components/ui/Toast'
 import type { DashboardResponse } from '../types/api'
@@ -133,6 +136,61 @@ function deriveSupervisor(d: SupervisorDashboardResponse): Draft[] {
   return out
 }
 
+async function deriveCommittee(): Promise<Draft[]> {
+  const [ideas, evaluations, deadlines] = await Promise.all([
+    committeeApi.ideas({ status: 'pending', my_vote: 'not_voted' }), committeeApi.evaluations(), committeeApi.deadlines(),
+  ])
+  const out: Draft[] = []
+  for (const i of ideas.ideas) out.push({
+    id: `idea-${i.id}`, type: 'system', level: 'normal',
+    title: `فكرة تنتظر صوتك: «${i.title}»`, body: i.proposed_by ? `اقترحها ${i.proposed_by}` : i.field,
+    url: `/committee/ideas/${i.id}`, created_at: i.created_at,
+  })
+  for (const t of evaluations.teams) if (!t.is_finalized && t.evaluated_by_me < t.members) out.push({
+    id: `eval-${t.id}`, type: 'team', level: 'important',
+    title: `فريق «${t.name}» ينتظر تقييمك`, body: `قيّمتَ ${t.evaluated_by_me} من ${t.members} طلاب`,
+    url: `/committee/evaluations/${t.id}`,
+  })
+  for (const d of deadlines.deadlines) if (!d.is_past && d.days_left <= 7) out.push({
+    id: `dl-${d.id}-${d.days_left <= 1 ? 'last' : 'week'}`, type: 'deadline', level: d.days_left <= 2 ? 'important' : 'normal',
+    title: `موعد «${d.title}» ${daysLeftLabel(d.days_left)}`,
+    body: d.stats ? `سلّم ${d.stats.teams_submitted} من ${d.stats.teams_total} فرق` : null, url: '/committee/deadlines',
+  })
+  return out
+}
+
+async function deriveAdmin(): Promise<Draft[]> {
+  const [sup, terms] = await Promise.all([adminApi.supervisors({ registration_status: 'pending' }), adminApi.terms()])
+  const out: Draft[] = sup.supervisors.map(s => ({
+    id: `reg-${s.id}`, type: 'system', level: 'important',
+    title: `طلب تسجيل مشرف: ${s.name}`, body: s.department,
+    url: `/admin/supervisors?status=pending&id=${s.id}`, created_at: s.registered_at,
+  }))
+  if (!terms.current) out.push({
+    id: 'no-term', type: 'system', level: 'urgent',
+    title: 'لا يوجد فصل دراسي حالي', body: 'فعّل فصلاً حتى تعمل بقية البوابات', url: '/admin/terms',
+  })
+  return out
+}
+
+/** التنبيهات المشتقة لكل دور، إلى أن يتوفر /{role}/notifications */
+const DERIVE: Record<AuthRole, () => Promise<Draft[]>> = {
+  student:    async () => {
+    const dash  = await dashboardApi.show()
+    const grade = dash.has_team ? await finalGradeApi.show().catch(() => null) : null
+    const out = deriveStudent(dash)
+    if (grade?.is_published) out.push({
+      id: `grade-${grade.final_grade.finalized_at}`, type: 'submission', level: 'important',
+      title: 'اعتُمدت علامتك النهائية', body: 'افتح الصفحة لترى النتيجة والتفاصيل',
+      url: '/student/final-grade', created_at: grade.final_grade.finalized_at ?? undefined,
+    })
+    return out
+  },
+  supervisor: async () => deriveSupervisor(await supDashboardApi.show()),
+  committee:  deriveCommittee,
+  admin:      deriveAdmin,
+}
+
 export function NotificationsProvider({ role, children }: { role: AuthRole; children: ReactNode }) {
   const [items, setItems]     = useState<AppNotification[]>([])
   const [loading, setLoading] = useState(true)
@@ -167,10 +225,7 @@ export function NotificationsProvider({ role, children }: { role: AuthRole; chil
           else throw e
         }
       }
-      const drafts = role === 'student'
-        ? deriveStudent(await dashboardApi.show())
-        : deriveSupervisor(await supDashboardApi.show())
-      const list = finalize(role, drafts)
+      const list = finalize(role, await DERIVE[role]())
       setSource('derived')
       setItems(list)
       announce(list)

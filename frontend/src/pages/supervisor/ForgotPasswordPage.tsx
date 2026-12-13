@@ -15,7 +15,7 @@ const IconRefresh = () => (
   </svg>
 )
 
-function OtpInput({ value, onChange, disabled }: {
+export function OtpInput({ value, onChange, disabled }: {
   value: string; onChange: (v: string) => void; disabled?: boolean
 }) {
   const inputs = useRef<(HTMLInputElement | null)[]>([])

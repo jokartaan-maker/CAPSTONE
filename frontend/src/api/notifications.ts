@@ -1,14 +1,14 @@
 /**
  * Notifications API — frontend contract.
  *
- * ⚠ Backend not implemented yet. Expected endpoints (same shape for both roles):
+ * ⚠ Backend not implemented yet. Expected endpoints (same shape for all roles):
  *
  *   GET   /{role}/notifications?limit=30
  *         → { notifications: AppNotification[], unread_count: number }
  *   PATCH /{role}/notifications/{id}/read      → { message: string }
  *   POST  /{role}/notifications/read-all       → { message: string, unread_count: 0 }
  *
- *   role = student | supervisor
+ *   role = student | supervisor | committee | admin
  *
  * Laravel: `php artisan notifications:table`, then a Notification class per event
  * using the `database` channel whose toArray() returns { type, title, body, url }.

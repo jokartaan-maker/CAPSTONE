@@ -4,6 +4,7 @@ import { BrowserRouter } from 'react-router-dom'
 import { App } from './App'
 import { AuthProvider } from './context/AuthContext'
 import { SupervisorAuthProvider } from './context/SupervisorAuthContext'
+import { StaffAuthProvider } from './context/StaffAuthContext'
 import { ThemeProvider } from './context/ThemeContext'
 import { Toaster } from './components/ui/Toast'
 import './index.css'
@@ -16,7 +17,9 @@ root.render(
     <BrowserRouter>
       <AuthProvider>
         <SupervisorAuthProvider>
-          <App />
+          <StaffAuthProvider>
+            <App />
+          </StaffAuthProvider>
         </SupervisorAuthProvider>
       </AuthProvider>
     </BrowserRouter>

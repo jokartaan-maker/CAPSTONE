@@ -1,3 +1,5 @@
+import type { NoteReplyAuthor } from './api'
+
 // ===== Supervisor Auth =====
 
 export interface Supervisor {
@@ -234,8 +236,8 @@ export type NoteS = 'open' | 'resolved'
 export interface SupNoteReply {
   id:          number
   body:        string
-  author_type: 'supervisor' | 'student'
-  author_name: string
+  author:      NoteReplyAuthor
+  is_mine:     boolean
   created_at:  string
 }
 

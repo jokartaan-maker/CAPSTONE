@@ -15,6 +15,8 @@ import { deadlinesApi } from '../../api/deadlines'
 import { supTeamsApi } from '../../api/supervisor/teams'
 import { supNotesApi } from '../../api/supervisor/notes'
 import { supSubmissionsApi } from '../../api/supervisor/submissions'
+import { committeeApi } from '../../api/committee'
+import { adminApi } from '../../api/admin'
 import { useTheme } from '../../context/ThemeContext'
 import { normalizeAr, formatDate, parseDate } from '../../lib/format'
 import { Icon, type IconName } from './icons'
@@ -22,8 +24,8 @@ import './CommandPalette.css'
 
 export const OPEN_PALETTE_EVENT = 'capstone:open-palette'
 
-type Group = 'مؤخراً' | 'الصفحات' | 'إجراءات' | 'المواعيد' | 'الأفكار' | 'الفرق' | 'المهام' | 'الملاحظات' | 'التسليمات'
-const GROUP_ORDER: Group[] = ['مؤخراً', 'الصفحات', 'إجراءات', 'المواعيد', 'المهام', 'الملاحظات', 'التسليمات', 'الفرق', 'الأفكار']
+type Group = 'مؤخراً' | 'الصفحات' | 'إجراءات' | 'المواعيد' | 'الأفكار' | 'الفرق' | 'المهام' | 'الملاحظات' | 'التسليمات' | 'المشرفون' | 'الطلاب'
+const GROUP_ORDER: Group[] = ['مؤخراً', 'الصفحات', 'إجراءات', 'المواعيد', 'المهام', 'الملاحظات', 'التسليمات', 'الفرق', 'الأفكار', 'المشرفون', 'الطلاب']
 
 interface Cmd {
   id:        string
@@ -50,6 +52,7 @@ const PAGES: Record<AuthRole, Omit<Cmd, 'group'>[]> = {
     { id: 'p-tasks',  title: 'مهام الفريق',         icon: 'task',     path: '/student/team/tasks',       keywords: 'مهام tasks todo' },
     { id: 'p-rep',    title: 'التقارير والملفات',   icon: 'file',     path: '/student/reports',          keywords: 'تقرير تقارير تسليم ملفات رفع reports upload' },
     { id: 'p-notes',  title: 'ملاحظات المشرف',      icon: 'message',  path: '/student/supervisor-notes', keywords: 'ملاحظات مشرف notes' },
+    { id: 'p-grade',  title: 'علامتي النهائية',     icon: 'grade',    path: '/student/final-grade',      keywords: 'علامة نتيجة ناجح راسب grade result' },
     { id: 'p-acc',    title: 'حسابي والإشعارات',    icon: 'user',     path: '/student/account',          keywords: 'حساب ملف شخصي كلمة المرور اشعارات account profile' },
   ],
   supervisor: [
@@ -60,6 +63,28 @@ const PAGES: Record<AuthRole, Omit<Cmd, 'group'>[]> = {
     { id: 'p-notes',  title: 'ملاحظاتي',            icon: 'message',  path: '/supervisor/notes',         keywords: 'ملاحظات notes' },
     { id: 'p-prof',   title: 'ملفي الشخصي',         icon: 'user',     path: '/supervisor/profile',       keywords: 'حساب كلمة المرور profile' },
   ],
+  committee: [
+    { id: 'p-dash',   title: 'نظرة عامة',          icon: 'home',     path: '/committee/dashboard',      keywords: 'الرئيسية لوحة dashboard' },
+    { id: 'p-ideas',  title: 'مراجعة الأفكار',      icon: 'bulb',     path: '/committee/ideas',          keywords: 'افكار تصويت اعتماد رفض ideas vote' },
+    { id: 'p-eval',   title: 'تقييم العروض',        icon: 'grade',    path: '/committee/evaluations',    keywords: 'علامات تقييم نهائية evaluations grades' },
+    { id: 'p-dl',     title: 'مراحل التسليم',       icon: 'calendar', path: '/committee/deadlines',      keywords: 'مواعيد تسليم علامة deadlines' },
+    { id: 'p-prof',   title: 'ملفي الشخصي',         icon: 'user',     path: '/committee/profile',        keywords: 'حساب كلمة المرور profile' },
+  ],
+  admin: [
+    { id: 'p-dash',   title: 'نظرة عامة',          icon: 'home',     path: '/admin/dashboard',          keywords: 'الرئيسية لوحة dashboard' },
+    { id: 'p-sup',    title: 'المشرفون',            icon: 'users',    path: '/admin/supervisors',        keywords: 'مشرف تسجيل قبول رفض supervisors' },
+    { id: 'p-stu',    title: 'الطلاب',              icon: 'users',    path: '/admin/students',           keywords: 'طالب حسابات students' },
+    { id: 'p-com',    title: 'أعضاء اللجنة',        icon: 'shield',   path: '/admin/committee',          keywords: 'لجنة رئيس عضو committee' },
+    { id: 'p-terms',  title: 'الفصول الدراسية',     icon: 'calendar', path: '/admin/terms',              keywords: 'فصل سنة دراسية terms' },
+    { id: 'p-prof',   title: 'ملفي الشخصي',         icon: 'user',     path: '/admin/profile',            keywords: 'حساب كلمة المرور profile' },
+  ],
+}
+
+const PLACEHOLDER: Record<AuthRole, string> = {
+  student:    'ابحث عن صفحة، فكرة، فريق، مهمة…',
+  supervisor: 'ابحث عن صفحة، فريق، ملاحظة، تسليم…',
+  committee:  'ابحث عن صفحة، فكرة، فريق، موعد…',
+  admin:      'ابحث عن صفحة، مشرف، طالب…',
 }
 
 const RECENT_KEY = (role: AuthRole) => `capstone-palette-recent-${role}`
@@ -99,6 +124,35 @@ async function loadData(role: AuthRole): Promise<Cmd[]> {
       id: `note-${n.id}`, group: 'الملاحظات', icon: 'message', title: n.title,
       subtitle: `${n.priority_label} · ${n.status_label}`, keywords: n.body,
       path: `/student/supervisor-notes/${n.id}`,
+    }))
+  } else if (role === 'committee') {
+    const [ideas, evaluations, deadlines] = await Promise.all([
+      settle(committeeApi.ideas()), settle(committeeApi.evaluations()), settle(committeeApi.deadlines()),
+    ])
+    deadlines?.deadlines.forEach(d => out.push({
+      id: `dl-${d.id}`, group: 'المواعيد', icon: 'calendar', title: d.title,
+      subtitle: `${formatDate(parseDate(d.due_at))} · ${d.max_score} علامة`, keywords: 'تسليم موعد', path: '/committee/deadlines',
+    }))
+    ideas?.ideas.forEach(i => out.push({
+      id: `idea-${i.id}`, group: 'الأفكار', icon: 'bulb', title: i.title,
+      subtitle: `${i.code} · ${i.status_label}`, keywords: `${i.field} ${i.proposed_by ?? ''} ${i.supervisor ?? ''}`,
+      badge: i.status === 'pending' && !i.my_vote ? 'تنتظر صوتك' : undefined, path: `/committee/ideas/${i.id}`,
+    }))
+    evaluations?.teams.forEach(t => out.push({
+      id: `team-${t.id}`, group: 'الفرق', icon: 'users', title: t.name,
+      subtitle: t.is_finalized ? 'العلامات معتمدة' : `قيّمتَ ${t.evaluated_by_me} من ${t.members}`,
+      keywords: `تقييم ${t.supervisor ?? ''}`, path: `/committee/evaluations/${t.id}`,
+    }))
+  } else if (role === 'admin') {
+    const [supervisors, students] = await Promise.all([settle(adminApi.supervisors()), settle(adminApi.students())])
+    supervisors?.supervisors.forEach(s => out.push({
+      id: `sup-${s.id}`, group: 'المشرفون', icon: 'user', title: s.name,
+      subtitle: `${s.department} · ${s.registration_status_label}`, keywords: `${s.email} ${s.employee_number}`,
+      badge: s.registration_status === 'pending' ? 'طلب معلّق' : undefined, path: `/admin/supervisors?id=${s.id}`,
+    }))
+    students?.students.forEach(s => out.push({
+      id: `stu-${s.id}`, group: 'الطلاب', icon: 'user', title: s.name,
+      subtitle: `${s.university_number} · ${s.major}`, keywords: s.email, path: `/admin/students?id=${s.id}`,
     }))
   } else {
     const [teams, notes, subs] = await Promise.all([
@@ -264,7 +318,7 @@ export function CommandPalette({ role, onLogout }: { role: AuthRole; onLogout: (
             ref={inputRef}
             value={q}
             onChange={e => setQ(e.target.value)}
-            placeholder={role === 'student' ? 'ابحث عن صفحة، فكرة، فريق، مهمة…' : 'ابحث عن صفحة، فريق، ملاحظة، تسليم…'}
+            placeholder={PLACEHOLDER[role]}
             aria-label="بحث"
             aria-controls="cp-list"
             aria-activedescendant={results[active] ? `cp-${results[active].id}` : undefined}

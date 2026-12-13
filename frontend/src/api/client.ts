@@ -28,18 +28,19 @@ export function toFieldErrors(
 }
 
 // الـ tokens يُحفظون في الذاكرة فقط (localStorage منفصل في AuthContext).
-// نحتفظ بـ token منفصل لكل من الطالب والمشرف لتجنب تعارض الـ contexts
-export type AuthRole = 'student' | 'supervisor'
+// نحتفظ بـ token منفصل لكل دور لتجنب تعارض الـ contexts
+export type AuthRole = 'student' | 'supervisor' | 'committee' | 'admin'
 
-const tokens: Record<AuthRole, string | null> = { student: null, supervisor: null }
+const tokens: Record<AuthRole, string | null> = { student: null, supervisor: null, committee: null, admin: null }
 
 export function setAuthToken(token: string | null, role: AuthRole = 'student'): void {
   tokens[role] = token
 }
 
-/** الدور يُستنتج من مسار الـ API نفسه (/supervisor/... أو /student/...)، وليس من صفحة المتصفح. */
+/** الدور يُستنتج من مسار الـ API نفسه (/supervisor/...، /committee/... إلخ)، وليس من صفحة المتصفح. */
 function roleFromPath(path: string): AuthRole {
-  return path.startsWith('/supervisor') ? 'supervisor' : 'student'
+  const first = path.split('/')[1]
+  return first in tokens ? (first as AuthRole) : 'student'
 }
 
 /** حدث يُطلق عند رفض الخادم لـ token مُرسَل (401): الـ context المعني يُنهي الجلسة. */

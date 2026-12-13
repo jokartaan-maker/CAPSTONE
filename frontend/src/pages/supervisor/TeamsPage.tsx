@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { Link } from 'react-router-dom'
+import { Link, useSearchParams } from 'react-router-dom'
 import './TeamsPage.css'
 import { supTeamsApi } from '../../api/supervisor/teams'
 import { ApiError } from '../../api/client'
@@ -20,12 +20,16 @@ function StatusBadge({ status, label }: { status: string; label: string }) {
 
 export function SupervisorTeamsPage() {
   const { dialog, confirm } = useConfirm()
+  const [params] = useSearchParams()   // ?status= من لوحة المشرف
   const [teams,   setTeams]   = useState<SupTeam[]>([])
   const [summary, setSummary] = useState({ total:0, forming:0, active:0, rejected:0, max_teams:5 })
   const [loading, setLoading] = useState(true)
   const [error,   setError]   = useState('')
   const [,     setMsg]     = useToastMessage()
-  const [filter,  setFilter]  = useState('all')
+  const [filter,  setFilter]  = useState(() => {
+    const s = params.get('status')
+    return s && ['forming', 'active', 'rejected'].includes(s) ? s : 'all'
+  })
   const [search,  setSearch]  = useState('')
 
   const load = async (s = filter, q = search) => {

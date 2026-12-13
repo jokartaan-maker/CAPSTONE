@@ -48,7 +48,7 @@ export function SupervisorTeamDetailPage() {
   }
 
   const handleReject = async () => {
-    if (!team || !rejectReason.trim()) return
+    if (!team || rejectReason.trim().length < 10) return
     setRejecting(true)
     try { await supTeamsApi.reject(team.id, rejectReason.trim()); setMsg('تم رفض الفريق.'); setShowReject(false); void loadTeam() }
     catch (err) { setError(err instanceof ApiError ? err.message : 'خطأ') }
@@ -110,11 +110,11 @@ export function SupervisorTeamDetailPage() {
                     <div className="field">
                       <label className="field-label">سبب الرفض <span className="req">*</span></label>
                       <textarea className="control no-icon" rows={3}
-                        placeholder="اكتب سبباً واضحاً..."
+                        placeholder="اكتب سبباً واضحاً (10 أحرف على الأقل)..."
                         value={rejectReason} onChange={e => setRejectReason(e.target.value)} />
                     </div>
                     <div style={{ display:'flex', gap:8 }}>
-                      <Button loading={rejecting} disabled={!rejectReason.trim()} onClick={handleReject}>تأكيد الرفض</Button>
+                      <Button loading={rejecting} disabled={rejectReason.trim().length < 10} onClick={handleReject}>تأكيد الرفض</Button>
                       <Button variant="ghost" onClick={() => setShowReject(false)}>إلغاء</Button>
                     </div>
                   </div>

@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { Link, useParams, useNavigate } from 'react-router-dom'
 import './SupervisorNotesPage.css'
 import { notesApi } from '../../api/notes'
+import { teamsApi } from '../../api/teams'
 import { ApiError } from '../../api/client'
 import type { SupervisorNote, NoteReply } from '../../types/api'
 import { HeaderBrand } from '../../components/ui/HeaderBrand'
@@ -44,6 +45,16 @@ function NoteDetail({ id }: { id: number }) {
   const [sending,  setSending]  = useState(false)
   const [,      setMsg]      = useToastMessage()
   const [resolving,setResolving]= useState(false)
+  /* تعليم الملاحظة كمُعالَجة متاح لقائد الفريق فقط (الخادم يرد 403 لغيره) */
+  const [isLeader, setIsLeader] = useState(false)
+
+  useEffect(() => {
+    let active = true
+    teamsApi.myTeam()
+      .then(r => { if (active) setIsLeader(r.team?.is_leader ?? false) })
+      .catch(() => null)
+    return () => { active = false }
+  }, [])
 
   const load = async () => {
     setLoading(true)
@@ -158,8 +169,8 @@ function NoteDetail({ id }: { id: number }) {
               <div className="sn-replies">
                 <div className="sn-replies-title">المحادثة ({note.replies!.length})</div>
                 {note.replies!.map((r: NoteReply) => (
-                  <div key={r.id} className={`sn-reply ${r.author_type === 'supervisor' ? 'sn-reply-sup' : 'sn-reply-stu'}`}>
-                    <div className="sn-reply-author">{r.author}</div>
+                  <div key={r.id} className={`sn-reply ${r.author.type === 'supervisor' ? 'sn-reply-sup' : 'sn-reply-stu'}`}>
+                    <div className="sn-reply-author">{r.is_mine ? 'أنت' : r.author.name ?? r.author.label}</div>
                     <div className="sn-reply-body">{r.body}</div>
                     <div className="sn-reply-time">
                       {formatDayMonthTime(r.created_at)}
@@ -184,9 +195,11 @@ function NoteDetail({ id }: { id: number }) {
                   <Button loading={sending} disabled={!reply.trim()} onClick={handleReply}>
                     إرسال الرد
                   </Button>
-                  <Button variant="ghost" loading={resolving} onClick={handleResolve}>
-                    تعليم كمُعالَجة
-                  </Button>
+                  {isLeader && (
+                    <Button variant="ghost" loading={resolving} onClick={handleResolve}>
+                      تعليم كمُعالَجة
+                    </Button>
+                  )}
                 </div>
               </div>
             )}

@@ -20,7 +20,7 @@ export const supSubmissionsApi = {
   show: (id: number) =>
     request<SupSubmissionDetailResponse>(`${BASE}/submissions/${id}`),
 
-  grade: (id: number, grade: number, feedback?: string) =>
+  grade: (id: number, grade: number, feedback: string) =>
     request<SupSubmissionActionResponse>(`${BASE}/submissions/${id}/grade`, {
       method: 'POST', body: { grade, feedback },
     }),

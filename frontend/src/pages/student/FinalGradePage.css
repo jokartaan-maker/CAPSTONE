@@ -1,0 +1,16 @@
+.fg-row + .fg-row { margin-top: 18px; }
+.fg-row-head {
+  display: flex; justify-content: space-between; gap: 12px; margin-bottom: 7px;
+  font-size: var(--fs-sm); color: var(--fg-2);
+}
+.fg-row-head small { color: var(--fg-4); font-size: var(--fs-xs); }
+.fg-row-head strong { color: var(--fg-1); white-space: nowrap; }
+.fg-row .st-cell-sub { margin-top: 6px; }
+.fg-feedback { white-space: pre-wrap; overflow-wrap: anywhere; }
+
+.fg-total { display: flex; flex-direction: column; align-items: center; gap: 8px; padding-block: 28px; text-align: center; }
+.fg-total-label { font-size: var(--fs-sm); font-weight: 600; color: var(--fg-3); }
+.fg-total-value { font-size: 56px; font-weight: 800; line-height: 1.1; }
+.fg-total-value.ok { color: var(--success-fg); }
+.fg-total-value.no { color: var(--danger-fg); }
+.fg-total-date { margin-top: 6px; font-size: var(--fs-xs); color: var(--fg-4); }
