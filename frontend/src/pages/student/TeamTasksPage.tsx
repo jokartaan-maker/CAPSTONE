@@ -6,10 +6,10 @@ import { teamsApi } from '../../api/teams'
 import { ApiError, toFieldErrors } from '../../api/client'
 import type { Task, TaskSummary, TaskStatus, TaskPriority, StoreTaskPayload, UpdateTaskPayload, MyTeamMember } from '../../types/api'
 import { HeaderBrand } from '../../components/ui/HeaderBrand'
-import { usePageLoader } from '../../hooks/usePageLoader'
 import { Alert } from '../../components/ui/Alert'
 import { Button } from '../../components/ui/Button'
 import { CustomSelect } from '../../components/ui/controls'
+import { FilterSelect } from '../../components/ui/Dropdown'
 import { useToastMessage } from '../../components/ui/Toast'
 import { useConfirm } from '../../components/ui/ConfirmDialog'
 
@@ -262,7 +262,6 @@ function TaskFormModal({ task, members, onClose, onSaved }: {
 }
 
 export function TeamTasksPage() {
-  const pageLoading = usePageLoader(350)
   const { dialog, confirm } = useConfirm()
   const [tasks,    setTasks]   = useState<Task[]>([])
   const [summary,  setSummary] = useState<TaskSummary | null>(null)
@@ -275,10 +274,12 @@ export function TeamTasksPage() {
   const [isLeader, setIsLeader] = useState(false)
   const [members,  setMembers] = useState<MyTeamMember[]>([])
 
-  const load = async () => {
+  const [assignee, setAssignee] = useState('')
+
+  const load = async (a = assignee) => {
     setLoading(true); setError('')
     try {
-      const [res, teamRes] = await Promise.all([tasksApi.index(), teamsApi.myTeam()])
+      const [res, teamRes] = await Promise.all([tasksApi.index({ assignee: a || undefined }), teamsApi.myTeam()])
       setTasks(res.tasks)
       setSummary(res.summary)
       setIsLeader(teamRes.team?.is_leader ?? false)
@@ -341,7 +342,7 @@ export function TeamTasksPage() {
 
   const perms: TaskPerms = { isLeader }
 
-  const isLoading = loading || pageLoading
+  const isLoading = loading
   const filtered  = filter === 'all' ? tasks : tasks.filter(t => t.status === filter)
 
   return (
@@ -403,12 +404,16 @@ export function TeamTasksPage() {
                 </button>
               ))}
             </div>
+            <div className="filter-row">
+            <FilterSelect label="المسؤول" value={assignee} onChange={v => { setAssignee(v); void load(v) }}
+              options={[{ value: 'me', label: 'أنا' }, { value: 'none', label: 'بلا مسؤول' }, ...members.map(m => ({ value: String(m.id), label: m.name }))]} />
             {isLeader && <button className="btn btn-primary" onClick={() => setShowAdd(true)}>
               <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
                 <line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/>
               </svg>
               إضافة مهمة
             </button>}
+            </div>
           </div>
 
           {isLoading ? (
@@ -427,11 +432,11 @@ export function TeamTasksPage() {
             </div>
           ) : filtered.length === 0 ? (
             <EmptyState card art="tasks"
-              title={filter === 'all' ? 'لا توجد مهام بعد' : 'لا توجد مهام بهذه الحالة'}
-              text={filter === 'all'
+              title={assignee ? 'لا توجد مهام مطابقة' : filter === 'all' ? 'لا توجد مهام بعد' : 'لا توجد مهام بهذه الحالة'}
+              text={assignee ? 'اختر مسؤولاً آخر.' : filter === 'all'
                 ? (isLeader ? 'قسّم المشروع إلى مهام صغيرة وأسندها لأعضاء الفريق.' : 'عندما يضيف القائد أو المشرف مهاماً ستظهر هنا.')
                 : 'جرّب تبويباً آخر.'}
-              action={filter === 'all' && isLeader
+              action={assignee ? { label: 'عرض كل المهام', onClick: () => { setAssignee(''); setFilter('all'); void load('') } } : filter === 'all' && isLeader
                 ? { label: 'إضافة أول مهمة', onClick: () => setShowAdd(true) }
                 : filter !== 'all' ? { label: 'عرض كل المهام', onClick: () => setFilter('all') } : undefined} />
           ) : filter !== 'all' ? (

@@ -56,7 +56,7 @@ function TermForm({ term, semesters, onClose, onSaved }: {
         <Input id="tm-year" label="السنة الدراسية" required dir="ltr" placeholder="2026-2027" maxLength={9} value={form.academic_year}
           onChange={e => set({ academic_year: e.target.value })} error={errors.academic_year} />
         <Select id="tm-sem" label="الفصل" required placeholder="اختر الفصل" options={semesters} value={form.semester}
-          onChange={e => set({ semester: e.target.value })} error={errors.semester} />
+          onChange={v => set({ semester: v })} error={errors.semester} />
         <DateField label="تاريخ البداية" required clearable={false} value={form.start_date} onChange={start_date => set({ start_date })} error={errors.start_date} />
         <DateField label="تاريخ النهاية" required clearable={false} min={form.start_date || undefined} value={form.end_date} onChange={end_date => set({ end_date })} error={errors.end_date} />
       </div>

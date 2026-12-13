@@ -17,17 +17,14 @@
         }
         document.documentElement.setAttribute('data-theme', t)
         var m = document.querySelector('meta[name="theme-color"]')
-        if (m) m.setAttribute('content', t === 'dark' ? '#060d17' : '#f0f2f5')
+        if (m) m.setAttribute('content', t === 'dark' ? '#131519' : '#f0f2f5')
       })()
     </script>
 
-    <!-- Fonts: Inter (Latin + digits) paired with Noto Kufi Arabic (Arabic) -->
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-      rel="stylesheet"
-      href="https://fonts.googleapis.com/css2?family=Inter:wght@400..700&family=Noto+Kufi+Arabic:wght@300..700&display=swap"
-    />
+    <!-- Font: IBM Plex Sans Arabic — one family for Arabic, Latin and digits (self-hosted in public/fonts) -->
+    <link rel="preload" href="/fonts/plex-arabic-arabic-400.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/fonts/plex-arabic-arabic-600.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="stylesheet" href="/fonts/plex.css" />
 
     <style>
       /* ── App Boot Splash (mirrors the React <Spinner variant="page">) ── */
@@ -42,14 +39,14 @@
           radial-gradient(60% 50% at 85% 0%, var(--bs-glow) 0%, transparent 70%),
           radial-gradient(50% 45% at 10% 100%, rgba(124,92,246,.10) 0%, transparent 70%),
           var(--bs-bg);
-        font-family: 'Inter', 'Noto Kufi Arabic', 'Segoe UI', Tahoma, sans-serif;
+        font-family: 'IBM Plex Sans Arabic', 'Segoe UI', Tahoma, sans-serif;
         transition: opacity .45s ease, visibility .45s ease, transform .45s ease;
       }
       html[data-theme='dark'] #boot-splash {
-        --bs-bg: #060d17; --bs-fg: #e9eff7; --bs-fg2: #c1cddb; --bs-fg4: #6b7f95;
-        --bs-track: #1b2a3f; --bs-line: #1c2a3d; --bs-accent: #6aa5f5; --bs-glow: rgba(110,165,240,.16);
+        --bs-bg: #131519; --bs-fg: #e8eaed; --bs-fg2: #c4c9d0; --bs-fg4: #858d98;
+        --bs-track: #2f343b; --bs-line: #2b2f36; --bs-accent: #7ba6d6; --bs-glow: rgba(150,185,225,.08);
         --bs-dot: rgba(170,200,240,.10);
-        --mark-a: #5b9cf2; --mark-b: #1c3f8f; --mark-accent: #6ee4a8;
+        --mark-a: #5685bd; --mark-b: #24405f; --mark-accent: #86d3a9;
       }
       #boot-splash.hidden { opacity: 0; visibility: hidden; pointer-events: none; transform: scale(1.03); }
       #boot-splash::before {

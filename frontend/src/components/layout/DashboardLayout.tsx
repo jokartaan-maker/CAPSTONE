@@ -3,34 +3,37 @@ import { useAuth } from '../../context/AuthContext'
 import { CapstoneLogotype } from '../../components/ui/CapstoneLogotype'
 import { NotificationsProvider } from '../../context/NotificationsContext'
 import { CommandPalette } from '../ui/CommandPalette'
+import { AppShell } from './AppShell'
+import { UserMenu } from './UserMenu'
+import { Icon, type IconName } from '../ui/icons'
 import './DashboardLayout.css'
 
-const NAV_SECTIONS = [
+const NAV_SECTIONS: { title: string | null; links: { to: string; end?: boolean; icon: IconName; label: string }[] }[] = [
   {
     title: null,
     links: [
-      { to: '/student/dashboard', end: true, label: 'نظرة عامة' },
-      { to: '/student/calendar',             label: 'التقويم والمواعيد' },
+      { to: '/student/dashboard', icon: 'home', end: true, label: 'نظرة عامة' },
+      { to: '/student/calendar', icon: 'calendar',             label: 'التقويم والمواعيد' },
     ],
   },
   {
     title: 'المشروع',
     links: [
-      { to: '/student/ideas',            label: 'بنك الأفكار'      },
-      { to: '/student/my-ideas',         label: 'أفكاري'            },
-      { to: '/student/teams/explore',    label: 'استكشاف الفرق'     },
-      { to: '/student/my-team',          label: 'فريقي'             },
-      { to: '/student/join-requests',    label: 'طلبات الانضمام'    },
-      { to: '/student/team/tasks',       label: 'مهام الفريق'       },
-      { to: '/student/reports',          label: 'التقارير والملفات' },
-      { to: '/student/supervisor-notes', label: 'ملاحظات المشرف'    },
-      { to: '/student/final-grade',      label: 'علامتي النهائية'   },
+      { to: '/student/ideas', icon: 'bulb',            label: 'بنك الأفكار'      },
+      { to: '/student/my-ideas', icon: 'sparkle',         label: 'أفكاري'            },
+      { to: '/student/teams/explore', icon: 'compass',    label: 'استكشاف الفرق'     },
+      { to: '/student/my-team', icon: 'users',          label: 'فريقي'             },
+      { to: '/student/join-requests', icon: 'inbox',    label: 'طلبات الانضمام'    },
+      { to: '/student/team/tasks', icon: 'task',       label: 'مهام الفريق'       },
+      { to: '/student/reports', icon: 'file',          label: 'التقارير والملفات' },
+      { to: '/student/supervisor-notes', icon: 'message', label: 'ملاحظات المشرف'    },
+      { to: '/student/final-grade', icon: 'grade',      label: 'علامتي النهائية'   },
     ],
   },
   {
     title: 'الحساب',
     links: [
-      { to: '/student/account', label: 'حسابي والإشعارات' },
+      { to: '/student/account', icon: 'user', label: 'حسابي والإشعارات' },
     ],
   },
 ]
@@ -44,14 +47,10 @@ export function DashboardLayout() {
     navigate('/student/login', { replace: true })
   }
 
-  const initials = student?.name
-    ? student.name.split(' ').slice(0, 2).map(w => w[0]).join('').toUpperCase()
-    : '؟'
-
   return (
     <NotificationsProvider role="student">
     <CommandPalette role="student" onLogout={handleLogout} />
-    <div className="ds-shell">
+    <AppShell className="ds-shell">
 
       {/* ════════ SIDEBAR ════════ */}
       <aside className="ds-sidebar">
@@ -72,40 +71,20 @@ export function DashboardLayout() {
                 <NavLink
                   key={link.to}
                   to={link.to}
-                  end={'end' in link ? link.end : false}
+                  end={link.end}
                   className={({ isActive }) =>
                     'ds-nav-link' + (isActive ? ' active' : '')
                   }
                 >
-                  <span>{link.label}</span>
+                  <Icon name={link.icon} size={18} strokeWidth={1.8} /><span>{link.label}</span>
                 </NavLink>
               ))}
             </div>
           ))}
         </nav>
 
-        {/* User footer */}
-        <div className="ds-user">
-          <div className="ds-user-avatar">{initials}</div>
-          <div className="ds-user-info">
-            <span className="ds-user-name">{student?.name ?? '—'}</span>
-            <span className="ds-user-role">طالب</span>
-          </div>
-          <button
-            className="ds-logout-btn"
-            onClick={handleLogout}
-            title="تسجيل الخروج"
-            aria-label="تسجيل الخروج"
-          >
-            <svg width="15" height="15" viewBox="0 0 24 24" fill="none"
-              stroke="currentColor" strokeWidth="2.2"
-              strokeLinecap="round" strokeLinejoin="round">
-              <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
-              <polyline points="16 17 21 12 16 7" />
-              <line x1="21" y1="12" x2="9" y2="12" />
-            </svg>
-          </button>
-        </div>
+        <UserMenu name={student?.name} email={student?.email} roleLabel="طالب"
+          profileTo="/student/account" profileLabel="حسابي والإشعارات" onLogout={handleLogout} />
 
       </aside>
 
@@ -114,7 +93,7 @@ export function DashboardLayout() {
         <Outlet />
       </div>
 
-    </div>
+    </AppShell>
     </NotificationsProvider>
   )
 }

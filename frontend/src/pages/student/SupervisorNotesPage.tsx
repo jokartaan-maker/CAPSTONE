@@ -6,7 +6,6 @@ import { teamsApi } from '../../api/teams'
 import { ApiError } from '../../api/client'
 import type { SupervisorNote, NoteReply } from '../../types/api'
 import { HeaderBrand } from '../../components/ui/HeaderBrand'
-import { usePageLoader } from '../../hooks/usePageLoader'
 import { Alert } from '../../components/ui/Alert'
 import { Button } from '../../components/ui/Button'
 import { useToastMessage } from '../../components/ui/Toast'
@@ -267,7 +266,6 @@ function NoteCard({ note }: { note: SupervisorNote }) {
 ════════════════════════════════════════ */
 export function SupervisorNotesPage() {
   const { id } = useParams<{ id?: string }>()
-  const pageLoading = usePageLoader(350)
   const [notes,   setNotes]   = useState<SupervisorNote[]>([])
   const [summary, setSummary] = useState({ open:0, urgent_open:0, resolved:0 })
   const [loading, setLoading] = useState(true)
@@ -289,7 +287,7 @@ export function SupervisorNotesPage() {
     })()
   }, [id, filter])
 
-  const isLoading = (loading || pageLoading) && !id
+  const isLoading = loading && !id
 
   return (
     <div className="db-wrap">

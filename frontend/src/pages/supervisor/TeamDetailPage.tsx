@@ -134,6 +134,14 @@ export function SupervisorTeamDetailPage() {
                       <div className="sup-idea-code">{team.idea.code} · {team.idea.field}</div>
                       <div className="sup-idea-title">{team.idea.title}</div>
                       {team.idea.description && <p className="sup-idea-desc">{team.idea.description}</p>}
+                      {team.idea.problem && <>
+                        <div className="sup-idea-label">المشكلة التي يحلها</div>
+                        <p className="sup-idea-desc">{team.idea.problem}</p>
+                      </>}
+                      {team.idea.features.length > 0 && <>
+                        <div className="sup-idea-label">الميزات</div>
+                        <ul className="sup-idea-desc sup-idea-list">{team.idea.features.map(f => <li key={f}>{f}</li>)}</ul>
+                      </>}
                       {team.idea.tech_stack.length > 0 && (
                         <div className="idd-tech-wrap" style={{ marginTop:10 }}>
                           {team.idea.tech_stack.map(t => <span key={t} className="idd-tech-badge">{t}</span>)}
@@ -214,7 +222,18 @@ export function SupervisorTeamDetailPage() {
                           </div>
                           <div>
                             <div className="db-member-name">{m.name}</div>
-                            <div className="db-member-role">{m.major ?? '—'} · {m.role_label}</div>
+                            <div className="db-member-role">{m.major ?? '—'}{m.study_year ? ` · السنة ${m.study_year}` : ''} · {m.role_label}</div>
+                          </div>
+                        </div>
+                      ))}
+                      {team.external_members.map(m => (
+                        <div key={`ext-${m.id}`} className="sup-member-row">
+                          <div className="db-member-avatar mt-member-avatar-external">
+                            {m.name.split(' ').slice(0,2).map(w=>w[0]).join('').toUpperCase()}
+                          </div>
+                          <div style={{ minWidth:0 }}>
+                            <div className="db-member-name">{m.name}<span className="mt-external-badge">{m.label}</span></div>
+                            <div className="db-member-role" style={{ overflowWrap:'anywhere' }}>{m.email}</div>
                           </div>
                         </div>
                       ))}

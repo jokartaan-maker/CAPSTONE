@@ -1,0 +1,18 @@
+/* قائمة الاختيار: الشكل من .cselect-* في index.css، وهنا ما يخص رسمها في body */
+.dd { position: relative; min-width: 0; }
+.dd .cselect-btn > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+/* فلاتر أشرطة الأدوات خارج بوابتي اللجنة والإدارة */
+.filter-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.filter-row .st-filter { width: auto; min-width: 140px; max-width: 240px; }
+
+.cselect-menu.dd-menu { position: fixed; right: auto; z-index: 1000; max-height: 288px; }
+.dd-menu .cselect-item { flex-shrink: 0; }
+.dd-menu .cselect-item.is-focus { background: var(--surface-3); }
+.dd-menu .cselect-item.active.is-focus { background: var(--info-bg); box-shadow: inset 0 0 0 1.5px var(--info-line); }
+.dd-empty { padding: 10px 12px; font-size: var(--fs-sm); color: var(--fg-3); }
+.dd-check { margin-inline-start: auto; color: var(--brand-fg); flex-shrink: 0; }
+
+/* الوقت: الساعة ثم الدقائق من اليسار لليمين كما يُكتب 11:59 */
+.tf-row { display: flex; align-items: center; gap: 8px; direction: ltr; }
+.tf-row .dd { flex: 1; }
+.tf-row > span { font-weight: 700; color: var(--fg-3); }

@@ -18,6 +18,7 @@
 .st-toolbar { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 14px; }
 .st-search { flex: 1; min-width: 220px; }
 .st-toolbar .st-filter { width: auto; min-width: 140px; max-width: 220px; }
+.st-head-actions .st-filter { width: auto; max-width: 100%; }
 
 /* ── Table ── */
 .st-table-wrap { overflow-x: auto; }
@@ -125,4 +126,5 @@ a.st-item:hover { text-decoration: none; border-color: var(--brand-fg); box-shad
 .st-eval-others strong { color: var(--fg-1); }
 
 @media (max-width: 1000px) { .st-grid-2 { grid-template-columns: 1fr; } }
+@media (max-width: 540px)  { .st-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (max-width: 640px)  { .st-form-2, .st-criteria { grid-template-columns: 1fr; } }

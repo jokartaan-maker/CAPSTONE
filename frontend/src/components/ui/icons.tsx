@@ -24,6 +24,7 @@ const P = {
   alert:      <><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z" /><path d="M12 9v4M12 17h.01" /></>,
   chevronL:   <path d="m15 18-6-6 6-6" />,
   chevronR:   <path d="m9 18 6-6-6-6" />,
+  chevronsUD: <path d="m7 15 5 5 5-5M7 9l5-5 5 5" />,
   arrowL:     <path d="M19 12H5m7 7-7-7 7-7" />,
   corner:     <><path d="M9 10 4 15l5 5" /><path d="M20 4v7a4 4 0 0 1-4 4H4" /></>,
   moon:       <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9z" />,
@@ -31,6 +32,8 @@ const P = {
   shield:     <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />,
   grade:      <><path d="M12 15a7 7 0 1 0 0-14 7 7 0 0 0 0 14z" /><path d="M8.2 13.9 7 23l5-3 5 3-1.2-9.1" /></>,
   refresh:    <><path d="M21 12a9 9 0 0 1-15.5 6.2L3 16" /><path d="M3 12a9 9 0 0 1 15.5-6.2L21 8" /><path d="M21 3v5h-5M3 21v-5h5" /></>,
+  menu:       <path d="M4 6h16M4 12h16M4 18h16" />,
+  chart:      <path d="M4 20h16M7 16v-5M12 16V5M17 16V9" />,
   sparkle:    <path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z" />,
 } as const
 

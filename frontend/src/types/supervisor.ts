@@ -112,6 +112,8 @@ export interface SupTeam {
   status:       TeamStatus
   status_label: string
   members:      number
+  /** كم من الأعضاء غير مسجّل بالمنصة بعد */
+  external_members: number
   capacity:     number
   leader:       string | null
   idea:         { id: number; code: string; title: string; field: string }
@@ -182,6 +184,7 @@ export interface SupTeamDetail {
     description: string; problem: string; features: string[]; tech_stack: string[]
   }
   members:          SupTeamMember[]
+  external_members: { id: number; name: string; email: string; added_at: string | null; label: string }[]
   progress:         SupTeamProgress | null
   deadlines:        SupTeamDeadline[]
   notes:            { open: number; urgent_open: number; resolved: number } | null

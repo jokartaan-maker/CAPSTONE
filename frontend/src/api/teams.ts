@@ -12,10 +12,11 @@ import type {
 
 export const teamsApi = {
   /** GET /student/teams/explore */
-  explore: (params: { search?: string; field?: string } = {}) => {
+  explore: (params: { search?: string; field?: string; status?: string } = {}) => {
     const qs = new URLSearchParams()
     if (params.search) qs.set('search', params.search)
     if (params.field)  qs.set('field',  params.field)
+    if (params.status) qs.set('status', params.status)
     const q = qs.toString()
     return request<TeamsResponse>(`/student/teams/explore${q ? `?${q}` : ''}`)
   },
@@ -57,9 +58,10 @@ export const teamsApi = {
     request<MessageResponse>(`/student/team/external-members/${id}`, { method: 'DELETE' }),
 
   /** GET /student/students/available */
-  availableStudents: (params: { search?: string } = {}) => {
+  availableStudents: (params: { search?: string; major?: string } = {}) => {
     const qs = new URLSearchParams()
     if (params.search) qs.set('search', params.search)
+    if (params.major)  qs.set('major',  params.major)
     const q = qs.toString()
     return request<AvailableStudentsResponse>(`/student/students/available${q ? `?${q}` : ''}`)
   },

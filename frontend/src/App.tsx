@@ -6,6 +6,7 @@ import {
 import { DashboardLayout } from './components/layout/DashboardLayout'
 import { SupervisorLayout } from './components/layout/SupervisorLayout'
 import { StaffLayout } from './components/layout/StaffLayout'
+import { usePortalRole } from './components/auth/roles'
 import { PageProgress } from './components/ui/PageProgress'
 
 /* ── Student pages ── */
@@ -55,6 +56,7 @@ import { AdminSupervisorsPage } from './pages/admin/SupervisorsPage'
 import { AdminStudentsPage }    from './pages/admin/StudentsPage'
 import { AdminCommitteePage }   from './pages/admin/CommitteePage'
 import { AdminTermsPage }       from './pages/admin/TermsPage'
+import { AdminStatisticsPage }  from './pages/admin/StatisticsPage'
 
 /* ── Shared ── */
 import { NotFoundPage }     from './pages/NotFoundPage'
@@ -69,6 +71,7 @@ function SupervisorLink() {
 }
 
 export function App() {
+  usePortalRole()
   return (
     <>
       <PageProgress />
@@ -153,6 +156,7 @@ export function App() {
         <Route element={<ProtectedStaffRoute role="admin" />}>
           <Route element={<StaffLayout role="admin" />}>
             <Route path="/admin/dashboard"   element={<AdminDashboardPage />} />
+            <Route path="/admin/statistics"  element={<AdminStatisticsPage />} />
             <Route path="/admin/supervisors" element={<AdminSupervisorsPage />} />
             <Route path="/admin/supervisors/:id" element={<SupervisorLink />} />
             <Route path="/admin/students"    element={<AdminStudentsPage />} />

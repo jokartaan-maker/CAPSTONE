@@ -9,6 +9,8 @@ interface SkillsInputProps {
   error?: string
   id?: string
   icon?: string
+  placeholder?: string
+  hint?: string
 }
 
 export function SkillsInput({
@@ -19,6 +21,8 @@ export function SkillsInput({
   error,
   id = 'skills',
   icon,
+  placeholder = 'اكتب مهارة ثم اضغط Enter',
+  hint = 'اضغط Enter أو فاصلة لإضافة كل مهارة',
 }: SkillsInputProps) {
   const [draft, setDraft] = useState('')
   const full = value.length >= maxSkills
@@ -80,13 +84,13 @@ export function SkillsInput({
             onChange={e => setDraft(e.target.value)}
             onKeyDown={onKeyDown}
             onBlur={add}
-            placeholder={value.length === 0 ? 'اكتب مهارة ثم اضغط Enter' : ''}
+            placeholder={value.length === 0 ? placeholder : ''}
           />
         )}
       </div>
 
       {!error && (
-        <span className="field-hint">اضغط Enter أو فاصلة لإضافة كل مهارة</span>
+        <span className="field-hint">{hint}</span>
       )}
       <FieldError>{error}</FieldError>
     </div>

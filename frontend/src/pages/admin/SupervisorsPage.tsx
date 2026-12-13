@@ -93,8 +93,8 @@ function SupervisorForm({ supervisor: s, options, onClose, onSaved }: {
         <Input id="sv-email" label="البريد الإلكتروني" type="email" dir="ltr" required maxLength={100} value={form.email} onChange={e => set({ email: e.target.value })} error={errors.email} />
         <Input id="sv-emp" label="الرقم الوظيفي" dir="ltr" required maxLength={30} value={form.employee_number} onChange={e => set({ employee_number: e.target.value.toUpperCase() })} error={errors.employee_number} />
         <Input id="sv-phone" label="الهاتف" type="tel" dir="ltr" maxLength={20} value={form.phone} onChange={e => set({ phone: e.target.value })} error={errors.phone} />
-        <Select id="sv-title" label="اللقب العلمي" required options={options.academic_titles} value={form.academic_title} onChange={e => set({ academic_title: e.target.value })} error={errors.academic_title} />
-        <Select id="sv-dep" label="القسم" required options={options.departments.map(d => ({ value: d, label: d }))} value={form.department} onChange={e => set({ department: e.target.value })} error={errors.department} />
+        <Select id="sv-title" label="اللقب العلمي" required options={options.academic_titles} value={form.academic_title} onChange={v => set({ academic_title: v })} error={errors.academic_title} />
+        <Select id="sv-dep" label="القسم" required options={options.departments.map(d => ({ value: d, label: d }))} value={form.department} onChange={v => set({ department: v })} error={errors.department} />
         <Input id="sv-spec" label="التخصص" required maxLength={150} value={form.specialization} onChange={e => set({ specialization: e.target.value })} error={errors.specialization} />
         <Input id="sv-max" label="الحد الأقصى للفرق" type="number" required min={options.min_teams} max={options.max_teams}
           value={form.max_teams} onChange={e => set({ max_teams: Number(e.target.value) })} error={errors.max_teams} />

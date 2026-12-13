@@ -136,7 +136,7 @@
   font-size: var(--fs-xs);
   font-weight: 600;
   color: var(--fg-4);
-  letter-spacing: .5px;
+  
   text-transform: uppercase;
   margin-bottom: 12px;
 }
@@ -266,7 +266,7 @@
   font-weight: 600;
   color: var(--fg-4);
   text-transform: uppercase;
-  letter-spacing: .4px;
+  
 }
 .idd-meta-value {
   font-size: var(--fs-base);

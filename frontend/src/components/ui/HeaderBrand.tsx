@@ -3,6 +3,7 @@ import { CapstoneLogotype } from './CapstoneLogotype'
 import { ThemeToggle } from './ThemeToggle'
 import { NotificationBell } from './NotificationBell'
 import { SearchTrigger } from './CommandPalette'
+import { NavToggle } from '../layout/AppShell'
 import { useNotifications } from '../../context/NotificationsContext'
 import './ThemeToggle.css'
 
@@ -27,7 +28,8 @@ export function HeaderBrand({ height = 34 }: { height?: number }) {
   const home    = isAuth || !portal ? '/' : `/${pathname.split('/')[1]}/dashboard`
 
   return (
-    <div className="header-brand">
+    <div className={`header-brand${inApp ? ' header-brand--app' : ''}`}>
+      {inApp && <NavToggle />}
       {inApp && <SearchTrigger />}
       {inApp && <NotificationBell />}
       <ThemeToggle />

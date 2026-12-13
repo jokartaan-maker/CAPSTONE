@@ -150,6 +150,8 @@ export interface CmEvalTeam {
   name:                     string
   supervisor:               string | null
   members:                  number
+  /** أعضاء غير مسجّلين بالمنصة: يمنعون اعتماد العلامات */
+  external_members:         number
   supervisor_score:         number
   students_fully_evaluated: number
   evaluated_by_me:          number

@@ -110,7 +110,7 @@
   width: 3px;
   height: 15px;
   border-radius: 999px;
-  background: linear-gradient(180deg, #0e2d4f, #2a6aab);
+  background: var(--accent);
   flex-shrink: 0;
 }
 
@@ -130,7 +130,7 @@
 .acct-avatar {
   width: 54px; height: 54px;
   border-radius: 50%;
-  background: linear-gradient(135deg, var(--mark-b), var(--mark-a));
+  background: linear-gradient(145deg, var(--chrome-1), var(--chrome-3));
   color: #fff;
   display: grid; place-items: center;
   font-size: var(--fs-xl); font-weight: 700;
@@ -271,59 +271,7 @@
   font-weight: 600;
 }
 
-/* ── Security section ── */
-.acct-security {
-  margin-top: 22px;
-  padding-top: 6px;
-  border-top: 1px solid var(--line-soft);
-}
-.acct-verify-row {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  padding: 13px 0;
-  border-bottom: 1px solid var(--line-soft);
-}
-.acct-verify-row.col { flex-direction: column; align-items: stretch; gap: 10px; border-bottom: none; }
-.acct-verify-label { font-size: var(--fs-base); font-weight: 600; color: var(--fg-1); }
-.acct-verify-sub   { font-size: var(--fs-xs); color: var(--fg-3); margin-top: 3px; line-height: 1.6; }
-.acct-verify-badge {
-  font-size: var(--fs-2xs); font-weight: 600;
-  padding: 3px 11px; border-radius: 999px;
-  flex-shrink: 0;
-}
-.acct-verify-badge.ok  { background: var(--success-bg); color: var(--success-fg); border: 1px solid var(--success-line); }
-.acct-verify-badge.off { background: var(--surface-2); color: var(--fg-4); border: 1px solid var(--line); }
-
-.acct-session-item {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  padding: 12px 14px;
-  background: var(--surface-2);
-  border: 1px solid var(--line);
-  border-radius: 10px;
-}
-.acct-session-icon {
-  width: 36px; height: 36px;
-  background: var(--surface);
-  border: 1px solid var(--line);
-  border-radius: 8px;
-  display: grid; place-items: center;
-  flex-shrink: 0;
-  color: var(--brand-fg);
-}
-.acct-session-info { flex: 1; min-width: 0; }
-.acct-session-name { font-size: var(--fs-base); font-weight: 600; color: var(--fg-1); }
-.acct-session-meta { font-size: var(--fs-xs); color: var(--fg-3); margin-top: 2px; }
-.acct-session-badge {
-  font-size: var(--fs-2xs); font-weight: 600;
-  padding: 3px 10px; border-radius: 999px;
-  background: var(--success-bg); color: var(--success-fg);
-  border: 1px solid var(--success-line);
-  flex-shrink: 0;
-}
+.acct-pass-note { font-size: var(--fs-xs); color: var(--fg-3); line-height: 1.7; margin-top: 4px; }
 
 /* ══════════════════════════════════════
    NOTIFICATIONS
@@ -353,7 +301,7 @@
   cursor: pointer; font-family: var(--font);
   padding: 2px 0; transition: color .15s;
 }
-.notif-mark-all:hover:not(:disabled) { color: var(--fg-1); text-decoration: underline; }
+.notif-mark-all:hover:not(:disabled) { color: var(--accent); }
 .notif-mark-all:disabled { opacity: .4; cursor: default; }
 
 .notif-list { display: flex; flex-direction: column; }
@@ -415,81 +363,6 @@
   margin-top: 4px;
 }
 
-/* ── Prefs ── */
-.notif-pref-group { margin-bottom: 20px; }
-.notif-pref-group-title {
-  font-size: var(--fs-sm); font-weight: 700;
-  color: var(--brand-fg);
-  margin-bottom: 2px;
-  padding-bottom: 6px;
-  border-bottom: 1px solid var(--line-soft);
-}
-.notif-pref-row {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 14px;
-  padding: 11px 0;
-  border-bottom: 1px solid var(--line-soft);
-}
-.notif-pref-row:last-child { border-bottom: none; }
-.notif-pref-label { font-size: var(--fs-base); font-weight: 600; color: var(--fg-1); }
-.notif-pref-sub   { font-size: var(--fs-xs); color: var(--fg-3); margin-top: 3px; line-height: 1.6; }
-
-/* toggle switch */
-.notif-toggle {
-  position: relative;
-  width: 38px; height: 22px;
-  flex-shrink: 0;
-  cursor: pointer;
-}
-.notif-toggle input {
-  opacity: 0; width: 100%; height: 100%;
-  position: absolute; inset: 0; margin: 0; cursor: pointer;
-}
-.notif-toggle-track {
-  position: absolute; inset: 0;
-  background: var(--surface-5);
-  border-radius: 999px;
-  transition: background .2s;
-  pointer-events: none;
-}
-.notif-toggle-track::after {
-  content: '';
-  position: absolute;
-  width: 16px; height: 16px;
-  border-radius: 50%;
-  background: var(--surface);
-  top: 3px; right: 3px;
-  transition: transform .2s;
-  box-shadow: 0 1px 3px rgba(0,0,0,.22);
-}
-.notif-toggle input:checked + .notif-toggle-track { background: var(--primary); }
-.notif-toggle input:checked + .notif-toggle-track::after { transform: translateX(-16px); }
-.notif-toggle input:focus-visible + .notif-toggle-track { outline: 2px solid var(--primary-hover); outline-offset: 2px; }
-
-.notif-email-row {
-  padding: 11px 14px;
-  background: var(--surface-2);
-  border: 1px solid var(--line);
-  border-radius: 9px;
-  margin-bottom: 16px;
-}
-.notif-email-label { font-size: var(--fs-xs); color: var(--fg-4); margin-bottom: 3px; }
-.notif-email-val   { font-size: var(--fs-base); font-weight: 600; color: var(--fg-1); direction: ltr; text-align: right; }
-
-.notif-tz-row {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  font-size: var(--fs-sm);
-  color: var(--fg-3);
-  padding-top: 13px;
-  border-top: 1px solid var(--line-soft);
-}
-.notif-tz-val   { font-weight: 600; color: var(--fg-1); }
-.notif-save-wrap { margin-top: 18px; }
-
 /* ── Responsive ── */
 @media (max-width: 860px) {
   .account-grid  { grid-template-columns: 1fr; }
@@ -509,10 +382,18 @@
   font-size: var(--fs-xs);
   font-weight: 600;
   color: var(--fg-4);
-  letter-spacing: .3px;
+  
   text-transform: uppercase;
   margin-bottom: 7px;
 }
 .account-page-eyebrow svg { opacity: .6; flex-shrink: 0; }
 
 .notif-empty { padding: 28px 12px; text-align: center; font-size: var(--fs-xs); color: var(--fg-4); }
+
+/* ── ملاحظة داخل البطاقة ── */
+.fp-info-note {
+  display: flex; align-items: flex-start; gap: 8px; padding: 10px 12px;
+  background: var(--info-bg); border: 1px solid var(--info-line); border-radius: 9px;
+  font-size: var(--fs-xs); color: var(--brand-fg); line-height: 1.65;
+}
+.fp-info-note svg { flex-shrink: 0; margin-top: 3px; opacity: .6; }

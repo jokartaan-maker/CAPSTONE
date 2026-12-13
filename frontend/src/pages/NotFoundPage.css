@@ -160,7 +160,7 @@
   bottom: 20px;
   font-size: var(--fs-xs);
   color: rgba(180,210,240,.28);
-  letter-spacing: .3px;
+  
   z-index: 1;
   font-family: var(--font);
 }

@@ -6,9 +6,11 @@ import { joinRequestsApi } from '../../api/joinRequests'
 import { ApiError } from '../../api/client'
 import type { Team, StoreTeamPayload } from '../../types/api'
 import { ideasApi } from '../../api/ideas'
+import { authApi } from '../../api/auth'
+import { Modal } from '../../components/ui/Modal'
+import { FilterSelect } from '../../components/ui/Dropdown'
 import type { Idea } from '../../types/api'
 import { HeaderBrand } from '../../components/ui/HeaderBrand'
-import { usePageLoader } from '../../hooks/usePageLoader'
 import { Alert } from '../../components/ui/Alert'
 import { useToastMessage } from '../../components/ui/Toast'
 import { Button } from '../../components/ui/Button'
@@ -16,7 +18,7 @@ import { Button } from '../../components/ui/Button'
 import { EmptyState } from '../../components/ui/EmptyState'
 import { formatDayMonth } from '../../lib/format'
 /* ── Team card ── */
-function TeamCard({ team, onJoin }: { team: Team; onJoin: (id: number) => void }) {
+function TeamCard({ team, onJoin }: { team: Team; onJoin: (team: Team) => void }) {
   const pct = Math.round((team.members / team.capacity) * 100)
   const full = team.members >= team.capacity
 
@@ -60,7 +62,7 @@ function TeamCard({ team, onJoin }: { team: Team; onJoin: (id: number) => void }
           {formatDayMonth(team.created_at)}
         </span>
         {!full && (
-          <button className="btn btn-primary et-join-btn" onClick={() => onJoin(team.id)}>
+          <button className="btn btn-primary et-join-btn" onClick={() => onJoin(team)}>
             طلب الانضمام
           </button>
         )}
@@ -73,7 +75,7 @@ function TeamCard({ team, onJoin }: { team: Team; onJoin: (id: number) => void }
 function CreateTeamModal({ onClose, onCreated }: { onClose: () => void; onCreated: () => void }) {
   const [name,    setName]    = useState('')
   const [ideaId,  setIdeaId]  = useState<number | null>(null)
-  const [ideas,   setIdeas]   = useState<Idea[]>([])
+  const [ideas,   setIdeas]   = useState<Idea[] | null>(null)
   const [open,    setOpen]    = useState(false)
   const [submitting, setSubmitting] = useState(false)
   const [error,   setError]   = useState('')
@@ -81,7 +83,10 @@ function CreateTeamModal({ onClose, onCreated }: { onClose: () => void; onCreate
   const ref = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
-    void ideasApi.index().then(r => setIdeas(r.ideas))
+    // فريق واحد لكل فكرة: نعرض الأفكار غير المحجوزة فقط
+    ideasApi.index()
+      .then(r => setIdeas(r.ideas.filter(i => i.teams.length === 0)))
+      .catch(() => setError('تعذّر تحميل الأفكار، أغلق النافذة وحاول مرة أخرى'))
     const h = (e: KeyboardEvent) => { if (e.key === 'Escape') onClose() }
     window.addEventListener('keydown', h)
     return () => window.removeEventListener('keydown', h)
@@ -113,7 +118,7 @@ function CreateTeamModal({ onClose, onCreated }: { onClose: () => void; onCreate
     } finally { setSubmitting(false) }
   }
 
-  const selected = ideas.find(i => i.id === ideaId)
+  const selected = ideas?.find(i => i.id === ideaId)
 
   return (
     <div className="modal-overlay" onClick={onClose}>
@@ -156,7 +161,8 @@ function CreateTeamModal({ onClose, onCreated }: { onClose: () => void; onCreate
               </button>
               {open && (
                 <div className="et-idea-menu">
-                  {ideas.map(idea => (
+                  {ideas?.length === 0 && <div className="et-idea-none">كل الأفكار محجوزة حالياً، يمكنك اقتراح فكرة جديدة من بنك الأفكار.</div>}
+                  {ideas?.map(idea => (
                     <button key={idea.id} type="button"
                       className={`et-idea-item${ideaId===idea.id?' active':''}`}
                       onClick={() => { setIdeaId(idea.id); setOpen(false) }}>
@@ -179,42 +185,78 @@ function CreateTeamModal({ onClose, onCreated }: { onClose: () => void; onCreate
   )
 }
 
+/* ── طلب انضمام مع رسالة اختيارية للقائد ── */
+function JoinModal({ team, onClose, onSent }: { team: Team; onClose: () => void; onSent: (msg: string) => void }) {
+  const [message, setMessage] = useState('')
+  const [sending, setSending] = useState(false)
+  const [error,   setError]   = useState('')
+
+  const send = async () => {
+    setSending(true); setError('')
+    try {
+      const res = await joinRequestsApi.send(team.id, { message: message.trim() || undefined })
+      onSent(res.message)
+    } catch (err) {
+      setError(err instanceof ApiError ? err.message : 'تعذّر إرسال الطلب')
+      setSending(false)
+    }
+  }
+
+  return (
+    <Modal title={`الانضمام إلى «${team.name}»`} sub="يصل طلبك إلى قائد الفريق ليوافق عليه." width={460}
+      onClose={onClose} onSubmit={() => void send()}
+      footer={<>
+        <Button type="submit" loading={sending}>إرسال الطلب</Button>
+        <Button type="button" variant="ghost" onClick={onClose}>إلغاء</Button>
+      </>}>
+      {error && <Alert variant="error">{error}</Alert>}
+      <div className="field">
+        <label className="field-label" htmlFor="join-message">رسالة للقائد (اختياري)</label>
+        <textarea id="join-message" className="control no-icon" rows={4} maxLength={500}
+          placeholder="عرّف بنفسك ومهاراتك وبماذا ستساعد الفريق"
+          value={message} onChange={e => setMessage(e.target.value)} />
+        <span className="field-hint">{message.length} من 500 حرف</span>
+      </div>
+    </Modal>
+  )
+}
+
 /* ── Main Page ── */
 export function ExploreTeamsPage() {
-  const pageLoading = usePageLoader(350)
   const [teams,   setTeams]   = useState<Team[]>([])
   const [loading, setLoading] = useState(true)
   const [error,   setError]   = useState('')
   const [search,  setSearch]  = useState('')
   const [showCreate, setShowCreate] = useState(false)
+  const [joining, setJoining] = useState<Team | null>(null)
+  const [field,   setField]   = useState('')
+  const [status,  setStatus]  = useState('')
+  const [majors,  setMajors]  = useState<string[]>([])
   const [, setJoinMsg] = useToastMessage()
 
-  const load = async (s = '') => {
+  const load = async (s = search, f = field, st = status) => {
     setLoading(true); setError('')
     try {
-      const res = await teamsApi.explore({ search: s || undefined })
+      const res = await teamsApi.explore({ search: s || undefined, field: f || undefined, status: st || undefined })
       setTeams(res.teams)
     } catch (err) {
       setError(err instanceof ApiError ? err.message : 'تعذّر تحميل الفرق')
     } finally { setLoading(false) }
   }
 
-  useEffect(() => { void load() }, [])
+  useEffect(() => {
+    void load()
+    void authApi.registerOptions().then(r => setMajors(r.majors)).catch(() => null)
+  }, [])
 
-  const handleJoin = async (teamId: number) => {
-    try {
-      await joinRequestsApi.send(teamId, {})
-      setJoinMsg('تم إرسال طلب الانضمام بنجاح!')
-      setTimeout(() => setJoinMsg(''), 3500)
-    } catch (err) {
-      setError(err instanceof ApiError ? err.message : 'تعذّر إرسال الطلب')
-    }
-  }
-
-  const isLoading = loading || pageLoading
+  const isLoading = loading
 
   return (
     <div className="db-wrap">
+      {joining && (
+        <JoinModal team={joining} onClose={() => setJoining(null)}
+          onSent={msg => { setJoining(null); setJoinMsg(msg) }} />
+      )}
       {showCreate && (
         <CreateTeamModal
           onClose={() => setShowCreate(false)}
@@ -260,6 +302,12 @@ export function ExploreTeamsPage() {
               إنشاء فريق
             </button>
           </div>
+          <div className="filter-row" style={{ marginBottom:18 }}>
+            <FilterSelect label="المجال" value={field} options={majors.map(m => ({ value: m, label: m }))}
+              onChange={v => { setField(v); void load(search, v, status) }} />
+            <FilterSelect label="المقاعد" value={status} options={[{ value: 'open', label: 'فيها مكان' }, { value: 'full', label: 'مكتملة' }]}
+              onChange={v => { setStatus(v); void load(search, field, v) }} />
+          </div>
 
           {isLoading ? (
             <div className="et-grid">
@@ -272,13 +320,13 @@ export function ExploreTeamsPage() {
               ))}
             </div>
           ) : teams.length === 0 ? (
-            <EmptyState card art={search ? 'search' : 'team'}
-              title={search ? 'لا توجد فرق تطابق بحثك' : 'لا توجد فرق بعد'}
-              text={search ? 'جرّب كلمة أخرى أو امسح البحث لرؤية كل الفرق.' : 'كن أول من يشكّل فريقاً: اختر فكرة معتمدة من بنك الأفكار وأنشئ فريقك عليها.'}
+            <EmptyState card art={search || field || status ? 'search' : 'team'}
+              title={search || field || status ? 'لا توجد فرق تطابق بحثك' : 'لا توجد فرق بعد'}
+              text={search || field || status ? 'غيّر البحث أو الفلاتر لرؤية فرق أخرى.' : 'كن أول من يشكّل فريقاً: اختر فكرة معتمدة من بنك الأفكار وأنشئ فريقك عليها.'}
               action={{ label: 'بنك الأفكار', to: '/student/ideas' }} />
           ) : (
             <div className="et-grid">
-              {teams.map(t => <TeamCard key={t.id} team={t} onJoin={handleJoin} />)}
+              {teams.map(t => <TeamCard key={t.id} team={t} onJoin={setJoining} />)}
             </div>
           )}
 

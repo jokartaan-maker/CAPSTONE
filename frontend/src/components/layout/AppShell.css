@@ -1,0 +1,34 @@
+/* القائمة الجانبية على الشاشات الصغيرة: درج يُفتح من زر الشريط العلوي */
+.nav-toggle, .nav-scrim { display: none; }
+
+@media (max-width: 860px) {
+  .nav-toggle {
+    display: grid; place-items: center; order: -1; flex-shrink: 0;
+    width: 36px; height: 36px; border-radius: 11px; cursor: pointer;
+    background: var(--surface-2); border: 1px solid var(--line); color: var(--fg-2);
+  }
+  .nav-toggle:hover { background: var(--surface-3); border-color: var(--line-strong); }
+
+  /* الزر يأتي أول الشريط والباقي آخره، بدون تغيير بنية الصفحات */
+  .app-shell .header-brand--app, .app-shell .db-topbar-right { display: contents; }
+  .app-shell header { gap: 8px; }
+  .app-shell header > :first-child { min-width: 0; overflow: hidden; white-space: nowrap; }
+
+  .app-shell > aside {
+    position: fixed; inset-block: 0; right: 0; z-index: 900;
+    width: min(280px, 84vw); height: 100dvh;
+    transform: translateX(100%); visibility: hidden;
+    transition: transform .22s ease, visibility 0s .22s;
+  }
+  .app-shell.nav-open > aside {
+    transform: none; visibility: visible; transition: transform .22s ease;
+    box-shadow: 0 0 40px rgba(0, 0, 0, .35);
+  }
+  .app-shell.nav-open > .nav-scrim { display: block; position: fixed; inset: 0; z-index: 890; background: rgba(6, 13, 23, .5); }
+}
+@media (max-width: 540px) {
+  .header-brand--app .header-brand-logo { display: none; }   /* الشعار موجود داخل القائمة */
+}
+@media (prefers-reduced-motion: reduce) {
+  .app-shell > aside { transition: none !important; }
+}

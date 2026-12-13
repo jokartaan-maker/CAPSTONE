@@ -1,11 +1,11 @@
-import { request } from './client'
+import { downloadFile, request } from './client'
 import { toQuery } from '../lib/utils'
 import type { MessageResponse } from '../types/api'
 import type {
   AdMemberActionResponse, AdMemberPayload, AdMembersResponse, AdminProfileResponse, AdStudent,
   AdStudentActionResponse, AdStudentDetailResponse, AdStudentsResponse, AdSupervisor,
   AdSupervisorActionResponse, AdSupervisorDetailResponse, AdSupervisorsResponse, AdTerm,
-  AdTermPayload, AdTermsResponse,
+  AdTermPayload, AdTermsResponse, AdStatistics,
 } from '../types/admin'
 
 const BASE = '/admin'
@@ -24,6 +24,28 @@ export const adminApi = {
   updateTerm:   (id: number, p: Partial<AdTermPayload>) => patch<{ message: string; term: AdTerm }>(`/terms/${id}`, p),
   activateTerm: (id: number) => post<{ message: string; previous: string | null; term: AdTerm }>(`/terms/${id}/activate`),
   deleteTerm:   (id: number) => request<MessageResponse>(`${BASE}/terms/${id}`, { method: 'DELETE' }),
+
+  /* ── الإحصائيات ── كل قسم له رابط، والصفحة تعرضها كلها معاً */
+  statistics: async (term_id: number): Promise<AdStatistics> => {
+    const get = <K extends keyof AdStatistics>(key: K, path: string = key) =>
+      request<AdStatistics[K]>(`${BASE}/statistics/${path}${toQuery({ term_id })}`)
+    const [people, majors, ideas, teams, load, submissions, tasks, results] = await Promise.all([
+      get('people'), get('majors'), get('ideas'), get('teams'), get('load', 'supervisors-load'),
+      get('submissions'), get('tasks'), get('results'),
+    ])
+    return { people, majors, ideas, teams, load, submissions, tasks, results }
+  },
+  /** ما تعرضه لوحة الأدمن فقط من الإحصائيات */
+  dashboardStatistics: async (term_id: number) => {
+    const get = <K extends keyof AdStatistics>(key: K, path: string = key) =>
+      request<AdStatistics[K]>(`${BASE}/statistics/${path}${toQuery({ term_id })}`)
+    const [people, submissions, teams, ideas, load, results] = await Promise.all([
+      get('people'), get('submissions'), get('teams'), get('ideas'), get('load', 'supervisors-load'), get('results'),
+    ])
+    return { people, submissions, teams, ideas, load, results }
+  },
+  exportFinalGrades: (term: AdTerm) =>
+    downloadFile(`${BASE}/statistics/final-grades/export?term_id=${term.id}`, `final-grades-${term.academic_year}-${term.semester}.csv`),
 
   /* ── المشرفون ── */
   supervisors: (f: { registration_status?: string; is_active?: Flag; department?: string; search?: string } = {}) =>

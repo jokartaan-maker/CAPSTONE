@@ -14,8 +14,7 @@ import { Button } from '../../components/ui/Button'
 import { Alert } from '../../components/ui/Alert'
 import { AccountPageSkeleton } from '../../components/ui/Skeleton'
 import { HeaderBrand } from '../../components/ui/HeaderBrand'
-import { usePageLoader } from '../../hooks/usePageLoader'
-import { toast, useToastMessage } from '../../components/ui/Toast'
+import { useToastMessage } from '../../components/ui/Toast'
 import type { RegisterOptions, StudentProfile, UpdateProfilePayload } from '../../types/api'
 
 const PASS_HINT = '8 أحرف: حرف كبير + صغير + رقم + رمز، وتختلف عن الحالية'
@@ -34,7 +33,6 @@ const ICON_PATHS = {
   task:     <><path d="M9 11l3 3L22 4" /><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11" /></>,
   done:     <><path d="M22 11.1V12a10 10 0 1 1-5.9-9.1" /><path d="m22 4-10 10-3-3" /></>,
   users:    <><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" /><circle cx="9" cy="7" r="4" /><path d="M23 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8" /></>,
-  monitor:  <><rect x="2" y="3" width="20" height="14" rx="2" /><path d="M8 21h8M12 17v4" /></>,
 } satisfies Record<string, ReactNode>
 
 type IconName = keyof typeof ICON_PATHS
@@ -57,37 +55,6 @@ const getStrength = (p: string) => {
   return s
 }
 
-/* ── prefs ── */
-type PrefKey     = 'supervisor' | 'tasks' | 'teams' | 'weekly'
-type DeadlineKey = 'week' | 'day' | 'morning'
-
-const PREF_ROWS: { key: PrefKey; label: string; sub: string }[] = [
-  { key: 'supervisor', label: 'ملاحظات المشرف وقراراته',        sub: 'بريد إلكتروني فور أي تعليق' },
-  { key: 'tasks',      label: 'إسناد المهام وتحديثاتها',          sub: 'بريد عند إسناد مهمة أو تغيير حالتها' },
-  { key: 'teams',      label: 'طلبات الانضمام وقرارات الفريق',  sub: 'إشعار عند طلب أو قبول في الفريق' },
-  { key: 'weekly',     label: 'ملخص النشاط الأسبوعي',           sub: 'ملخص كل يوم أحد صباحاً' },
-]
-const DEADLINE_ROWS: { key: DeadlineKey; label: string; sub: string }[] = [
-  { key: 'week',    label: 'قبل الموعد بأسبوع',    sub: 'تذكير قبل أسبوع من موعد التسليم' },
-  { key: 'day',     label: 'قبل الموعد بيوم واحد', sub: 'تذكير في اليوم السابق للتسليم' },
-  { key: 'morning', label: 'صباح يوم التسليم',     sub: 'الساعة 08:00 من يوم التسليم' },
-]
-
-const ToggleRow = ({
-  label, sub, checked, onChange,
-}: { label: string; sub: string; checked: boolean; onChange: () => void }) => (
-  <div className="notif-pref-row">
-    <div>
-      <div className="notif-pref-label">{label}</div>
-      <div className="notif-pref-sub">{sub}</div>
-    </div>
-    <label className="notif-toggle">
-      <input type="checkbox" role="switch" checked={checked} onChange={onChange} aria-label={label} />
-      <span className="notif-toggle-track" />
-    </label>
-  </div>
-)
-
 const InfoRow = ({
   icon, label, children, rtl,
 }: { icon: IconName; label: string; children: ReactNode; rtl?: boolean }) => (
@@ -98,14 +65,13 @@ const InfoRow = ({
 )
 
 export function AccountPage() {
-  const { refresh, student } = useAuth()
+  const { refresh } = useAuth()
 
   /* ── profile state ── */
   const [profile, setProfile]     = useState<StudentProfile | null>(null)
   const [options, setOptions]     = useState<RegisterOptions | null>(null)
   const [apiFetched, setApiFetched] = useState(false)   // API انتهى؟
-  const pageReady  = usePageLoader(300)                  // 300ms minimum
-  const loading    = !apiFetched || pageReady            // كلاهما لازم ينتهي
+  const loading    = !apiFetched
   const [editing, setEditing]     = useState(false)
   const [name, setName]           = useState('')
   const [phone, setPhone]         = useState('')
@@ -127,15 +93,10 @@ export function AccountPage() {
 
   /* ── notifications state ── */
   const notifCtx = useNotifications()
-  const notifs = notifCtx?.items ?? []
+  const [notifTab, setNotifTab] = useState<'all' | 'unread'>('all')
+  const allNotifs = notifCtx?.items ?? []
+  const notifs = notifTab === 'unread' ? allNotifs.filter(n => !n.read_at) : allNotifs
   const navigate = useNavigate()
-  const [prefs, setPrefs] = useState<Record<PrefKey, boolean>>({
-    supervisor: true, tasks: true, teams: true, weekly: false,
-  })
-  const [deadlines, setDeadlines] = useState<Record<DeadlineKey, boolean>>({
-    week: true, day: true, morning: false,
-  })
-
   const unreadCount = notifCtx?.unreadCount ?? 0
   const strength = getStrength(newPass)
 
@@ -213,8 +174,6 @@ export function AccountPage() {
     if (n.url) navigate(n.url)
   }
 
-  const savePrefs = () => toast.success('تم حفظ التفضيلات بنجاح')
-
   /* ── Loading ── */
   if (loading) return <AccountPageSkeleton />
 
@@ -250,7 +209,7 @@ export function AccountPage() {
             </div>
             <h1 className="account-page-title">حسابي والإشعارات</h1>
             <p className="account-page-sub">
-              إدارة ملفك الجامعي وأمان الحساب، ومتابعة تنبيهات البريد والتذكير بمواعيد التسليم.
+              إدارة ملفك الجامعي وكلمة المرور، ومتابعة إشعاراتك.
             </p>
           </div>
 
@@ -365,37 +324,11 @@ export function AccountPage() {
                     </div>
                   )}
 
+                  <p className="acct-pass-note">عند تغيير كلمة المرور يُسجَّل خروجك من كل الأجهزة الأخرى.</p>
                   <div className="acct-actions">
                     <Button type="submit" loading={passLoading}>تحديث كلمة المرور</Button>
                   </div>
                 </form>
-
-                {/* Security rows */}
-                <div className="acct-security">
-                  <div className="acct-verify-row">
-                    <div>
-                      <div className="acct-verify-label">التحقق بخطوتين عبر البريد</div>
-                      <div className="acct-verify-sub">يُرسل رمز تحقق عند تسجيل الدخول من جهاز جديد</div>
-                    </div>
-                    <span className="acct-verify-badge off">معطّل</span>
-                  </div>
-
-                  <div className="acct-verify-row col">
-                    <div className="acct-verify-label">الجلسات النشطة</div>
-                    <div className="acct-session-item">
-                      <div className="acct-session-icon"><Icon name="monitor" size={17} /></div>
-                      <div className="acct-session-info">
-                        <div className="acct-session-name">Chrome · Windows</div>
-                        <div className="acct-session-meta">{student?.name ?? '—'}</div>
-                      </div>
-                      <span className="acct-session-badge">الجهاز الحالي</span>
-                    </div>
-                  </div>
-
-                  <div className="acct-actions" style={{ marginTop: 0 }}>
-                    <Button type="button" variant="ghost">تسجيل الخروج من الأجهزة الأخرى</Button>
-                  </div>
-                </div>
               </section>
 
             </div>{/* end right col */}
@@ -419,11 +352,20 @@ export function AccountPage() {
                   </button>
                 </div>
 
+                <div className="nb-tabs" role="group" aria-label="تصفية الإشعارات">
+                  <button type="button" aria-pressed={notifTab === 'all'} className={notifTab === 'all' ? 'is-on' : ''} onClick={() => setNotifTab('all')}>
+                    الكل <span>{allNotifs.length}</span>
+                  </button>
+                  <button type="button" aria-pressed={notifTab === 'unread'} className={notifTab === 'unread' ? 'is-on' : ''} onClick={() => setNotifTab('unread')}>
+                    غير المقروءة <span>{unreadCount}</span>
+                  </button>
+                </div>
+
                 <div className="notif-list">
                   {notifs.length ? notifs.map(n => (
                     <NotificationRow key={n.id} n={n} onOpen={openNotif} />
                   )) : (
-                    <div className="notif-empty">{notifCtx?.loading ? 'جارٍ التحميل…' : 'لا توجد إشعارات حالياً'}</div>
+                    <div className="notif-empty">{notifCtx?.loading ? 'جارٍ التحميل…' : notifTab === 'unread' ? 'لا توجد إشعارات غير مقروءة' : 'لا توجد إشعارات حالياً'}</div>
                   )}
                 </div>
 
@@ -431,44 +373,6 @@ export function AccountPage() {
                   <Button type="button" variant="ghost" onClick={() => void notifCtx?.refresh()}>تحديث الإشعارات ↻</Button>
                 </div>
               </section>
-
-              {/* Notification prefs card */}
-              <section className="account-card">
-                <div className="account-card-title">تفضيلات البريد والتنبيهات</div>
-
-                <div className="notif-email-row">
-                  <div className="notif-email-label">يُرسل إلى البريد الجامعي الموثّق</div>
-                  <div className="notif-email-val">{student?.email ?? '—'}</div>
-                </div>
-
-                <div className="notif-pref-group">
-                  <div className="notif-pref-group-title">ملاحظات المشرف وقرارات اللجنة</div>
-                  {PREF_ROWS.map(r => (
-                    <ToggleRow key={r.key} label={r.label} sub={r.sub} checked={prefs[r.key]}
-                      onChange={() => setPrefs(p => ({ ...p, [r.key]: !p[r.key] }))} />
-                  ))}
-                </div>
-
-                <div className="notif-pref-group">
-                  <div className="notif-pref-group-title">تذكيرات مواعيد التسليم</div>
-                  {DEADLINE_ROWS.map(r => (
-                    <ToggleRow key={r.key} label={r.label} sub={r.sub} checked={deadlines[r.key]}
-                      onChange={() => setDeadlines(d => ({ ...d, [r.key]: !d[r.key] }))} />
-                  ))}
-                </div>
-
-                <div className="notif-tz-row">
-                  <span>المنطقة الزمنية</span>
-                  <span className="notif-tz-val">دمشق · UTC+03:00</span>
-                </div>
-
-                <div className="notif-save-wrap">
-                  <Button variant="primary" onClick={savePrefs} className="btn-block">
-                    حفظ تفضيلات الإشعارات
-                  </Button>
-                </div>
-              </section>
-
             </div>{/* end left col */}
 
           </div>{/* end account-grid */}

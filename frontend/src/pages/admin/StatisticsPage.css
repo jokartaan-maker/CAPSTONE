@@ -1,0 +1,36 @@
+/* صفحة إحصائيات الإدارة — البطاقات والجداول من StaffLayout.css */
+.as-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; margin-bottom: 16px; }
+.as-wide { margin-bottom: 16px; }
+.as-wide .st-table-wrap { margin-top: 14px; border-top: 1px solid var(--line); }
+.as-wide .st-table td:first-child { min-width: 170px; }
+
+/* شريط مقسّم: كل جزء بعرض نسبته، وفاصل 2px بلون السطح */
+.as-seg { display: flex; gap: 2px; height: 8px; border-radius: 999px; overflow: hidden; background: var(--surface-4); }
+.as-seg.has-data { background: none; }
+.as-seg > span { min-width: 3px; }
+.as-legend { list-style: none; display: flex; flex-wrap: wrap; gap: 6px 18px; margin: 12px 0 14px; font-size: var(--fs-sm); color: var(--fg-2); }
+.as-legend li { display: inline-flex; align-items: center; gap: 7px; }
+.as-legend strong { color: var(--fg-1); }
+.as-dot { width: 9px; height: 9px; border-radius: 3px; flex-shrink: 0; }
+.as-good { background: var(--mark-good); }
+.as-warn { background: var(--mark-warn); }
+.as-bad  { background: var(--mark-bad); }
+.as-main { background: var(--accent); }
+.as-none { background: var(--surface-5); }
+
+/* أعمدة أفقية لسلسلة واحدة */
+.as-bars { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 11px 14px; align-items: center; font-size: var(--fs-sm); }
+.as-bar-label { color: var(--fg-2); }
+.as-bar-track { display: flex; align-items: center; gap: 8px; }
+.as-bar { height: 14px; background: var(--accent); border-radius: 4px 0 0 4px; flex-shrink: 0; }
+.as-bar-track strong { color: var(--fg-1); }
+
+.as-results { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px 40px; padding: 10px 22px 20px; }
+.as-results .st-section-title { margin: 8px 0 14px; }
+
+.as-load { display: flex; align-items: center; gap: 10px; min-width: 150px; }
+.as-load .st-bar { flex: 1; }
+.as-load .as-num { min-width: 38px; }
+.as-num { font-variant-numeric: tabular-nums; white-space: nowrap; }
+
+@media (max-width: 1100px) { .as-grid, .as-results { grid-template-columns: minmax(0, 1fr); } }

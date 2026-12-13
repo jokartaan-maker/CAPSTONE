@@ -7,9 +7,9 @@
   --mark-accent: #5fd39a;
 }
 :root[data-theme='dark'] {
-  --mark-a: #5b9cf2;
-  --mark-b: #1c3f8f;
-  --mark-accent: #6ee4a8;
+  --mark-a: #5685bd;
+  --mark-b: #24405f;
+  --mark-accent: #86d3a9;
 }
 
 .cap-mark {

@@ -5,9 +5,11 @@ import type { MessageResponse } from '../../types/api'
 const BASE = '/supervisor'
 
 export const supTasksApi = {
-  index: (teamId: number, params: { status?: string } = {}) => {
+  index: (teamId: number, params: { status?: string; assignee?: string; created?: string } = {}) => {
     const qs = new URLSearchParams()
-    if (params.status) qs.set('status', params.status)
+    if (params.status)   qs.set('status',   params.status)
+    if (params.assignee) qs.set('assignee', params.assignee)
+    if (params.created)  qs.set('created',  params.created)
     const q = qs.toString()
     return request<SupTasksResponse>(`${BASE}/teams/${teamId}/tasks${q ? `?${q}` : ''}`)
   },

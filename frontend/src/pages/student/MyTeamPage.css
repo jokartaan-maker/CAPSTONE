@@ -20,7 +20,7 @@
   border: 1px solid var(--line); border-radius: 9px;
   margin-bottom: 14px;
 }
-.mt-supervisor-label { font-size: var(--fs-2xs); font-weight: 600; color: var(--fg-4); letter-spacing: .3px; text-transform: uppercase; margin-bottom: 4px; }
+.mt-supervisor-label { font-size: var(--fs-2xs); font-weight: 600; color: var(--fg-4); text-transform: uppercase; margin-bottom: 4px; }
 .mt-supervisor-name  { font-size: var(--fs-base); font-weight: 600; color: var(--fg-1); }
 .mt-supervisor-title { font-size: var(--fs-xs); color: var(--fg-3); margin-top: 2px; }
 

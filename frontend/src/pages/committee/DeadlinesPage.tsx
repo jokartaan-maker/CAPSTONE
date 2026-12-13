@@ -11,6 +11,7 @@ import { Button } from '../../components/ui/Button'
 import { Alert } from '../../components/ui/Alert'
 import { Checkbox, Input } from '../../components/ui/controls'
 import { DateField } from '../../components/ui/DateField'
+import { TimeField } from '../../components/ui/Dropdown'
 import { EmptyState } from '../../components/ui/EmptyState'
 import { useConfirm } from '../../components/ui/ConfirmDialog'
 import { toast } from '../../components/ui/Toast'
@@ -96,7 +97,7 @@ function DeadlineForm({ deadline, summary, onClose, onSaved }: {
       <div className="st-form-2">
         <DateField label="تاريخ التسليم" required clearable={false} value={form.date} onChange={date => set({ date })}
           min={deadline ? undefined : todayKey()} error={errors.due_at} />
-        <Input id="dl-time" label="الوقت" type="time" required value={form.time} onChange={e => set({ time: e.target.value })} />
+        <TimeField id="dl-time" label="الوقت" required value={form.time} onChange={time => set({ time })} />
       </div>
       <Input id="dl-score" label="العلامة العظمى" type="number" required min={1} max={available} step={1}
         hint={`المتاح ${available} من ${summary.max_total}`}

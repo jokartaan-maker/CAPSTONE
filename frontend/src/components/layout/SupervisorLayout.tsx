@@ -3,28 +3,31 @@ import { useSupervisorAuth } from '../../context/SupervisorAuthContext'
 import { CapstoneLogotype } from '../../components/ui/CapstoneLogotype'
 import { NotificationsProvider } from '../../context/NotificationsContext'
 import { CommandPalette } from '../ui/CommandPalette'
+import { AppShell } from './AppShell'
+import { UserMenu } from './UserMenu'
+import { Icon, type IconName } from '../ui/icons'
 import './SupervisorLayout.css'
 
-const NAV = [
+const NAV: { title: string | null; links: { to: string; end?: boolean; icon: IconName; label: string }[] }[] = [
   {
     title: null,
     links: [
-      { to: '/supervisor/dashboard', end: true, label: 'نظرة عامة' },
-      { to: '/supervisor/calendar',             label: 'التقويم والمواعيد' },
+      { to: '/supervisor/dashboard', icon: 'home', end: true, label: 'نظرة عامة' },
+      { to: '/supervisor/calendar', icon: 'calendar',             label: 'التقويم والمواعيد' },
     ],
   },
   {
     title: 'الإشراف',
     links: [
-      { to: '/supervisor/teams',       label: 'فرقي'          },
-      { to: '/supervisor/submissions', label: 'التسليمات'      },
-      { to: '/supervisor/notes',       label: 'ملاحظاتي'       },
+      { to: '/supervisor/teams', icon: 'users',       label: 'فرقي'          },
+      { to: '/supervisor/submissions', icon: 'file', label: 'التسليمات'      },
+      { to: '/supervisor/notes', icon: 'message',       label: 'ملاحظاتي'       },
     ],
   },
   {
     title: 'الحساب',
     links: [
-      { to: '/supervisor/profile', label: 'ملفي الشخصي' },
+      { to: '/supervisor/profile', icon: 'user', label: 'ملفي الشخصي' },
     ],
   },
 ]
@@ -38,14 +41,10 @@ export function SupervisorLayout() {
     navigate('/supervisor/login', { replace: true })
   }
 
-  const initials = supervisor?.name
-    ? supervisor.name.split(' ').slice(0, 2).map(w => w[0]).join('').toUpperCase()
-    : '؟'
-
   return (
     <NotificationsProvider role="supervisor">
     <CommandPalette role="supervisor" onLogout={handleLogout} />
-    <div className="sl-shell">
+    <AppShell className="sl-shell">
 
       {/* ════ SIDEBAR ════ */}
       <aside className="sl-sidebar">
@@ -64,34 +63,18 @@ export function SupervisorLayout() {
                 <NavLink
                   key={link.to}
                   to={link.to}
-                  end={'end' in link ? link.end : false}
+                  end={link.end}
                   className={({ isActive }) => 'sl-nav-link' + (isActive ? ' active' : '')}
                 >
-                  <span>{link.label}</span>
+                  <Icon name={link.icon} size={18} strokeWidth={1.8} /><span>{link.label}</span>
                 </NavLink>
               ))}
             </div>
           ))}
         </nav>
 
-        <div className="sl-user">
-          <div className="sl-user-avatar">{initials}</div>
-          <div className="sl-user-info">
-            <span className="sl-user-name">{supervisor?.name ?? '—'}</span>
-            <span className="sl-user-role">
-              {supervisor?.academic_title_label ?? 'مشرف أكاديمي'}
-            </span>
-          </div>
-          <button className="sl-logout-btn" onClick={handleLogout} title="تسجيل الخروج">
-            <svg width="15" height="15" viewBox="0 0 24 24" fill="none"
-              stroke="currentColor" strokeWidth="2.2"
-              strokeLinecap="round" strokeLinejoin="round">
-              <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/>
-              <polyline points="16 17 21 12 16 7"/>
-              <line x1="21" y1="12" x2="9" y2="12"/>
-            </svg>
-          </button>
-        </div>
+        <UserMenu name={supervisor?.name} email={supervisor?.email} roleLabel={supervisor?.academic_title_label ?? 'مشرف أكاديمي'}
+          profileTo="/supervisor/profile" profileLabel="ملفي الشخصي" onLogout={handleLogout} />
 
       </aside>
 
@@ -100,7 +83,7 @@ export function SupervisorLayout() {
         <Outlet />
       </div>
 
-    </div>
+    </AppShell>
     </NotificationsProvider>
   )
 }

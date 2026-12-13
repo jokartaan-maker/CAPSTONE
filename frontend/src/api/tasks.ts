@@ -11,7 +11,7 @@ import type {
 export const tasksApi = {
   /** GET /student/team/tasks */
   /** assignee: me = مهامي، none = بلا مسؤول، أو رقم العضو */
-  index: (params: { assignee?: 'me' | 'none' | number; status?: string } = {}) => {
+  index: (params: { assignee?: string; status?: string } = {}) => {
     const qs = new URLSearchParams()
     if (params.assignee !== undefined) qs.set('assignee', String(params.assignee))
     if (params.status)      qs.set('status', params.status)

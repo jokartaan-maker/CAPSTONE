@@ -133,3 +133,38 @@ export interface AdMemberPayload {
   department:      string
   role:            'chair' | 'member'
 }
+
+// ===== Statistics =====
+
+export interface AdStatistics {
+  people: {
+    students:    { total: number; active: number; inactive: number; with_team: number; without_team: number }
+    supervisors: StatusCounts & { inactive: number }
+    committee:   { active: number; inactive: number; chair: string | null }
+  }
+  majors: { majors: { major: string; students: number; with_team: number }[] }
+  ideas: StatusCounts & {
+    total: number; approved_taken: number; approved_available: number; proposed_by_students: number; from_bank: number
+  }
+  teams: {
+    total: number; forming: number; active: number; rejected: number
+    members_total: number; external_members: number; average_members: number; full_teams: number
+  }
+  load: {
+    supervisors: { id: number; name: string; is_active: boolean; teams: number; max_teams: number; percent: number; is_full: boolean }[]
+    total_capacity: number; total_teams: number; full_count: number
+  }
+  submissions: {
+    teams_total: number
+    deadlines: {
+      id: number; title: string; due_at: string; is_past: boolean; submitted: number; not_submitted: number
+      pending: number; graded: number; returned: number; late: number; average_grade: number | null; max_score: number
+    }[]
+  }
+  tasks: { total: number; todo: number; in_progress: number; done: number; done_percent: number; overdue: number }
+  results: {
+    teams_finalized: number; teams_pending: number; students_graded: number; passed: number; failed: number
+    pass_rate: number | null; average: number | null; highest: number | string | null; lowest: number | string | null
+    pass_mark: number; distribution: { range: string; students: number }[]
+  }
+}

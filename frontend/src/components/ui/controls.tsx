@@ -1,11 +1,11 @@
 import {
   type InputHTMLAttributes,
-  type SelectHTMLAttributes,
   type ReactNode,
   useState,
   useRef,
   useEffect,
 } from 'react'
+import { Dropdown } from './Dropdown'
 
 // ── helpers ──────────────────────────────────────────────────
 
@@ -121,49 +121,23 @@ interface SelectOption {
   label: string
 }
 
-interface SelectProps extends SelectHTMLAttributes<HTMLSelectElement> {
+interface SelectProps {
+  id: string
   label: string
-  error?: string
+  value: string | number
+  onChange: (value: string) => void
   options: SelectOption[]
   placeholder?: string
-  icon?: string
+  required?: boolean
+  error?: string
 }
 
-export function Select({
-  label,
-  error,
-  options,
-  placeholder,
-  icon,
-  id,
-  required,
-  className = '',
-  ...rest
-}: SelectProps) {
+/** حقل اختيار داخل النماذج: عنوان + Dropdown + خطأ */
+export function Select({ id, label, value, onChange, options, placeholder, required, error }: SelectProps) {
   return (
-    <div className={`field ${className}`.trim()}>
+    <div className="field">
       <FieldLabel id={id} label={label} required={required} />
-      <div className="input-wrap">
-        {icon && <img src={icon} alt="" className="input-icon" aria-hidden />}
-        <select
-          id={id}
-          className={`control${!icon ? ' no-icon' : ''}${error ? ' has-error' : ''}`}
-          aria-invalid={!!error}
-          required={required}
-          {...rest}
-        >
-          {placeholder && (
-            <option value="" disabled>
-              {placeholder}
-            </option>
-          )}
-          {options.map(o => (
-            <option key={String(o.value)} value={String(o.value)}>
-              {o.label}
-            </option>
-          ))}
-        </select>
-      </div>
+      <Dropdown id={id} value={String(value)} options={options} onChange={onChange} placeholder={placeholder} error={!!error} />
       <FieldError>{error}</FieldError>
     </div>
   )

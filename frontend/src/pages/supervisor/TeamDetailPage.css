@@ -20,13 +20,15 @@
 
 .sup-idea-code  { font-size: var(--fs-xs); font-weight: 600; color: var(--brand-fg); margin-bottom: 4px; }
 .sup-idea-title { font-size: var(--fs-lg); font-weight: 700; color: var(--fg-1); margin-bottom: 8px; }
+.sup-idea-label { font-size: var(--fs-sm); font-weight: 700; color: var(--fg-1); margin-top: 14px; }
+.sup-idea-list  { margin: 4px 0 0; padding-inline-start: 20px; }
 .sup-idea-desc  { font-size: var(--fs-base); color: var(--fg-2); line-height: 1.75; }
 
 .sup-progress-pct { font-size: var(--fs-4xl); font-weight: 700; color: var(--fg-1); margin-bottom: 8px; }
 .sup-progress-stats { display: flex; gap: 16px; flex-wrap: wrap; margin-top: 10px; }
 .sup-prog-stat { display: flex; flex-direction: column; align-items: center; gap: 2px; min-width: 44px; }
 .sup-prog-val   { font-size: var(--fs-2xl); font-weight: 700; color: var(--fg-1); line-height: 1; }
-.sup-prog-label { font-size: var(--fs-2xs); color: var(--fg-4); letter-spacing: .3px; }
+.sup-prog-label { font-size: var(--fs-2xs); color: var(--fg-4); }
 .sup-prog-stat.warn .sup-prog-val   { color: var(--danger-fg); }
 .sup-prog-stat.warn .sup-prog-label { color: var(--danger-fg); }
 

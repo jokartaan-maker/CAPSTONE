@@ -1,194 +1,99 @@
 /* ============================================================
-   RoleSelectionPage
+   الصفحة الأولى: أربع بوابات، واحدة لكل دور
    ============================================================ */
+.rs-page { min-height: 100dvh; display: flex; flex-direction: column; padding-inline: clamp(14px, 3vw, 48px); background: var(--surface); }
+:root[data-theme='dark'] .rs-page { background: var(--bg-app); }
+/* شريط واحد: الشعار يميناً، العنوان في منتصف الصفحة تماماً، وزر المظهر يساراً */
+.rs-bar { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; column-gap: 24px; padding-block: 28px; }
+.rs-bar > :first-child { justify-self: start; }
+.rs-bar > :last-child { justify-self: end; }
+.rs-main { flex: 1; display: flex; flex-direction: column; }
+.rs-intro { text-align: center; }
+.rs-intro h1 { font-size: 32px; font-weight: 700; line-height: 1.4; }
+.rs-intro p { margin-top: 2px; font-size: var(--fs-md); color: var(--fg-3); }
 
-/* ── Intro text above grid ── */
-.role-intro {
-  margin-bottom: 22px;
+.gates { flex: 1; display: flex; gap: 12px; min-height: 470px; max-height: 820px; }
+.gate {
+  position: relative; flex: 1 1 0; min-width: 0; display: flex; flex-direction: column;
+  padding: 24px; border-radius: 24px; overflow: hidden; color: #fff;
+  background: linear-gradient(170deg, var(--role-1), var(--role-2));
+  transition: flex-grow .5s cubic-bezier(.2, .8, .2, 1);
 }
-.role-intro-eyebrow {
-  font-size: var(--fs-xs);
-  font-weight: 600;
-  color: var(--brand-fg);
-  letter-spacing: 0.5px;
-  text-transform: uppercase;
-  margin-bottom: 7px;
+.gate-scene { flex: 1; display: grid; place-items: center; padding-bottom: 38px; }
+.gate h2 { display: flex; align-items: center; gap: 9px; color: #fff; font-size: 21px; font-weight: 700; }
+.gate h2 svg { color: var(--role-hi); flex-shrink: 0; }
+.gate-copy p { margin: 8px 0 20px; min-height: 3.4em; font-size: var(--fs-base); color: rgba(255, 255, 255, .82); }
+.gate-actions { display: flex; align-items: center; gap: 14px; }
+.gate-login {
+  display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 17px; border-radius: 11px;
+  background: #fff; color: var(--role-2); font-weight: 600; white-space: nowrap;
 }
-.role-intro h1 {
-  font-size: clamp(22px, 2.8vw, 28px);
-  font-weight: 700;
-  color: var(--fg-1);
-  letter-spacing: 0;
-  margin-bottom: 6px;
-  line-height: 1.2;
+.gate-login:hover { text-decoration: none; }
+.gate-login svg { transition: translate .25s; }
+.gate-login::after { content: ''; position: absolute; inset: 0; }   /* البوابة كلها تفتح الدخول */
+.gate-login:focus-visible { outline: none; }
+.gate-login:focus-visible::after { border-radius: 24px; outline: 3px solid var(--role-hi); outline-offset: -5px; }
+.gate-register {
+  position: relative; z-index: 1; padding: 11px 4px; font-weight: 600; color: #fff; white-space: nowrap;
 }
-.role-intro p {
-  font-size: var(--fs-base);
-  color: var(--fg-3);
-  line-height: 1.75;
-}
+.gate-register:hover { color: var(--role-hi); }
+.gate-register:focus-visible { outline-color: var(--role-hi); }
+.gate-note { font-size: var(--fs-xs); line-height: 1.6; color: rgba(255, 255, 255, .78); }
 
-/* ── Role grid ── */
-.role-select-grid {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 10px;
-  margin-bottom: 20px;
+@media (hover: hover) and (min-width: 1181px) {
+  .gate:hover { flex-grow: 1.16; }
 }
-
-/* ── Role card ── */
-.role-card {
-  position: relative;
-  background: var(--surface);
-  border: 1.5px solid var(--line);
-  border-radius: 12px;
-  padding: 16px;
-  cursor: pointer;
-  display: flex;
-  flex-direction: column;
-  gap: 0;
-  transition: border-color .18s, box-shadow .18s, background .18s;
-  user-select: none;
-  outline: none;
-}
-.role-card:hover {
-  border-color: var(--line-strong);
-  box-shadow: 0 4px 16px rgba(var(--shadow-rgb),.07);
-}
-.role-card:focus-visible {
-  box-shadow: 0 0 0 3px rgba(var(--brand-rgb),.25);
-  border-color: var(--primary-hover);
-}
-.role-card.selected {
-  border-color: var(--primary);
-  background: var(--surface-2);
-  box-shadow: 0 4px 18px rgba(var(--shadow-rgb),.10);
+@media (hover: hover) {
+  .gate:hover .sc-main { transform: translateY(-6px); }
+  .gate:hover .sc-float { transform: translate(6px, 4px); }
+  .gate:hover .sc-stamp { transform: rotate(-3deg) scale(1.08); }
+  .gate:hover .gate-login svg { translate: -4px 0; }
 }
 
-/* top row: icon right, radio left */
-.role-card-top {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  margin-bottom: 24px;
-}
+.rs-foot { display: flex; justify-content: space-between; gap: 16px; padding-block: 20px; font-size: var(--fs-xs); color: var(--fg-3); }
+.rs-foot nav { display: flex; gap: 22px; }
+.rs-foot a { color: var(--fg-3); }
 
-/* icon box */
-.role-card-icon {
-  width: 36px;
-  height: 36px;
-  border-radius: 9px;
-  background: var(--surface-3);
-  display: grid;
-  place-items: center;
-  flex-shrink: 0;
-  transition: background .18s;
+/* لابتوب قصير الشاشة: البوابات وأزرارها تبقى ظاهرة دون تمرير */
+@media (max-height: 780px) and (min-width: 1181px) {
+  .rs-bar { padding-block: 14px; }
+  .rs-intro h1 { font-size: 27px; }
+  .rs-intro p { margin-top: 0; font-size: var(--fs-base); }
+  .gates { min-height: 400px; }
+  .gate { padding: 18px 22px; }
+  .gate-scene { padding-bottom: 30px; }
+  .gate-scene .scene { zoom: .84; }
+  .gate-copy p { margin: 4px 0 10px; }
+  .rs-foot { padding-block: 12px; }
 }
-.role-card.selected .role-card-icon {
-  background: var(--surface-4);
+/* تابلت: النص بجانب المشهد */
+@media (max-width: 1180px) {
+  .gates { display: grid; grid-template-columns: 1fr 1fr; min-height: 0; max-height: none; }
+  .gate { display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-rows: 1fr auto; column-gap: 20px; min-height: 250px; }
+  .gate-scene { grid-area: 1 / 2 / 3 / 3; padding-bottom: 30px; }
+  .gate-scene .scene { zoom: .8; }
+  .gate-copy { align-self: end; }
+  .gate-copy p { min-height: 0; }
+  .gate-actions { flex-wrap: wrap; gap: 4px 14px; }
 }
-.role-card-icon img {
-  width: 17px;
-  height: 17px;
-  object-fit: contain;
-  filter: var(--icon-filter) opacity(0.55);
+@media (max-width: 960px) {
+  /* العنوان ينزل لسطر مستقل تحت الشعار */
+  .rs-bar { grid-template-columns: 1fr auto; row-gap: 22px; padding-block: 20px 24px; }
+  .rs-intro { grid-area: 2 / 1 / 3 / 3; }
+  .gate { display: flex; }
+  .gate-scene { display: none; }
+  .gate-copy { align-self: stretch; margin-top: auto; }
 }
-.role-card.selected .role-card-icon img {
-  filter: var(--icon-filter) opacity(0.85);
+@media (max-width: 640px) {
+  .rs-bar { row-gap: 18px; padding-block: 16px 20px; }
+  .rs-intro h1 { font-size: 27px; }
+  .rs-intro p { font-size: var(--fs-base); }
+  .gates { grid-template-columns: 1fr; gap: 10px; min-height: 0; flex: none; }
+  .gate { min-height: 0; padding: 18px 20px; border-radius: 20px; }
+  .gate h2 { font-size: 19px; }
+  .gate-copy p { margin: 4px 0 14px; }
+  .rs-foot { flex-direction: column; align-items: center; gap: 8px; }
 }
-
-/* radio dot */
-.role-radio {
-  width: 16px;
-  height: 16px;
-  border-radius: 50%;
-  border: 1.5px solid var(--line-strong);
-  display: grid;
-  place-items: center;
-  flex-shrink: 0;
-  transition: border-color .18s, background .18s;
-}
-.role-card.selected .role-radio {
-  border-color: var(--primary);
-  background: var(--primary);
-}
-.role-radio-dot {
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  background: var(--surface);
-  opacity: 0;
-  transition: opacity .15s;
-}
-.role-card.selected .role-radio-dot { opacity: 1; }
-
-/* copy */
-.role-card-copy h3 {
-  font-size: var(--fs-base);
-  font-weight: 600;
-  color: var(--fg-1);
-  margin-bottom: 4px;
-  text-align: right;
-}
-.role-card-copy p {
-  font-size: var(--fs-xs);
-  color: var(--fg-3);
-  line-height: 1.6;
-  text-align: right;
-}
-
-/* register sub-link */
-.role-card-register {
-  margin-top: 10px;
-  text-align: right;
-}
-.role-card-register a {
-  font-size: var(--fs-2xs);
-  font-weight: 600;
-  color: var(--brand-fg);
-  text-decoration: none;
-  border-bottom: 1px solid transparent;
-  transition: border-color .15s;
-}
-.role-card-register a:hover {
-  border-color: var(--primary-hover);
-  text-decoration: none;
-}
-
-/* ── CTA button row ── */
-.role-cta-row {
-  margin-bottom: 14px;
-}
-
-/* ── Footer note ── */
-.role-footer-note {
-  display: flex;
-  align-items: flex-start;
-  gap: 7px;
-  font-size: var(--fs-xs);
-  color: var(--fg-3);
-  line-height: 1.65;
-  margin-bottom: 10px;
-  padding: 10px 12px;
-  background: var(--surface-2);
-  border-radius: 8px;
-  border: 1px solid var(--line);
-}
-.role-footer-note img {
-  flex-shrink: 0;
-  margin-top: 1px;
-  opacity: 0.45;
-  filter: var(--icon-filter);
-}
-
-/* ── Year note ── */
-.role-year-note {
-  font-size: var(--fs-2xs);
-  color: var(--fg-4);
-  text-align: center;
-  padding-top: 4px;
-}
-
-@media (max-width: 540px) {
-  .role-select-grid { grid-template-columns: 1fr; }
+@media (prefers-reduced-motion: reduce) {
+  .gate, .scene *, .gate-login svg { transition: none; }
 }

@@ -13,7 +13,7 @@ export const committeeApi = {
   profile: () => request<CommitteeProfileResponse>(`${BASE}/profile`),
 
   /* ── الأفكار ── */
-  ideas: (f: { status?: string; search?: string; my_vote?: 'voted' | 'not_voted' } = {}) =>
+  ideas: (f: { status?: string; field?: string; search?: string; my_vote?: 'voted' | 'not_voted' } = {}) =>
     request<CmIdeasResponse>(`${BASE}/ideas${toQuery(f)}`),
   idea: (id: number) => request<{ idea: CmIdeaDetail }>(`${BASE}/ideas/${id}`),
   /** السبب إجباري عند الرفض (10 أحرف على الأقل) */

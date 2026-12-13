@@ -10,7 +10,7 @@
   box-shadow: 0 1px 3px rgba(var(--shadow-rgb),.04);
 }
 .tt-summary-val   { font-size: var(--fs-3xl); font-weight: 700; color: var(--fg-1); line-height: 1; }
-.tt-summary-label { font-size: var(--fs-2xs); font-weight: 600; color: var(--fg-4); letter-spacing: .3px; text-transform: uppercase; }
+.tt-summary-label { font-size: var(--fs-2xs); font-weight: 600; color: var(--fg-4); text-transform: uppercase; }
 .tt-summary-card.todo        .tt-summary-val { color: var(--warning-fg); }
 .tt-summary-card.in_progress .tt-summary-val { color: var(--brand-fg); }
 .tt-summary-card.done        .tt-summary-val { color: var(--success-fg); }

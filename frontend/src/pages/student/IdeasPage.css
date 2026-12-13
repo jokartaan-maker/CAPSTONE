@@ -38,7 +38,7 @@
   font-size: var(--fs-2xs);
   font-weight: 600;
   color: var(--fg-4);
-  letter-spacing: .5px;
+  
   text-transform: uppercase;
 }
 
@@ -615,7 +615,7 @@
   font-size: var(--fs-xs);
   font-weight: 600;
   color: var(--fg-4);
-  letter-spacing: .3px;
+  
   text-transform: uppercase;
   margin-bottom: 7px;
 }
@@ -629,7 +629,7 @@
   font-size: var(--fs-2xs);
   font-weight: 600;
   color: var(--brand-fg);
-  letter-spacing: .4px;
+  
   text-transform: uppercase;
   margin-bottom: 4px;
 }
@@ -667,7 +667,7 @@
   color: var(--fg-4);
   font-weight: 600;
   text-transform: uppercase;
-  letter-spacing: .3px;
+  
 }
 .idea-card-sup-name {
   font-size: var(--fs-sm);

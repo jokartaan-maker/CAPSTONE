@@ -1,0 +1,40 @@
+/* قائمة الحساب أسفل القائمة الجانبية. الزر على خلفية الدور الداكنة، والقائمة على سطح الثيم */
+.um { position: relative; z-index: 2; flex-shrink: 0; padding: 10px; border-top: 1px solid rgba(255, 255, 255, .07); }
+
+.um-trigger {
+  display: flex; align-items: center; gap: 10px; width: 100%; padding: 8px 10px;
+  background: none; border: 0; border-radius: 10px; cursor: pointer; text-align: start; transition: background .15s;
+}
+.um-trigger:hover, .um-trigger[aria-expanded='true'] { background: rgba(255, 255, 255, .1); }
+.um-trigger:focus-visible { outline-color: var(--role-hi); outline-offset: -2px; }
+.um-avatar {
+  display: grid; place-items: center; flex-shrink: 0; width: 36px; height: 36px; border-radius: 50%;
+  background: rgba(255, 255, 255, .16); border: 1.5px solid rgba(255, 255, 255, .15);
+  color: #fff; font-size: var(--fs-sm); font-weight: 700;
+}
+.um-id { flex: 1; min-width: 0; display: flex; flex-direction: column; line-height: 1.45; }
+.um-name { font-size: var(--fs-sm); font-weight: 600; color: rgba(255, 255, 255, .92); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.um-role { font-size: var(--fs-2xs); color: rgba(255, 255, 255, .64); }
+.um-caret { flex-shrink: 0; color: rgba(255, 255, 255, .55); }
+.um-trigger:hover .um-caret, .um-trigger[aria-expanded='true'] .um-caret { color: #fff; }
+
+.um-menu {
+  position: absolute; inset-inline: 10px; bottom: calc(100% - 4px); padding: 6px;
+  background: var(--surface); border: 1px solid var(--line); border-radius: 12px;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, .28); transform-origin: bottom; animation: um-in .14s ease-out;
+}
+@keyframes um-in { from { opacity: 0; transform: translateY(6px); } }
+.um-head { display: flex; flex-direction: column; padding: 8px 10px 10px; margin-bottom: 6px; border-bottom: 1px solid var(--line); line-height: 1.5; }
+.um-head strong { font-size: var(--fs-sm); color: var(--fg-1); overflow-wrap: anywhere; }
+.um-head bdi { align-self: flex-start; max-width: 100%; font-size: var(--fs-xs); color: var(--fg-3); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.um-item {
+  display: flex; align-items: center; gap: 10px; width: 100%; min-height: 40px; padding: 0 10px;
+  background: none; border: 0; border-radius: 8px; cursor: pointer;
+  font-size: var(--fs-sm); font-weight: 500; color: var(--fg-1); text-align: start;
+}
+.um-item svg { flex-shrink: 0; color: var(--fg-3); }
+.um-item:hover, .um-item:focus-visible { background: var(--surface-3); color: var(--fg-1); outline: none; }
+.um-item--danger, .um-item--danger svg { color: var(--danger-fg); }
+.um-item--danger:hover, .um-item--danger:focus-visible { background: var(--danger-bg); color: var(--danger-fg); }
+.um-item:disabled { opacity: .6; cursor: default; }
+@media (prefers-reduced-motion: reduce) { .um-menu { animation: none; } }
