@@ -6,6 +6,7 @@ use App\Http\Controllers\Api\Admin\AuthController as AdminAuthController;
 use App\Http\Controllers\Api\Admin\CommitteeMemberController as AdminCommitteeMemberController;
 use App\Http\Controllers\Api\Admin\PasswordResetController as AdminPasswordResetController;
 use App\Http\Controllers\Api\Admin\ProfileController as AdminProfileController;
+use App\Http\Controllers\Api\Admin\StatisticsController as AdminStatisticsController;
 use App\Http\Controllers\Api\Admin\StudentController as AdminStudentController;
 use App\Http\Controllers\Api\Admin\SupervisorController as AdminSupervisorController;
 use App\Http\Controllers\Api\Admin\TermController as AdminTermController;
@@ -311,5 +312,18 @@ Route::prefix('admin')->group(function () {
         Route::patch('committee/{id}', [AdminCommitteeMemberController::class, 'update'])->whereNumber('id');
         Route::post('committee/{id}/activate', [AdminCommitteeMemberController::class, 'activate'])->whereNumber('id');
         Route::post('committee/{id}/deactivate', [AdminCommitteeMemberController::class, 'deactivate'])->whereNumber('id');
+
+        // الإحصائيات (رابط لكل قسم، وكلها تقبل ?term_id=)
+        Route::prefix('statistics')->group(function () {
+            Route::get('people', [AdminStatisticsController::class, 'people']);
+            Route::get('majors', [AdminStatisticsController::class, 'majors']);
+            Route::get('ideas', [AdminStatisticsController::class, 'ideas']);
+            Route::get('teams', [AdminStatisticsController::class, 'teams']);
+            Route::get('supervisors-load', [AdminStatisticsController::class, 'supervisorsLoad']);
+            Route::get('submissions', [AdminStatisticsController::class, 'submissions']);
+            Route::get('tasks', [AdminStatisticsController::class, 'tasks']);
+            Route::get('results', [AdminStatisticsController::class, 'results']);
+            Route::get('final-grades/export', [AdminStatisticsController::class, 'exportFinalGrades']);   // ملف CSV
+        });
     });
 });
