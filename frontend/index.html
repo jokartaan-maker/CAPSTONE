@@ -18,6 +18,9 @@
         document.documentElement.setAttribute('data-theme', t)
         var m = document.querySelector('meta[name="theme-color"]')
         if (m) m.setAttribute('content', t === 'dark' ? '#131519' : '#f0f2f5')
+        // لون الدور (roles.css) من أول لحظة، قبل أن يعمل usePortalRole
+        var r = location.pathname.split('/')[1]
+        if (/^(student|supervisor|committee|admin)$/.test(r)) document.documentElement.setAttribute('data-role', r)
       })()
     </script>
 
@@ -30,23 +33,23 @@
       /* ── App Boot Splash (mirrors the React <Spinner variant="page">) ── */
       #boot-splash {
         --bs-bg: #f0f2f5; --bs-fg: #0b1f35; --bs-fg2: #4a6070; --bs-fg4: #9aabb5;
-        --bs-track: #e8eaed; --bs-line: #e2e7ec; --bs-accent: #3b7dd8; --bs-glow: rgba(18,59,91,.16);
+        --bs-track: #e8eaed; --bs-line: #e2e7ec; --bs-accent: var(--role-accent, #3b7dd8); --bs-hi: var(--role-hi, #8b6cf6); --bs-glow: rgba(var(--role-rgb, 18,59,91), .16);
         --bs-dot: rgba(13,34,52,.10);
-        --mark-a: #2a6aab; --mark-b: #0b1f35; --mark-accent: #5fd39a;
+        --mark-a: var(--role-mark-a, #2a6aab); --mark-b: var(--role-mark-b, #0b1f35); --mark-accent: var(--role-mark-accent, #5fd39a);
         position: fixed; inset: 0; z-index: 99999;
         display: grid; place-items: center; overflow: hidden;
         background:
           radial-gradient(60% 50% at 85% 0%, var(--bs-glow) 0%, transparent 70%),
-          radial-gradient(50% 45% at 10% 100%, rgba(124,92,246,.10) 0%, transparent 70%),
+          radial-gradient(50% 45% at 10% 100%, rgba(var(--role-rgb, 124,92,246), .10) 0%, transparent 70%),
           var(--bs-bg);
         font-family: 'IBM Plex Sans Arabic', 'Segoe UI', Tahoma, sans-serif;
         transition: opacity .45s ease, visibility .45s ease, transform .45s ease;
       }
       html[data-theme='dark'] #boot-splash {
         --bs-bg: #131519; --bs-fg: #e8eaed; --bs-fg2: #c4c9d0; --bs-fg4: #858d98;
-        --bs-track: #2f343b; --bs-line: #2b2f36; --bs-accent: #7ba6d6; --bs-glow: rgba(150,185,225,.08);
+        --bs-track: #2f343b; --bs-line: #2b2f36; --bs-accent: var(--role-accent, #7ba6d6); --bs-glow: rgba(var(--role-rgb, 150,185,225), .08);
         --bs-dot: rgba(170,200,240,.10);
-        --mark-a: #5685bd; --mark-b: #24405f; --mark-accent: #86d3a9;
+        --mark-a: var(--role-mark-a, #5685bd); --mark-b: var(--role-mark-b, #24405f); --mark-accent: var(--role-mark-accent, #86d3a9);
       }
       #boot-splash.hidden { opacity: 0; visibility: hidden; pointer-events: none; transform: scale(1.03); }
       #boot-splash::before {
@@ -65,13 +68,13 @@
                 mask: radial-gradient(farthest-side, transparent calc(100% - 3px), #000 calc(100% - 2.5px));
         animation: bs-spin 1.15s linear infinite;
       }
-      .bs-ring.r2 { inset: 12px; opacity: .55; background: conic-gradient(from 180deg, transparent 0 60%, #8b6cf6 100%); animation-duration: 1.8s; animation-direction: reverse; }
+      .bs-ring.r2 { inset: 12px; opacity: .55; background: conic-gradient(from 180deg, transparent 0 60%, var(--bs-hi) 100%); animation-duration: 1.8s; animation-direction: reverse; }
       .bs-mark { animation: bs-breathe 2.4s ease-in-out infinite; filter: drop-shadow(0 4px 14px rgba(0,0,0,.18)); }
       .bs-check { stroke-dasharray: 16; animation: bs-check 2.4s ease-in-out infinite; }
       .bs-word { font-size: 26px; font-weight: 700; letter-spacing: -0.02em; color: var(--bs-fg); line-height: 1; }
       .bs-bar { position: relative; width: 168px; height: 3px; margin: 20px 0 16px; border-radius: 999px; overflow: hidden; background: var(--bs-track); }
       .bs-bar span { position: absolute; top: 0; bottom: 0; width: 40%; border-radius: inherit;
-        background: linear-gradient(90deg, transparent, var(--bs-accent), #8b6cf6, transparent);
+        background: linear-gradient(90deg, transparent, var(--bs-accent), var(--bs-hi), transparent);
         animation: bs-slide 1.25s cubic-bezier(.65,0,.35,1) infinite; }
       .bs-label { font-size: 13px; font-weight: 600; color: var(--bs-fg2); margin: 0; }
       .bs-tagline { font-size: 11px; color: var(--bs-fg4); margin: 6px 0 0; }

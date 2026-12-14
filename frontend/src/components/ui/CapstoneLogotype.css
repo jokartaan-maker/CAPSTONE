@@ -1,15 +1,16 @@
 /* ============================================================
    CapstoneLogotype + CapstoneMark
    ============================================================ */
+/* داخل كل بوابة يأخذ الشعار لون الدور من roles.css، وخارجها لون Capstone الأصلي */
 :root {
-  --mark-a: #2a6aab;
-  --mark-b: #0b1f35;
-  --mark-accent: #5fd39a;
+  --mark-a: var(--role-mark-a, #2a6aab);
+  --mark-b: var(--role-mark-b, #0b1f35);
+  --mark-accent: var(--role-mark-accent, #5fd39a);
 }
 :root[data-theme='dark'] {
-  --mark-a: #5685bd;
-  --mark-b: #24405f;
-  --mark-accent: #86d3a9;
+  --mark-a: var(--role-mark-a, #5685bd);
+  --mark-b: var(--role-mark-b, #24405f);
+  --mark-accent: var(--role-mark-accent, #86d3a9);
 }
 
 .cap-mark {
