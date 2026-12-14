@@ -25,6 +25,10 @@
   --brand-fg:      var(--role-fg);
   --accent:        var(--role-accent);
   --brand-rgb:     var(--role-rgb);
+  /* الشعار: a أعلى المربع، b أسفله، accent علامة الصح والشرّابة */
+  --role-mark-a:      color-mix(in srgb, var(--role-accent) 50%, var(--role-hover));
+  --role-mark-b:      var(--role-2);
+  --role-mark-accent: var(--role-hi);
   --info-bg:       rgba(var(--role-rgb), .09);
   --info-line:     rgba(var(--role-rgb), .24);
   --chrome-1:      var(--role-1);
@@ -34,6 +38,7 @@
   --chrome-glow-b: transparent;
 }
 :root[data-theme='dark'][data-role] {
+  --role-mark-b: var(--role-1);
   --info-bg: rgba(var(--role-rgb), .11); --info-line: rgba(var(--role-rgb), .26);
   /* القائمة الجانبية: لون الدور ممزوجاً بالخلفية */
   --chrome-1:    color-mix(in srgb, var(--role-1) 62%, #16181c);

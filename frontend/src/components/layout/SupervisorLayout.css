@@ -32,7 +32,7 @@
   padding: 20px 20px 16px;
   border-bottom: 1px solid rgba(255,255,255,.07);
   flex-shrink: 0; position: relative; z-index: 1;
-  display: flex; flex-direction: column; gap: 4px;
+  display: flex; flex-direction: column; align-items: flex-start; gap: 4px;
 }
 .sl-role-tag {
   font-size: var(--fs-2xs); font-weight: 600; 
