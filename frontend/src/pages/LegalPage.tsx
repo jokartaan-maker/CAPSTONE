@@ -147,7 +147,6 @@ export function LegalPage({ kind }: { kind: LegalKind }) {
   const { title, sub, sections } = CONTENT[kind]
 
   useEffect(() => {
-    document.title = `${title} · Capstone`
     window.scrollTo(0, 0)
   }, [title])
 

@@ -1,6 +1,8 @@
 import { useState, useEffect, useRef, type FormEvent } from 'react'
 import { Link } from 'react-router-dom'
 import './IdeasPage.css'
+import { authApi } from '../../api/auth'
+import { useDialog } from '../../hooks/useDialog'
 import { ideasApi } from '../../api/ideas'
 import { supervisorsApi } from '../../api/supervisors'
 import { ApiError } from '../../api/client'
@@ -109,8 +111,6 @@ function TagsInput({
 /* ================================================================
    Submit Idea Modal — مربوط بـ POST /student/ideas + GET /supervisors
    ================================================================ */
-const MAJORS = ['هندسة البرمجيات', 'هندسة الحاسوب', 'نظم المعلومات', 'الذكاء الاصطناعي', 'أمن المعلومات', 'إنترنت الأشياء']
-
 function ModalDropdown({ options, value, onChange, placeholder }: {
   options: string[]; value: string; onChange: (v: string) => void; placeholder: string
 }) {
@@ -169,19 +169,21 @@ function SubmitIdeaModal({ onClose, onSubmitted }: {
   const [techStack,    setTechStack]    = useState<string[]>([])
   const [supervisorId, setSupervisorId] = useState<number | null>(null)
   const [supervisors,  setSupervisors]  = useState<Supervisor[]>([])
+  const [fields,       setFields]       = useState<string[]>([])
   const [errors,       setErrors]       = useState<Record<string, string>>({})
   const [formError,    setFormError]    = useState('')
   const [submitted,    setSubmitted]    = useState(false)
   const [submitting,   setSubmitting]   = useState(false)
   const [step,         setStep]         = useState<1 | 2>(1)
 
-  /* جلب المشرفين */
+  /* المشرفون والمجالات كما يقبلها الخادم */
   useEffect(() => {
     void supervisorsApi.index().then(r => setSupervisors(r.supervisors)).catch(() => null)
-    const h = (e: KeyboardEvent) => { if (e.key === 'Escape') onClose() }
-    window.addEventListener('keydown', h)
-    return () => window.removeEventListener('keydown', h)
-  }, [onClose])
+    void authApi.registerOptions().then(r => setFields(r.majors)).catch(() => null)
+  }, [])
+
+  const boxRef = useRef<HTMLDivElement>(null)
+  useDialog(boxRef, onClose)
 
   const validate1 = () => {
     const e: Record<string, string> = {}
@@ -233,12 +235,12 @@ function SubmitIdeaModal({ onClose, onSubmitted }: {
 
   if (submitted) return (
     <div className="pi-overlay" onClick={onClose}>
-      <div className="pi-modal" onClick={e => e.stopPropagation()}>
+      <div className="pi-modal" ref={boxRef} tabIndex={-1} role="dialog" aria-modal="true" aria-label="طرح فكرة مشروع" style={{ outline: 'none' }} onClick={e => e.stopPropagation()}>
         <div className="pi-success">
           <div className="pi-success-icon">✓</div>
           <h2>تم إرسال فكرتك بنجاح!</h2>
           <p>فكرتك الآن <strong>قيد مراجعة اللجنة العلمية</strong>.<br />
-            ستصلك إشعار بالقرار خلال 3–5 أيام عمل على بريدك الجامعي.</p>
+            سيصلك إشعار على المنصة عند صدور القرار.</p>
           <div className="pi-success-note">
             <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor"
               strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"
@@ -247,7 +249,7 @@ function SubmitIdeaModal({ onClose, onSubmitted }: {
               <line x1="12" y1="16" x2="12" y2="12"/>
               <line x1="12" y1="8" x2="12.01" y2="8"/>
             </svg>
-            <span>يمكنك متابعة حالة فكرتك من صفحة بنك الأفكار.</span>
+            <span>يمكنك متابعة حالة فكرتك من صفحة أفكاري.</span>
           </div>
           <button className="btn btn-primary btn-block" onClick={onClose}>
             حسناً، عودة للبنك
@@ -259,13 +261,13 @@ function SubmitIdeaModal({ onClose, onSubmitted }: {
 
   return (
     <div className="pi-overlay" onClick={onClose}>
-      <div className="pi-modal" onClick={e => e.stopPropagation()}>
+      <div className="pi-modal" ref={boxRef} tabIndex={-1} role="dialog" aria-modal="true" aria-label="طرح فكرة مشروع" style={{ outline: 'none' }} onClick={e => e.stopPropagation()}>
         <div className="pi-header">
           <div>
             <h2 className="pi-title">طرح فكرة مشروع</h2>
             <p className="pi-sub">ستمر فكرتك بمسار مراجعة اللجنة العلمية قبل الاعتماد</p>
           </div>
-          <button className="pi-close" onClick={onClose}>
+          <button type="button" className="pi-close" onClick={onClose} aria-label="إغلاق">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
               strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
               <line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>
@@ -295,7 +297,7 @@ function SubmitIdeaModal({ onClose, onSubmitted }: {
                 <div className="field">
                   <label className="field-label">المجال <span className="req">*</span></label>
                   <div className={`pi-dropdown-wrap${errors.field ? ' has-error' : ''}`}>
-                    <ModalDropdown options={['', ...MAJORS]} value={field}
+                    <ModalDropdown options={fields} value={field}
                       onChange={setField} placeholder="— اختر المجال —" />
                   </div>
                   {errors.field && <span className="field-error">{errors.field}</span>}
@@ -536,7 +538,7 @@ export function IdeasPage() {
 
   return (
     <div className="db-wrap">
-      {showModal && <SubmitIdeaModal onClose={() => setShowModal(false)} onSubmitted={() => { setShowModal(false); void fetchIdeas() }} />}
+      {showModal && <SubmitIdeaModal onClose={() => setShowModal(false)} onSubmitted={() => void fetchIdeas()} />}
 
       {/* ── Topbar ── */}
       <header className="db-topbar">

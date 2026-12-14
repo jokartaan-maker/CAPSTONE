@@ -23,7 +23,7 @@ export const supTasksApi = {
     }),
 
   update: (id: number, payload: Partial<{
-    title: string; description: string
+    title: string; description: string | null
     assigned_to: number | null; priority: string; due_date: string | null
   }>) =>
     request<SupTaskActionResponse>(`${BASE}/tasks/${id}`, {

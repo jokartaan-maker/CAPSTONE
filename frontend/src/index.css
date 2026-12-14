@@ -179,10 +179,6 @@ input::-webkit-strong-password-auto-fill-button { display: none !important; visi
 /* ============================================================
    CUSTOM SELECT  (cselect)
    ============================================================ */
-.cselect-wrap {
-  position: relative;
-  overflow: visible;
-}
 .cselect-btn {
   width: 100%;
   display: flex;
@@ -512,3 +508,8 @@ select.control:focus {
 /* رابط شروط الاستخدام / الخصوصية داخل مربع الموافقة */
 .legal-link { color: var(--brand-fg); font-weight: 600; }
 .legal-link:hover { color: var(--accent); }
+
+/* خطأ أو تحميل داخل هيكل البوابة */
+.page-error { flex: 1; min-height: 60vh; display: grid; place-items: center; padding: 24px 16px; }
+.page-error > * { width: min(520px, 100%); }
+.page-error--full { min-height: 100dvh; }

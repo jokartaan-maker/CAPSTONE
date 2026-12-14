@@ -1,3 +1,4 @@
+import './styles'
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import { BrowserRouter } from 'react-router-dom'
@@ -7,7 +8,7 @@ import { SupervisorAuthProvider } from './context/SupervisorAuthContext'
 import { StaffAuthProvider } from './context/StaffAuthContext'
 import { ThemeProvider } from './context/ThemeContext'
 import { Toaster } from './components/ui/Toast'
-import './index.css'
+import './lib/print'
 
 const root = createRoot(document.getElementById('root')!)
 

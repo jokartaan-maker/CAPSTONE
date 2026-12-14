@@ -87,10 +87,7 @@ function CreateTeamModal({ onClose, onCreated }: { onClose: () => void; onCreate
     ideasApi.index()
       .then(r => setIdeas(r.ideas.filter(i => i.teams.length === 0)))
       .catch(() => setError('تعذّر تحميل الأفكار، أغلق النافذة وحاول مرة أخرى'))
-    const h = (e: KeyboardEvent) => { if (e.key === 'Escape') onClose() }
-    window.addEventListener('keydown', h)
-    return () => window.removeEventListener('keydown', h)
-  }, [onClose])
+  }, [])
 
   const handleSubmit = async () => {
     const e: Record<string,string> = {}
@@ -121,67 +118,52 @@ function CreateTeamModal({ onClose, onCreated }: { onClose: () => void; onCreate
   const selected = ideas?.find(i => i.id === ideaId)
 
   return (
-    <div className="modal-overlay" onClick={onClose}>
-      <div className="modal-box" onClick={e => e.stopPropagation()}>
-        <div className="modal-header">
-          <div>
-            <h2 className="modal-title">إنشاء فريق جديد</h2>
-            <p className="modal-sub">اختر فكرة من بنك الأفكار وأنشئ فريقك</p>
-          </div>
-          <button className="modal-close" onClick={onClose}>
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
-              <line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>
+    <Modal title={'إنشاء فريق جديد'} sub={'اختر فكرة من بنك الأفكار وأنشئ فريقك'} onClose={onClose} onSubmit={() => void handleSubmit()}
+      footer={<>
+        <button type="button" className="btn btn-ghost" onClick={onClose}>إلغاء</button>
+        <Button loading={submitting} type="submit">إنشاء الفريق</Button>
+      </>}>
+      {error && <Alert variant="error">{error}</Alert>}
+      <div className="field">
+        <label className="field-label">اسم الفريق <span className="req">*</span></label>
+        <input
+          className={`control no-icon${errors.name ? ' has-error' : ''}`}
+          placeholder="مثال: فريق أثر"
+          value={name}
+          onChange={e => setName(e.target.value)}
+          autoFocus
+        />
+        {errors.name && <span className="field-error">{errors.name}</span>}
+      </div>
+      <div className="field">
+        <label className="field-label">الفكرة <span className="req">*</span></label>
+        <div className="et-idea-dropdown" ref={ref}>
+          <button type="button" className={`et-idea-btn${open?' open':''}`}
+            onClick={() => setOpen(o => !o)}>
+            <span className={selected ? '' : 'placeholder'}>
+              {selected ? `${selected.code} — ${selected.title}` : '— اختر فكرة من بنك الأفكار —'}
+            </span>
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" className={`ideas-dropdown-chevron${open?' rotated':''}`}>
+              <path d="m6 9 6 6 6-6"/>
             </svg>
           </button>
-        </div>
-        <div className="modal-body">
-          {error && <Alert variant="error">{error}</Alert>}
-          <div className="field">
-            <label className="field-label">اسم الفريق <span className="req">*</span></label>
-            <input
-              className={`control no-icon${errors.name ? ' has-error' : ''}`}
-              placeholder="مثال: فريق أثر"
-              value={name}
-              onChange={e => setName(e.target.value)}
-              autoFocus
-            />
-            {errors.name && <span className="field-error">{errors.name}</span>}
-          </div>
-          <div className="field">
-            <label className="field-label">الفكرة <span className="req">*</span></label>
-            <div className="et-idea-dropdown" ref={ref}>
-              <button type="button" className={`et-idea-btn${open?' open':''}`}
-                onClick={() => setOpen(o => !o)}>
-                <span className={selected ? '' : 'placeholder'}>
-                  {selected ? `${selected.code} — ${selected.title}` : '— اختر فكرة من بنك الأفكار —'}
-                </span>
-                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" className={`ideas-dropdown-chevron${open?' rotated':''}`}>
-                  <path d="m6 9 6 6 6-6"/>
-                </svg>
-              </button>
-              {open && (
-                <div className="et-idea-menu">
-                  {ideas?.length === 0 && <div className="et-idea-none">كل الأفكار محجوزة حالياً، يمكنك اقتراح فكرة جديدة من بنك الأفكار.</div>}
-                  {ideas?.map(idea => (
-                    <button key={idea.id} type="button"
-                      className={`et-idea-item${ideaId===idea.id?' active':''}`}
-                      onClick={() => { setIdeaId(idea.id); setOpen(false) }}>
-                      <span className="et-idea-code">{idea.code}</span>
-                      {idea.title}
-                    </button>
-                  ))}
-                </div>
-              )}
+          {open && (
+            <div className="et-idea-menu">
+              {ideas?.length === 0 && <div className="et-idea-none">كل الأفكار محجوزة حالياً، يمكنك اقتراح فكرة جديدة من بنك الأفكار.</div>}
+              {ideas?.map(idea => (
+                <button key={idea.id} type="button"
+                  className={`et-idea-item${ideaId===idea.id?' active':''}`}
+                  onClick={() => { setIdeaId(idea.id); setOpen(false) }}>
+                  <span className="et-idea-code">{idea.code}</span>
+                  {idea.title}
+                </button>
+              ))}
             </div>
-            {errors.idea && <span className="field-error">{errors.idea}</span>}
-          </div>
+          )}
         </div>
-        <div className="modal-footer">
-          <button className="btn btn-ghost" onClick={onClose}>إلغاء</button>
-          <Button loading={submitting} onClick={handleSubmit}>إنشاء الفريق</Button>
-        </div>
+        {errors.idea && <span className="field-error">{errors.idea}</span>}
       </div>
-    </div>
+    </Modal>
   )
 }
 

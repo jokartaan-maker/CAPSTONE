@@ -2,6 +2,7 @@ import { useEffect, useId, useRef, useState, type KeyboardEvent } from 'react'
 import { Link } from 'react-router-dom'
 import { Icon } from '../ui/icons'
 import { initials } from '../../lib/utils'
+import { flushDeletes } from '../../lib/undo'
 import './UserMenu.css'
 
 interface Props {
@@ -45,7 +46,7 @@ export function UserMenu({ name, email, roleLabel, profileTo, profileLabel, onLo
 
   const leave = async () => {
     setLeaving(true)
-    try { await onLogout() } finally { setLeaving(false) }
+    try { await flushDeletes(); await onLogout() } finally { setLeaving(false) }
   }
 
   return (

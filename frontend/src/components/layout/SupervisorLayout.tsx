@@ -1,10 +1,11 @@
-import { NavLink, Outlet, useNavigate } from 'react-router-dom'
+import { NavLink, useNavigate } from 'react-router-dom'
 import { useSupervisorAuth } from '../../context/SupervisorAuthContext'
 import { CapstoneLogotype } from '../../components/ui/CapstoneLogotype'
 import { NotificationsProvider } from '../../context/NotificationsContext'
 import { CommandPalette } from '../ui/CommandPalette'
 import { AppShell } from './AppShell'
 import { UserMenu } from './UserMenu'
+import { PageOutlet } from '../ErrorBoundary'
 import { Icon, type IconName } from '../ui/icons'
 import './SupervisorLayout.css'
 
@@ -80,7 +81,7 @@ export function SupervisorLayout() {
 
       {/* ════ MAIN ════ */}
       <div className="sl-main">
-        <Outlet />
+        <PageOutlet />
       </div>
 
     </AppShell>

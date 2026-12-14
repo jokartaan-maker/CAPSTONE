@@ -4,6 +4,8 @@ import { useLoad } from '../../hooks/useLoad'
 import { formatDateTime } from '../../lib/format'
 import { StaffPage, LoadState, Badge } from '../../components/layout/StaffPage'
 import { EmptyState } from '../../components/ui/EmptyState'
+import { PrintButton, PrintHeader } from '../../components/ui/Print'
+import { useAuth } from '../../context/AuthContext'
 import './FinalGradePage.css'
 
 /** رقم بمنزلتين كحد أقصى وبدون أصفار زائدة */
@@ -81,10 +83,12 @@ function Grade({ grade: g }: { grade: FinalGrade }) {
 export function FinalGradePage() {
   // نلفّ النتيجة بكائن لأن null هنا تعني «بلا فريق» وليس «لم تُحمَّل بعد»
   const state = useLoad(async () => ({ res: await finalGradeApi.show() }), [])
+  const { student } = useAuth()
 
   return (
     <StaffPage crumbs={[{ label: 'نظرة عامة', to: '/student/dashboard' }, { label: 'علامتي النهائية' }]}
-      title="علامتي النهائية" sub="نتيجة مشروع التخرج في الفصل الحالي.">
+      title="علامتي النهائية" sub="نتيجة مشروع التخرج في الفصل الحالي."
+      actions={state.data?.res?.is_published && <PrintButton />}>
       <LoadState {...state} onRetry={state.reload}>
         {({ res }) => {
           if (!res) return (
@@ -95,7 +99,15 @@ export function FinalGradePage() {
             <EmptyState card art="files" title="لم تُعتمد العلامات بعد" text="تظهر علامتك هنا بعد تقييم العرض النهائي واعتماد رئيس اللجنة."
               action={{ label: 'التقارير والملفات', to: '/student/reports' }} />
           )
-          return <Grade grade={res.final_grade} />
+          return <>
+            <PrintHeader title="العلامة النهائية لمشروع التخرج" rows={[
+              { label: 'الطالب',        value: student?.name },
+              { label: 'الرقم الجامعي', value: student?.university_number },
+              { label: 'القسم',         value: student?.major },
+              { label: 'البريد',        value: student?.email },
+            ]} />
+            <Grade grade={res.final_grade} />
+          </>
         }}
       </LoadState>
     </StaffPage>

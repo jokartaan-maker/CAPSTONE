@@ -1,69 +1,81 @@
-import { Navigate, Route, Routes, useParams } from 'react-router-dom'
+import { lazy, Suspense, type ComponentType } from 'react'
+import { Navigate, Route, Routes, useLocation, useParams } from 'react-router-dom'
 import {
   ProtectedRoute, PublicOnlyRoute, ProtectedSupervisorRoute, PublicOnlySupervisorRoute,
   ProtectedStaffRoute, PublicOnlyStaffRoute,
 } from './components/ProtectedRoute'
-import { DashboardLayout } from './components/layout/DashboardLayout'
-import { SupervisorLayout } from './components/layout/SupervisorLayout'
-import { StaffLayout } from './components/layout/StaffLayout'
+import { ErrorBoundary } from './components/ErrorBoundary'
 import { usePortalRole } from './components/auth/roles'
 import { PageProgress } from './components/ui/PageProgress'
+import { Spinner } from './components/ui/Spinner'
+import { usePageMeta } from './lib/pageMeta'
 
-/* ── Student pages ── */
-import { LoginPage }              from './pages/student/LoginPage'
-import { RegisterPage }           from './pages/student/RegisterPage'
-import { ForgotPasswordPage }     from './pages/student/ForgotPasswordPage'
-import { ResetPasswordPage }      from './pages/student/ResetPasswordPage'
-import { DashboardPage }          from './pages/student/DashboardPage'
-import { AccountPage }            from './pages/student/AccountPage'
-import { IdeasPage }              from './pages/student/IdeasPage'
-import { IdeaDetailPage }         from './pages/student/IdeaDetailPage'
-import { MyIdeasPage }            from './pages/student/MyIdeasPage'
-import { ExploreTeamsPage }       from './pages/student/ExploreTeamsPage'
-import { MyTeamPage }             from './pages/student/MyTeamPage'
-import { JoinRequestsPage }       from './pages/student/JoinRequestsPage'
-import { TeamTasksPage }          from './pages/student/TeamTasksPage'
-import { ReportsPage }            from './pages/student/ReportsPage'
-import { SupervisorNotesPage }    from './pages/student/SupervisorNotesPage'
-import { CalendarPage }           from './pages/student/CalendarPage'
-import { FinalGradePage }         from './pages/student/FinalGradePage'
-
-/* ── Supervisor pages ── */
-import { SupervisorLoginPage }     from './pages/supervisor/LoginPage'
-import { SupervisorRegisterPage }   from './pages/supervisor/RegisterPage'
+/* ── صفحات الدخول: تُحمَّل مباشرة حتى تعمل حركة فتح البوابة من الصفحة الأولى ── */
+import { RoleSelectionPage }  from './pages/RoleSelectionPage'
+import { RoleLoginPage, RoleForgotPasswordPage, RoleResetPasswordPage } from './pages/RoleAuthPages'
+import { LoginPage }          from './pages/student/LoginPage'
+import { RegisterPage }       from './pages/student/RegisterPage'
+import { ForgotPasswordPage } from './pages/student/ForgotPasswordPage'
+import { ResetPasswordPage }  from './pages/student/ResetPasswordPage'
+import { SupervisorLoginPage }          from './pages/supervisor/LoginPage'
+import { SupervisorRegisterPage }       from './pages/supervisor/RegisterPage'
 import { SupervisorForgotPasswordPage } from './pages/supervisor/ForgotPasswordPage'
 import { SupervisorResetPasswordPage }  from './pages/supervisor/ResetPasswordPage'
-import { SupervisorDashboardPage } from './pages/supervisor/DashboardPage'
-import { SupervisorTeamsPage }     from './pages/supervisor/TeamsPage'
-import { SupervisorTeamDetailPage }from './pages/supervisor/TeamDetailPage'
-import { SupervisorSubmissionsPage}from './pages/supervisor/SubmissionsPage'
-import { SupervisorNotesPage as SupNotesPage } from './pages/supervisor/NotesPage'
-import { SupervisorProfilePage }   from './pages/supervisor/ProfilePage'
-import { SupervisorTeamTasksPage } from './pages/supervisor/TeamTasksPage'
-import { SupervisorCalendarPage }  from './pages/supervisor/CalendarPage'
+import { NotFoundPage }       from './pages/NotFoundPage'
 
-/* ── Committee pages ── */
-import { CommitteeDashboardPage }      from './pages/committee/DashboardPage'
-import { CommitteeIdeasPage }          from './pages/committee/IdeasPage'
-import { CommitteeIdeaDetailPage }     from './pages/committee/IdeaDetailPage'
-import { CommitteeEvaluationsPage }    from './pages/committee/EvaluationsPage'
-import { CommitteeEvaluationTeamPage } from './pages/committee/EvaluationTeamPage'
-import { CommitteeDeadlinesPage }      from './pages/committee/DeadlinesPage'
+/* ── كل بوابة ملف واحد يُحمَّل عند دخولها فقط، والتنقل داخلها فوري ── */
+function portal<M extends object>(load: () => Promise<M>) {
+  return <K extends keyof M>(name: K) =>
+    lazy(() => load().then(m => ({ default: m[name] as ComponentType }))) as unknown as M[K]
+}
+const student    = portal(() => import('./portals/student'))
+const supervisor = portal(() => import('./portals/supervisor'))
+const committee  = portal(() => import('./portals/committee'))
+const admin      = portal(() => import('./portals/admin'))
+const LegalPage  = portal(() => import('./pages/LegalPage'))('LegalPage')
 
-/* ── Admin pages ── */
-import { AdminDashboardPage }   from './pages/admin/DashboardPage'
-import { AdminSupervisorsPage } from './pages/admin/SupervisorsPage'
-import { AdminStudentsPage }    from './pages/admin/StudentsPage'
-import { AdminCommitteePage }   from './pages/admin/CommitteePage'
-import { AdminTermsPage }       from './pages/admin/TermsPage'
-import { AdminStatisticsPage }  from './pages/admin/StatisticsPage'
+const StudentLayout       = student('DashboardLayout')
+const DashboardPage       = student('DashboardPage')
+const AccountPage         = student('AccountPage')
+const IdeasPage           = student('IdeasPage')
+const IdeaDetailPage      = student('IdeaDetailPage')
+const MyIdeasPage         = student('MyIdeasPage')
+const ExploreTeamsPage    = student('ExploreTeamsPage')
+const MyTeamPage          = student('MyTeamPage')
+const JoinRequestsPage    = student('JoinRequestsPage')
+const TeamTasksPage       = student('TeamTasksPage')
+const ReportsPage         = student('ReportsPage')
+const SupervisorNotesPage = student('SupervisorNotesPage')
+const CalendarPage        = student('CalendarPage')
+const FinalGradePage      = student('FinalGradePage')
 
-/* ── Shared ── */
-import { NotFoundPage }     from './pages/NotFoundPage'
-import { LegalPage }        from './pages/LegalPage'
-import { RoleSelectionPage }from './pages/RoleSelectionPage'
-import { RoleLoginPage, RoleForgotPasswordPage, RoleResetPasswordPage } from './pages/RoleAuthPages'
-import { StaffProfilePage } from './pages/StaffProfilePage'
+const SupervisorLayout          = supervisor('SupervisorLayout')
+const SupervisorDashboardPage   = supervisor('SupervisorDashboardPage')
+const SupervisorTeamsPage       = supervisor('SupervisorTeamsPage')
+const SupervisorTeamDetailPage  = supervisor('SupervisorTeamDetailPage')
+const SupervisorSubmissionsPage = supervisor('SupervisorSubmissionsPage')
+const SupNotesPage              = supervisor('SupervisorNotesPage')
+const SupervisorProfilePage     = supervisor('SupervisorProfilePage')
+const SupervisorTeamTasksPage   = supervisor('SupervisorTeamTasksPage')
+const SupervisorCalendarPage    = supervisor('SupervisorCalendarPage')
+
+const CommitteeLayout             = committee('StaffLayout')
+const CommitteeProfilePage        = committee('StaffProfilePage')
+const CommitteeDashboardPage      = committee('CommitteeDashboardPage')
+const CommitteeIdeasPage          = committee('CommitteeIdeasPage')
+const CommitteeIdeaDetailPage     = committee('CommitteeIdeaDetailPage')
+const CommitteeEvaluationsPage    = committee('CommitteeEvaluationsPage')
+const CommitteeEvaluationTeamPage = committee('CommitteeEvaluationTeamPage')
+const CommitteeDeadlinesPage      = committee('CommitteeDeadlinesPage')
+
+const AdminLayout          = admin('StaffLayout')
+const AdminProfilePage     = admin('StaffProfilePage')
+const AdminDashboardPage   = admin('AdminDashboardPage')
+const AdminSupervisorsPage = admin('AdminSupervisorsPage')
+const AdminStudentsPage    = admin('AdminStudentsPage')
+const AdminCommitteePage   = admin('AdminCommitteePage')
+const AdminTermsPage       = admin('AdminTermsPage')
+const AdminStatisticsPage  = admin('AdminStatisticsPage')
 
 /** إشعارات الخادم تفتح /admin/supervisors/{id}، والتفاصيل عندنا نافذة فوق القائمة */
 function SupervisorLink() {
@@ -72,9 +84,13 @@ function SupervisorLink() {
 
 export function App() {
   usePortalRole()
+  usePageMeta()
+  const { pathname } = useLocation()
   return (
     <>
       <PageProgress />
+      <ErrorBoundary full resetKey={pathname}>
+      <Suspense fallback={<Spinner variant="page" />}>
       <Routes>
 
         <Route path="/" element={<RoleSelectionPage />} />
@@ -89,7 +105,7 @@ export function App() {
 
         {/* ════ Student protected ════ */}
         <Route element={<ProtectedRoute />}>
-          <Route element={<DashboardLayout />}>
+          <Route element={<StudentLayout />}>
             <Route path="/student/dashboard"         element={<DashboardPage />} />
             <Route path="/student/ideas"             element={<IdeasPage />} />
             <Route path="/student/ideas/:id"         element={<IdeaDetailPage />} />
@@ -141,20 +157,20 @@ export function App() {
 
         {/* ════ Committee protected ════ */}
         <Route element={<ProtectedStaffRoute role="committee" />}>
-          <Route element={<StaffLayout role="committee" />}>
+          <Route element={<CommitteeLayout role="committee" />}>
             <Route path="/committee/dashboard"           element={<CommitteeDashboardPage />} />
             <Route path="/committee/ideas"               element={<CommitteeIdeasPage />} />
             <Route path="/committee/ideas/:id"           element={<CommitteeIdeaDetailPage />} />
             <Route path="/committee/evaluations"         element={<CommitteeEvaluationsPage />} />
             <Route path="/committee/evaluations/:teamId" element={<CommitteeEvaluationTeamPage />} />
             <Route path="/committee/deadlines"           element={<CommitteeDeadlinesPage />} />
-            <Route path="/committee/profile"             element={<StaffProfilePage role="committee" />} />
+            <Route path="/committee/profile"             element={<CommitteeProfilePage role="committee" />} />
           </Route>
         </Route>
 
         {/* ════ Admin protected ════ */}
         <Route element={<ProtectedStaffRoute role="admin" />}>
-          <Route element={<StaffLayout role="admin" />}>
+          <Route element={<AdminLayout role="admin" />}>
             <Route path="/admin/dashboard"   element={<AdminDashboardPage />} />
             <Route path="/admin/statistics"  element={<AdminStatisticsPage />} />
             <Route path="/admin/supervisors" element={<AdminSupervisorsPage />} />
@@ -162,7 +178,7 @@ export function App() {
             <Route path="/admin/students"    element={<AdminStudentsPage />} />
             <Route path="/admin/committee"   element={<AdminCommitteePage />} />
             <Route path="/admin/terms"       element={<AdminTermsPage />} />
-            <Route path="/admin/profile"     element={<StaffProfilePage role="admin" />} />
+            <Route path="/admin/profile"     element={<AdminProfilePage role="admin" />} />
           </Route>
         </Route>
 
@@ -174,6 +190,8 @@ export function App() {
         <Route path="*" element={<NotFoundPage />} />
 
       </Routes>
+      </Suspense>
+      </ErrorBoundary>
     </>
   )
 }

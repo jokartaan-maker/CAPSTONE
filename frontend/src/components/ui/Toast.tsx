@@ -17,6 +17,8 @@ export interface ToastOptions {
   /** ms; 0 = stays until closed */
   duration?: number
   action?: { label: string; onClick: () => void }
+  /** عند اختفائه لأي سبب: انتهاء الوقت أو الإغلاق أو امتلاء القائمة */
+  onClose?: () => void
 }
 
 interface ToastItem extends ToastOptions {
@@ -37,13 +39,17 @@ const MAX = 4
 function push(variant: ToastVariant, title: ReactNode, opts: ToastOptions = {}) {
   const id = ++seq
   // collapse an identical toast that is still visible instead of stacking duplicates
-  items = items.filter(t => !(t.title === title && t.variant === variant && !t.leaving))
-  items = [...items, { id, variant, title, ...opts }].slice(-MAX)
+  const all  = [...items.filter(t => !(t.title === title && t.variant === variant && !t.leaving && !t.onClose)), { id, variant, title, ...opts }]
+  const gone = items.filter(t => !all.slice(-MAX).includes(t) && !t.leaving)
+  items = all.slice(-MAX)
+  gone.forEach(t => t.onClose?.())
   emit()
   return id
 }
 
 function dismiss(id: number) {
+  const closing = items.find(t => t.id === id && !t.leaving)
+  closing?.onClose?.()
   items = items.map(t => (t.id === id ? { ...t, leaving: true } : t))
   emit()
   window.setTimeout(() => { items = items.filter(t => t.id !== id); emit() }, 220)
