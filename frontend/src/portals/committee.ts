@@ -1,0 +1,9 @@
+/* بوابة اللجنة بعد الدخول */
+export { StaffLayout } from '../components/layout/StaffLayout'
+export { StaffProfilePage } from '../pages/StaffProfilePage'
+export { CommitteeDashboardPage } from '../pages/committee/DashboardPage'
+export { CommitteeIdeasPage } from '../pages/committee/IdeasPage'
+export { CommitteeIdeaDetailPage } from '../pages/committee/IdeaDetailPage'
+export { CommitteeEvaluationsPage } from '../pages/committee/EvaluationsPage'
+export { CommitteeEvaluationTeamPage } from '../pages/committee/EvaluationTeamPage'
+export { CommitteeDeadlinesPage } from '../pages/committee/DeadlinesPage'

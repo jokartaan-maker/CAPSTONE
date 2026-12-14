@@ -144,6 +144,7 @@ async function send<T>(path: string, opts: RequestOptions): Promise<T> {
     method,
     headers,
     body: body !== undefined ? JSON.stringify(body) : undefined,
+    keepalive: method === 'DELETE',   // حذف ينتظر «تراجع» يُرسل حتى لو أُغلقت الصفحة
   })
 
   const data = await parseJson(res)

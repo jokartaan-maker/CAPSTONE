@@ -14,6 +14,7 @@ import { useToastMessage } from '../../components/ui/Toast'
 import { useConfirm } from '../../components/ui/ConfirmDialog'
 
 import { EmptyState } from '../../components/ui/EmptyState'
+import { deleteWithUndo, useHidden } from '../../lib/undo'
 import { formatDayMonth } from '../../lib/format'
 import { Dropdown, FilterSelect, type DropdownOption } from '../../components/ui/Dropdown'
 
@@ -166,8 +167,9 @@ export function SupervisorNotesPage() {
   /* ?team_id= يأتي من صفحة تفاصيل الفريق */
   const [params, setParams] = useSearchParams()
   const teamId = Number(params.get('team_id')) || undefined
-  const { dialog, confirm } = useConfirm()
-  const [notes,   setNotes]   = useState<SupNote[]>([])
+  const isHidden = useHidden()
+  const [allNotes, setNotes]  = useState<SupNote[]>([])
+  const notes = allNotes.filter(n => !isHidden(`note-${n.id}`))
   const [summary, setSummary] = useState({ open:0, urgent_open:0, resolved:0 })
   const [teams,   setTeams]   = useState<SupTeam[]>([])
   const [loading, setLoading] = useState(true)
@@ -201,12 +203,11 @@ export function SupervisorNotesPage() {
     }
   }, [id, teamId])
 
-  const handleDelete = async (note: SupNote) => {
-    const ok = await confirm({ title:`حذف «${note.title}»`, confirmLabel:'حذف', danger:true })
-    if (!ok) return
-    try { await supNotesApi.destroy(note.id); setMsg('تم الحذف.'); void load() }
-    catch (err) { setError(err instanceof ApiError ? err.message : 'خطأ') }
-  }
+  const handleDelete = (note: SupNote) => deleteWithUndo({
+    key: `note-${note.id}`, message: `حُذفت «${note.title}»`,
+    commit: () => supNotesApi.destroy(note.id),
+    onDone: () => load(),
+  })
 
   const handleSaveNew = async () => {
     if (!newTeamId || !newTitle.trim() || !newBody.trim()) return
@@ -238,7 +239,6 @@ export function SupervisorNotesPage() {
 
   return (
     <div className="sl-wrap">
-      {dialog}
       <header className="sl-topbar">
         <div className="sl-topbar-breadcrumb">
           <Link to="/supervisor/dashboard">نظرة عامة</Link>

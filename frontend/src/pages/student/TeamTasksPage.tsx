@@ -8,14 +8,16 @@ import type { Task, TaskSummary, TaskStatus, TaskPriority, StoreTaskPayload, Upd
 import { HeaderBrand } from '../../components/ui/HeaderBrand'
 import { Alert } from '../../components/ui/Alert'
 import { Button } from '../../components/ui/Button'
+import { Modal } from '../../components/ui/Modal'
 import { CustomSelect } from '../../components/ui/controls'
 import { FilterSelect } from '../../components/ui/Dropdown'
 import { useToastMessage } from '../../components/ui/Toast'
-import { useConfirm } from '../../components/ui/ConfirmDialog'
 
 import { EmptyState } from '../../components/ui/EmptyState'
 import { formatDayMonth, todayKey } from '../../lib/format'
 import { DateField } from '../../components/ui/DateField'
+import { deleteWithUndo, useHidden } from '../../lib/undo'
+import { withoutTasks } from '../../lib/tasks'
 const STATUS_COLS: { key: TaskStatus; label: string; cls: string }[] = [
   { key: 'todo',        label: 'قيد الانتظار',  cls: 'todo'        },
   { key: 'in_progress', label: 'جارٍ التنفيذ',   cls: 'in_progress' },
@@ -91,7 +93,7 @@ function TaskCard({ task, perms, onStatusChange, onEdit, onDelete, dnd }: {
         {canChangeStatus ? (
           <CustomSelect
             id={`task-status-${task.id}`}
-            label=""
+            label="" ariaLabel={`حالة «${task.title}»`}
             value={task.status}
             onChange={v => onStatusChange(task.id, v as TaskStatus)}
             options={[
@@ -142,12 +144,6 @@ function TaskFormModal({ task, members, onClose, onSaved }: {
   const [error,       setError]       = useState('')
   const [err,         setErr]         = useState<Record<string,string>>({})
 
-  useEffect(() => {
-    const h = (e: KeyboardEvent) => { if (e.key === 'Escape') onClose() }
-    window.addEventListener('keydown', h)
-    return () => window.removeEventListener('keydown', h)
-  }, [onClose])
-
   const today = todayKey()
 
   const handleSubmit = async () => {
@@ -189,82 +185,70 @@ function TaskFormModal({ task, members, onClose, onSaved }: {
   }
 
   return (
-    <div className="modal-overlay" onClick={onClose}>
-      <div className="modal-box" onClick={e => e.stopPropagation()}>
-        <div className="modal-header">
-          <div>
-            <h2 className="modal-title">{isEdit ? 'تعديل المهمة' : 'إضافة مهمة جديدة'}</h2>
-          </div>
-          <button className="modal-close" onClick={onClose}>
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
-              <line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>
-            </svg>
-          </button>
+    <Modal title={isEdit ? 'تعديل المهمة' : 'إضافة مهمة جديدة'} onClose={onClose} onSubmit={() => void handleSubmit()}
+      footer={<>
+        <button type="button" className="btn btn-ghost" onClick={onClose}>إلغاء</button>
+        <Button loading={submitting} type="submit">{isEdit ? 'حفظ التعديلات' : 'إضافة المهمة'}</Button>
+      </>}>
+      {error && <Alert variant="error">{error}</Alert>}
+      <div className="field">
+        <label className="field-label">العنوان <span className="req">*</span></label>
+        <input className={`control no-icon${err.title?' has-error':''}`}
+          placeholder="وصف المهمة بإيجاز"
+          maxLength={150}
+          value={title} onChange={e => setTitle(e.target.value)} />
+        {err.title && <span className="field-error">{err.title}</span>}
+      </div>
+      <div className="field">
+        <label className="field-label">وصف (اختياري)</label>
+        <textarea className={`control no-icon${err.description?' has-error':''}`} rows={3}
+          placeholder="تفاصيل إضافية..."
+          maxLength={2000}
+          value={description} onChange={e => setDescription(e.target.value)} />
+        {err.description && <span className="field-error">{err.description}</span>}
+      </div>
+      <div className="field">
+        <CustomSelect
+          id="task-assignee"
+          label="المسؤول عن المهمة"
+          value={assignee}
+          onChange={v => setAssignee(v)}
+          options={[
+            { value: '', label: 'بدون مسؤول' },
+            ...members.map(m => ({ value: String(m.id), label: m.is_me ? `${m.name} (أنا)` : m.name })),
+          ]}
+        />
+        {err.assigned_to && <span className="field-error">{err.assigned_to}</span>}
+      </div>
+      <div className="tt-modal-row">
+        <div className="field" style={{flex:1}}>
+          <CustomSelect
+            id="task-priority"
+            label="الأولوية"
+            value={priority}
+            onChange={v => setPriority(v as TaskPriority)}
+            options={[
+              { value: 'low',    label: '🟢 منخفضة' },
+              { value: 'medium', label: '🟡 متوسطة' },
+              { value: 'high',   label: '🔴 عالية'  },
+            ]}
+          />
         </div>
-        <div className="modal-body">
-          {error && <Alert variant="error">{error}</Alert>}
-          <div className="field">
-            <label className="field-label">العنوان <span className="req">*</span></label>
-            <input className={`control no-icon${err.title?' has-error':''}`}
-              placeholder="وصف المهمة بإيجاز"
-              maxLength={150}
-              value={title} onChange={e => setTitle(e.target.value)} />
-            {err.title && <span className="field-error">{err.title}</span>}
-          </div>
-          <div className="field">
-            <label className="field-label">وصف (اختياري)</label>
-            <textarea className={`control no-icon${err.description?' has-error':''}`} rows={3}
-              placeholder="تفاصيل إضافية..."
-              maxLength={2000}
-              value={description} onChange={e => setDescription(e.target.value)} />
-            {err.description && <span className="field-error">{err.description}</span>}
-          </div>
-          <div className="field">
-            <CustomSelect
-              id="task-assignee"
-              label="المسؤول عن المهمة"
-              value={assignee}
-              onChange={v => setAssignee(v)}
-              options={[
-                { value: '', label: 'بدون مسؤول' },
-                ...members.map(m => ({ value: String(m.id), label: m.is_me ? `${m.name} (أنا)` : m.name })),
-              ]}
-            />
-            {err.assigned_to && <span className="field-error">{err.assigned_to}</span>}
-          </div>
-          <div className="tt-modal-row">
-            <div className="field" style={{flex:1}}>
-              <CustomSelect
-                id="task-priority"
-                label="الأولوية"
-                value={priority}
-                onChange={v => setPriority(v as TaskPriority)}
-                options={[
-                  { value: 'low',    label: '🟢 منخفضة' },
-                  { value: 'medium', label: '🟡 متوسطة' },
-                  { value: 'high',   label: '🔴 عالية'  },
-                ]}
-              />
-            </div>
-            <div className="field" style={{flex:1}}>
-              <DateField label="تاريخ الاستحقاق" value={dueDate} onChange={setDueDate}
-                min={today} error={err.due_date} placeholder="بدون موعد" />
-            </div>
-          </div>
-        </div>
-        <div className="modal-footer">
-          <button className="btn btn-ghost" onClick={onClose}>إلغاء</button>
-          <Button loading={submitting} onClick={handleSubmit}>{isEdit ? 'حفظ التعديلات' : 'إضافة المهمة'}</Button>
+        <div className="field" style={{flex:1}}>
+          <DateField label="تاريخ الاستحقاق" value={dueDate} onChange={setDueDate}
+            min={today} error={err.due_date} placeholder="بدون موعد" />
         </div>
       </div>
-    </div>
+    </Modal>
   )
 }
 
 export function TeamTasksPage() {
-  const { dialog, confirm } = useConfirm()
-  const [tasks,    setTasks]   = useState<Task[]>([])
-  const [summary,  setSummary] = useState<TaskSummary | null>(null)
+  const isHidden = useHidden()
+  const [allTasks,   setTasks]   = useState<Task[]>([])
+  const [rawSummary, setSummary] = useState<TaskSummary | null>(null)
+  const tasks   = allTasks.filter(t => !isHidden(`task-${t.id}`))
+  const summary = rawSummary && withoutTasks(rawSummary, allTasks.filter(t => isHidden(`task-${t.id}`)))
   const [loading,  setLoading] = useState(true)
   const [error,    setError]   = useState('')
   const [,      setMsg]     = useToastMessage()
@@ -317,21 +301,13 @@ export function TeamTasksPage() {
     if (id) void handleStatusChange(id, status)
   }
 
-  const handleDelete = async (id: number) => {
-    const ok = await confirm({
-      title:        'حذف المهمة',
-      message:      'هل أنت متأكد من حذف هذه المهمة؟ لا يمكن التراجع.',
-      confirmLabel: 'حذف',
-      danger:       true,
+  const handleDelete = (id: number) => {
+    const task = tasks.find(t => t.id === id)
+    deleteWithUndo({
+      key: `task-${id}`, message: `حُذفت «${task?.title ?? 'المهمة'}»`,
+      commit: () => tasksApi.destroy(id),
+      onDone: () => { setTasks(prev => prev.filter(t => t.id !== id)); return load() },
     })
-    if (!ok) return
-    try {
-      await tasksApi.destroy(id)
-      setTasks(prev => prev.filter(t => t.id !== id))
-      void load()   // تحديث الملخّص
-    } catch (err) {
-      setError(err instanceof ApiError ? err.message : 'تعذّر الحذف')
-    }
   }
 
   const onSaved = (message: string) => {
@@ -347,7 +323,6 @@ export function TeamTasksPage() {
 
   return (
     <div className="db-wrap">
-      {dialog}
       {showAdd && <TaskFormModal members={members} onClose={() => setShowAdd(false)} onSaved={onSaved} />}
       {editing && <TaskFormModal task={editing} members={members} onClose={() => setEditing(null)} onSaved={onSaved} />}
 

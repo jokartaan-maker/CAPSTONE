@@ -1,10 +1,11 @@
-import { NavLink, Outlet, useNavigate } from 'react-router-dom'
+import { NavLink, useNavigate } from 'react-router-dom'
 import { useAuth } from '../../context/AuthContext'
 import { CapstoneLogotype } from '../../components/ui/CapstoneLogotype'
 import { NotificationsProvider } from '../../context/NotificationsContext'
 import { CommandPalette } from '../ui/CommandPalette'
 import { AppShell } from './AppShell'
 import { UserMenu } from './UserMenu'
+import { PageOutlet } from '../ErrorBoundary'
 import { Icon, type IconName } from '../ui/icons'
 import './DashboardLayout.css'
 
@@ -90,7 +91,7 @@ export function DashboardLayout() {
 
       {/* ════════ MAIN ════════ */}
       <div className="ds-main">
-        <Outlet />
+        <PageOutlet />
       </div>
 
     </AppShell>

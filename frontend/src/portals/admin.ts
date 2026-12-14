@@ -1,0 +1,9 @@
+/* بوابة الإدارة بعد الدخول */
+export { StaffLayout } from '../components/layout/StaffLayout'
+export { StaffProfilePage } from '../pages/StaffProfilePage'
+export { AdminDashboardPage } from '../pages/admin/DashboardPage'
+export { AdminSupervisorsPage } from '../pages/admin/SupervisorsPage'
+export { AdminStudentsPage } from '../pages/admin/StudentsPage'
+export { AdminCommitteePage } from '../pages/admin/CommitteePage'
+export { AdminTermsPage } from '../pages/admin/TermsPage'
+export { AdminStatisticsPage } from '../pages/admin/StatisticsPage'

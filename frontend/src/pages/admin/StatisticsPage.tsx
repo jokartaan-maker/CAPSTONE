@@ -10,6 +10,7 @@ import { Button } from '../../components/ui/Button'
 import { Dropdown } from '../../components/ui/Dropdown'
 import { EmptyState } from '../../components/ui/EmptyState'
 import { toast } from '../../components/ui/Toast'
+import { PrintButton, PrintHeader } from '../../components/ui/Print'
 import './StatisticsPage.css'
 
 type Mark = 'good' | 'warn' | 'bad' | 'main' | 'none'
@@ -244,10 +245,11 @@ export function AdminStatisticsPage() {
           title={stats && !stats.results.students_graded ? 'لا توجد علامات معتمدة في هذا الفصل' : undefined}>
           تنزيل العلامات (CSV)
         </Button>
+        {stats && <PrintButton />}
       </>}>
       <LoadState {...state} onRetry={state.reload} rows={6}>
         {({ stats }) => stats
-          ? <Content s={stats} />
+          ? <><PrintHeader title="إحصائيات مشاريع التخرج" rows={[{ label: 'الفصل', value: term?.name }]} /><Content s={stats} /></>
           : <EmptyState card art="calendar" title="لا يوجد فصل حالي" text="اختر فصلاً من القائمة، أو فعّل فصلاً من صفحة الفصول."
               action={{ label: 'إدارة الفصول', to: '/admin/terms' }} />}
       </LoadState>

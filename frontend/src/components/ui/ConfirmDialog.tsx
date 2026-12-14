@@ -7,7 +7,9 @@
  *   ...
  *   return <>{dialog}</>
  */
-import { useState, useCallback } from 'react'
+import { useState, useCallback, useRef } from 'react'
+import { createPortal } from 'react-dom'
+import { useDialog } from '../../hooks/useDialog'
 import './ConfirmDialog.css'
 
 interface ConfirmOptions {
@@ -22,28 +24,13 @@ interface DialogState extends ConfirmOptions {
   resolve: (v: boolean) => void
 }
 
-export function useConfirm() {
-  const [state, setState] = useState<DialogState | null>(null)
-
-  const confirm = useCallback((opts: ConfirmOptions): Promise<boolean> => {
-    return new Promise(resolve => {
-      setState({ ...opts, resolve })
-    })
-  }, [])
-
-  const handleConfirm = () => {
-    state?.resolve(true)
-    setState(null)
-  }
-
-  const handleCancel = () => {
-    state?.resolve(false)
-    setState(null)
-  }
-
-  const dialog = state ? (
-    <div className="cd-overlay" onClick={handleCancel} role="dialog" aria-modal="true">
-      <div className="cd-box" onClick={e => e.stopPropagation()}>
+/** في الحذف يبدأ التركيز على «إلغاء» حتى لا ينفّذه Enter بالخطأ */
+function ConfirmBox({ state, onConfirm, onCancel }: { state: ConfirmOptions; onConfirm: () => void; onCancel: () => void }) {
+  const boxRef = useRef<HTMLDivElement>(null)
+  useDialog(boxRef, onCancel)
+  return createPortal(
+    <div className="cd-overlay" dir="rtl" onMouseDown={e => { if (e.target === e.currentTarget) onCancel() }}>
+      <div className="cd-box" ref={boxRef} tabIndex={-1} role="alertdialog" aria-modal="true" aria-label={state.title} style={{ outline: 'none' }}>
 
         {/* Icon */}
         <div className={`cd-icon-wrap ${state.danger ? 'danger' : 'info'}`}>
@@ -72,21 +59,45 @@ export function useConfirm() {
 
         {/* Actions */}
         <div className="cd-actions">
-          <button className="cd-cancel-btn" onClick={handleCancel}>
+          <button type="button" className="cd-cancel-btn" onClick={onCancel} autoFocus={state.danger}>
             {state.cancelLabel ?? 'إلغاء'}
           </button>
           <button
+            type="button"
             className={`cd-confirm-btn ${state.danger ? 'danger' : 'primary'}`}
-            onClick={handleConfirm}
-            autoFocus
+            onClick={onConfirm}
+            autoFocus={!state.danger}
           >
             {state.confirmLabel ?? 'تأكيد'}
           </button>
         </div>
 
       </div>
-    </div>
-  ) : null
+    </div>,
+    document.body,
+  )
+}
+
+export function useConfirm() {
+  const [state, setState] = useState<DialogState | null>(null)
+
+  const confirm = useCallback((opts: ConfirmOptions): Promise<boolean> => {
+    return new Promise(resolve => {
+      setState({ ...opts, resolve })
+    })
+  }, [])
+
+  const handleConfirm = () => {
+    state?.resolve(true)
+    setState(null)
+  }
+
+  const handleCancel = () => {
+    state?.resolve(false)
+    setState(null)
+  }
+
+  const dialog = state ? <ConfirmBox state={state} onConfirm={handleConfirm} onCancel={handleCancel} /> : null
 
   return { dialog, confirm }
 }

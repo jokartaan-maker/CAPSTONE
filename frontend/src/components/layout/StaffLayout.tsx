@@ -1,4 +1,4 @@
-import { NavLink, Outlet, useNavigate } from 'react-router-dom'
+import { NavLink, useNavigate } from 'react-router-dom'
 import { useStaffAuth } from '../../context/StaffAuthContext'
 import type { StaffRole } from '../../api/staffAuth'
 import { CapstoneLogotype } from '../ui/CapstoneLogotype'
@@ -6,6 +6,7 @@ import { NotificationsProvider } from '../../context/NotificationsContext'
 import { CommandPalette } from '../ui/CommandPalette'
 import { AppShell } from './AppShell'
 import { UserMenu } from './UserMenu'
+import { PageOutlet } from '../ErrorBoundary'
 import { Icon, type IconName } from '../ui/icons'
 import './SupervisorLayout.css'
 import './StaffLayout.css'
@@ -82,7 +83,7 @@ export function StaffLayout({ role }: { role: StaffRole }) {
             profileTo={`/${role}/profile`} profileLabel="ملفي الشخصي" onLogout={handleLogout} />
         </aside>
 
-        <div className="sl-main"><Outlet /></div>
+        <div className="sl-main"><PageOutlet /></div>
       </AppShell>
     </NotificationsProvider>
   )

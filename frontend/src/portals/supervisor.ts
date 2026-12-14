@@ -1,0 +1,10 @@
+/* بوابة المشرف بعد الدخول */
+export { SupervisorLayout } from '../components/layout/SupervisorLayout'
+export { SupervisorDashboardPage } from '../pages/supervisor/DashboardPage'
+export { SupervisorTeamsPage } from '../pages/supervisor/TeamsPage'
+export { SupervisorTeamDetailPage } from '../pages/supervisor/TeamDetailPage'
+export { SupervisorSubmissionsPage } from '../pages/supervisor/SubmissionsPage'
+export { SupervisorNotesPage } from '../pages/supervisor/NotesPage'
+export { SupervisorProfilePage } from '../pages/supervisor/ProfilePage'
+export { SupervisorTeamTasksPage } from '../pages/supervisor/TeamTasksPage'
+export { SupervisorCalendarPage } from '../pages/supervisor/CalendarPage'

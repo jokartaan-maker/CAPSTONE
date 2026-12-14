@@ -1,0 +1,48 @@
+.print-head { display: none; }
+
+@media print {
+  @page { size: A4; margin: 14mm; }
+  * { animation: none !important; transition: none !important; box-shadow: none !important; }
+  html, body, #root { height: auto !important; background: #fff !important; }
+  body { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+
+  /* الهيكل: المحتوى وحده، بدون قوائم وأشرطة وأزرار */
+  aside, .nav-scrim, .sl-topbar, .db-topbar, .toaster, .pp-track, .modal-overlay, .sl-page-head, .sl-card-link, .no-print { display: none !important; }
+  .app-shell, .sl-main, .ds-main, .sl-wrap, .sl-body, .sl-body-inner {
+    display: block !important; height: auto !important; max-height: none !important; max-width: none !important;
+    overflow: visible !important; padding: 0 !important; margin: 0 !important; background: #fff !important;
+  }
+  /* مقاسات الورق أصغر من الشاشة */
+  :root:root { --fs-2xs: 7.5pt; --fs-xs: 8pt; --fs-sm: 8.5pt; --fs-base: 9.5pt; --fs-md: 10.5pt; --fs-lg: 11.5pt; --fs-2xl: 15pt; --fs-3xl: 17pt; --fs-4xl: 18pt; }
+  .cap-mark { filter: none !important; }
+  .sl-card-header { padding: 12px 16px 0 !important; }
+  .sl-card-body { padding: 12px 16px !important; }
+  .st-table { min-width: 0 !important; width: 100% !important; }
+  .st-table th, .st-table td { padding: 6px 8px !important; min-width: 0 !important; white-space: normal !important; }
+
+  /* الإحصائيات */
+  .st-stats { grid-template-columns: repeat(4, 1fr) !important; gap: 10px !important; }
+  .sup-stat-card { padding: 10px 14px !important; }
+  .as-grid { grid-template-columns: repeat(3, 1fr) !important; gap: 10px !important; margin-bottom: 10px !important; }
+  .as-wide { margin-bottom: 10px !important; }
+  .as-results { grid-template-columns: 1fr 1fr !important; }
+
+  /* العلامة النهائية: النتيجة أولاً، ثم تفصيلها */
+  .st-grid-2:has(> .sl-card > .fg-total) { display: flex !important; flex-direction: column-reverse; align-items: stretch !important; gap: 12px !important; }
+  .fg-total { padding-block: 16px !important; gap: 4px !important; }
+  .fg-total-value { font-size: 34pt !important; }
+
+  .sl-card, .sup-stat-card { break-inside: avoid; border-color: #cfd6dd !important; }
+  .st-table-wrap { overflow: visible !important; }
+  .st-table thead { display: table-header-group; }
+  .st-table tr { break-inside: avoid; }
+
+  .print-head { display: block; margin-bottom: 8mm; }
+  .print-head-top { display: flex; justify-content: space-between; align-items: center; padding-bottom: 5mm; border-bottom: 1.5px solid var(--primary); font-size: 10pt; color: #4a5560; }
+  .print-head h1 { margin: 6mm 0 4mm; font-size: 18pt; font-weight: 700; }
+  .print-head dl { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5mm 10mm; font-size: 10.5pt; }
+  .print-head dl > div { display: flex; gap: 6px; }
+  .print-head dt { color: #4a5560; }
+  .print-head dt::after { content: ':'; }
+  .print-head dd { margin: 0; font-weight: 600; }
+}

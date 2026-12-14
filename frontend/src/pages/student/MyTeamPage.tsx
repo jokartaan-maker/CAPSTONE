@@ -11,6 +11,7 @@ import { Input } from '../../components/ui/controls'
 import { HeaderBrand } from '../../components/ui/HeaderBrand'
 import { Alert } from '../../components/ui/Alert'
 import { Button } from '../../components/ui/Button'
+import { Modal } from '../../components/ui/Modal'
 import { useToastMessage } from '../../components/ui/Toast'
 import { useConfirm } from '../../components/ui/ConfirmDialog'
 
@@ -145,10 +146,7 @@ function InviteMemberModal({ onClose, onInvited, onExternalAdded, existingEmails
   useEffect(() => {
     void loadStudents()
     void authApi.registerOptions().then(r => setMajors(r.majors)).catch(() => null)
-    const h = (e: KeyboardEvent) => { if (e.key === 'Escape') onClose() }
-    window.addEventListener('keydown', h)
-    return () => window.removeEventListener('keydown', h)
-  }, [onClose])
+  }, [])
 
   const handleInvite = async (studentId: number) => {
     setInviting(studentId); setError('')
@@ -162,146 +160,123 @@ function InviteMemberModal({ onClose, onInvited, onExternalAdded, existingEmails
   }
 
   return (
-    <div className="modal-overlay" onClick={onClose}>
-      <div className="modal-box" onClick={e => e.stopPropagation()} style={{ maxWidth: 500 }}>
-
-        <div className="modal-header">
-          <div>
-            <h2 className="modal-title">إضافة عضو جديد</h2>
-            <p className="modal-sub">
-              {tab === 'registered'
-                ? 'ابحث عن طالب مسجّل وأرسل له دعوة للانضمام'
-                : 'أضف زميلاً غير مسجّل بالمنصة باسمه وبريده الإلكتروني'}
-            </p>
-          </div>
-          <button className="modal-close" onClick={onClose}>
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
-              <line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>
-            </svg>
-          </button>
-        </div>
-
-        <div className="modal-body">
-          <div className="mt-tabs" role="tablist">
-            <button type="button" role="tab" aria-selected={tab === 'registered'}
-              className={`mt-tab${tab === 'registered' ? ' active' : ''}`}
-              onClick={() => setTab('registered')}>
-              طالب مسجّل بالمنصة
-            </button>
-            <button type="button" role="tab" aria-selected={tab === 'external'}
-              className={`mt-tab${tab === 'external' ? ' active' : ''}`}
-              onClick={() => setTab('external')}>
-              غير مسجّل (اسم وإيميل)
-            </button>
-          </div>
-
-          {tab === 'external' ? (
-            <ExternalMemberForm existingEmails={existingEmails} onAdded={onExternalAdded} />
-          ) : (
-          <>
-          {error && <Alert variant="error">{error}</Alert>}
-
-          {/* Search */}
-          <div className="ideas-search-wrap" style={{ marginBottom: 14 }}>
-            <svg className="ideas-search-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
-              <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
-            </svg>
-            <input
-              className="ideas-search-input"
-              placeholder="ابحث باسم الطالب أو تخصصه"
-              value={search}
-              onChange={e => setSearch(e.target.value)}
-              onKeyDown={e => e.key === 'Enter' && void loadStudents(search)}
-            />
-          </div>
-
-          <div className="filter-row" style={{ marginBottom: 14 }}>
-            <FilterSelect label="التخصص" value={major} options={majors.map(m => ({ value: m, label: m }))}
-              onChange={v => { setMajor(v); void loadStudents(search, v) }} />
-          </div>
-
-          <div className="field" style={{ marginBottom: 14 }}>
-            <label className="field-label" htmlFor="invite-message">رسالة مع الدعوة (اختياري)</label>
-            <textarea id="invite-message" className="control no-icon" rows={2} maxLength={500}
-              placeholder="مثال: نحتاج شخصاً للواجهات، ورأينا مهاراتك مناسبة"
-              value={message} onChange={e => setMessage(e.target.value)} />
-          </div>
-
-          {/* Students list */}
-          {loading ? (
-            <div className="mt-invite-list">
-              {[1,2,3].map(i => (
-                <div key={i} className="mt-invite-row">
-                  <div className="skel-block" style={{ width:38, height:38, borderRadius:'50%', flexShrink:0 }}/>
-                  <div style={{ flex:1 }}>
-                    <div className="skel-block" style={{ width:'50%', height:13, borderRadius:4, marginBottom:6 }}/>
-                    <div className="skel-block" style={{ width:'70%', height:10, borderRadius:4 }}/>
-                  </div>
-                </div>
-              ))}
-            </div>
-          ) : students.length === 0 ? (
-            <EmptyState compact art="user" title="لا يوجد طلاب متاحون حالياً"
-              text="يمكنك إضافة زميل غير مسجّل باسمه وبريده."
-              action={{ label: 'إضافة غير مسجّل', onClick: () => setTab('external') }} />
-          ) : (
-            <div className="mt-invite-list">
-              {students.map(s => {
-                const isInvited = invited.includes(s.id)
-                return (
-                  <div key={s.id} className="mt-invite-row">
-                    <div className="mt-invite-avatar">
-                      {s.name.split(' ').slice(0,2).map(w=>w[0]).join('').toUpperCase()}
-                    </div>
-                    <div className="mt-invite-info">
-                      <div className="mt-invite-name">{s.name}</div>
-                      <div className="mt-invite-meta">
-                        {s.major ?? '—'}
-                        {s.study_year ? ` · السنة ${s.study_year}` : ''}
-                      </div>
-                      {s.skills.length > 0 && (
-                        <div className="mt-member-skills" style={{ marginTop: 4 }}>
-                          {s.skills.slice(0,3).map(sk => (
-                            <span key={sk} className="mt-skill">{sk}</span>
-                          ))}
-                        </div>
-                      )}
-                    </div>
-                    <div className="mt-invite-action">
-                      {isInvited ? (
-                        <span className="mt-invited-badge">
-                          <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
-                            <polyline points="20 6 9 17 4 12"/>
-                          </svg>
-                          أُرسلت
-                        </span>
-                      ) : (
-                        <button
-                          className="btn btn-primary mt-invite-btn"
-                          disabled={inviting === s.id}
-                          onClick={() => void handleInvite(s.id)}
-                        >
-                          {inviting === s.id ? '...' : 'دعوة'}
-                        </button>
-                      )}
-                    </div>
-                  </div>
-                )
-              })}
-            </div>
-          )}
-          </>
-          )}
-        </div>
-
-        <div className="modal-footer">
-          <button className="btn btn-secondary" style={{ width:'100%' }} onClick={onClose}>
-            إغلاق
-          </button>
-        </div>
-
+    <Modal title={'إضافة عضو جديد'} sub={tab === 'registered' ? 'ابحث عن طالب مسجّل وأرسل له دعوة للانضمام' : 'أضف زميلاً غير مسجّل بالمنصة باسمه وبريده الإلكتروني'} width={500} onClose={onClose}
+      footer={<>
+        <button type="button" className="btn btn-secondary" style={{ width:'100%' }} onClick={onClose}>
+          إغلاق
+        </button>
+      </>}>
+      <div className="mt-tabs" role="tablist">
+        <button type="button" role="tab" aria-selected={tab === 'registered'}
+          className={`mt-tab${tab === 'registered' ? ' active' : ''}`}
+          onClick={() => setTab('registered')}>
+          طالب مسجّل بالمنصة
+        </button>
+        <button type="button" role="tab" aria-selected={tab === 'external'}
+          className={`mt-tab${tab === 'external' ? ' active' : ''}`}
+          onClick={() => setTab('external')}>
+          غير مسجّل (اسم وإيميل)
+        </button>
       </div>
-    </div>
+
+      {tab === 'external' ? (
+        <ExternalMemberForm existingEmails={existingEmails} onAdded={onExternalAdded} />
+      ) : (
+      <>
+      {error && <Alert variant="error">{error}</Alert>}
+
+      {/* Search */}
+      <div className="ideas-search-wrap" style={{ marginBottom: 14 }}>
+        <svg className="ideas-search-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+          <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
+        </svg>
+        <input
+          className="ideas-search-input"
+          placeholder="ابحث باسم الطالب أو تخصصه"
+          value={search}
+          onChange={e => setSearch(e.target.value)}
+          onKeyDown={e => e.key === 'Enter' && void loadStudents(search)}
+        />
+      </div>
+
+      <div className="filter-row" style={{ marginBottom: 14 }}>
+        <FilterSelect label="التخصص" value={major} options={majors.map(m => ({ value: m, label: m }))}
+          onChange={v => { setMajor(v); void loadStudents(search, v) }} />
+      </div>
+
+      <div className="field" style={{ marginBottom: 14 }}>
+        <label className="field-label" htmlFor="invite-message">رسالة مع الدعوة (اختياري)</label>
+        <textarea id="invite-message" className="control no-icon" rows={2} maxLength={500}
+          placeholder="مثال: نحتاج شخصاً للواجهات، ورأينا مهاراتك مناسبة"
+          value={message} onChange={e => setMessage(e.target.value)} />
+      </div>
+
+      {/* Students list */}
+      {loading ? (
+        <div className="mt-invite-list">
+          {[1,2,3].map(i => (
+            <div key={i} className="mt-invite-row">
+              <div className="skel-block" style={{ width:38, height:38, borderRadius:'50%', flexShrink:0 }}/>
+              <div style={{ flex:1 }}>
+                <div className="skel-block" style={{ width:'50%', height:13, borderRadius:4, marginBottom:6 }}/>
+                <div className="skel-block" style={{ width:'70%', height:10, borderRadius:4 }}/>
+              </div>
+            </div>
+          ))}
+        </div>
+      ) : students.length === 0 ? (
+        <EmptyState compact art="user" title="لا يوجد طلاب متاحون حالياً"
+          text="يمكنك إضافة زميل غير مسجّل باسمه وبريده."
+          action={{ label: 'إضافة غير مسجّل', onClick: () => setTab('external') }} />
+      ) : (
+        <div className="mt-invite-list">
+          {students.map(s => {
+            const isInvited = invited.includes(s.id)
+            return (
+              <div key={s.id} className="mt-invite-row">
+                <div className="mt-invite-avatar">
+                  {s.name.split(' ').slice(0,2).map(w=>w[0]).join('').toUpperCase()}
+                </div>
+                <div className="mt-invite-info">
+                  <div className="mt-invite-name">{s.name}</div>
+                  <div className="mt-invite-meta">
+                    {s.major ?? '—'}
+                    {s.study_year ? ` · السنة ${s.study_year}` : ''}
+                  </div>
+                  {s.skills.length > 0 && (
+                    <div className="mt-member-skills" style={{ marginTop: 4 }}>
+                      {s.skills.slice(0,3).map(sk => (
+                        <span key={sk} className="mt-skill">{sk}</span>
+                      ))}
+                    </div>
+                  )}
+                </div>
+                <div className="mt-invite-action">
+                  {isInvited ? (
+                    <span className="mt-invited-badge">
+                      <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+                        <polyline points="20 6 9 17 4 12"/>
+                      </svg>
+                      أُرسلت
+                    </span>
+                  ) : (
+                    <button
+                      className="btn btn-primary mt-invite-btn"
+                      disabled={inviting === s.id}
+                      onClick={() => void handleInvite(s.id)}
+                    >
+                      {inviting === s.id ? '...' : 'دعوة'}
+                    </button>
+                  )}
+                </div>
+              </div>
+            )
+          })}
+        </div>
+      )}
+      </>
+      )}
+    </Modal>
   )
 }
 
