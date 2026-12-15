@@ -1,0 +1,69 @@
+/* ============================================================
+   حركات المحتوى. كلها تعمل مرة عند الظهور، وتتوقف عند من أوقف الحركات في جهازه.
+   نحرّك translate و clip-path وليس transform، فلا تتعارض مع حركات المرور بالماوس.
+   ============================================================ */
+
+/* ── علامة الإنجاز ── */
+.done-check { flex-shrink: 0; }
+.done-check circle { fill: var(--mark-good); }
+.done-check path { fill: none; stroke: #fff; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 1; }
+
+.confetti { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 950; pointer-events: none; }
+
+/* ── خلفية لوحات الأدوار ── */
+.al-panel, .gate { isolation: isolate; }
+.rb { position: absolute; inset: 0; z-index: -1; overflow: hidden; border-radius: inherit; pointer-events: none; }
+.rb i {
+  position: absolute; border-radius: 50%;
+  translate: calc(var(--px, 0) * var(--far)) calc(var(--py, 0) * var(--far));
+}
+.rb i:nth-child(1) { --far: 26px; width: 420px; height: 420px; top: -150px; left: -130px; background: radial-gradient(circle, color-mix(in srgb, var(--role-hi) 26%, transparent), transparent 68%); }
+.rb i:nth-child(2) { --far: -20px; width: 380px; height: 380px; bottom: -130px; right: -140px; background: radial-gradient(circle, color-mix(in srgb, var(--role-hi) 17%, transparent), transparent 68%); }
+.rb i:nth-child(3) { --far: 12px; width: 250px; height: 250px; top: 24%; right: -110px; border: 1.5px solid rgba(255, 255, 255, .1); }
+.rb i:nth-child(4) { --far: -32px; width: 120px; height: 120px; bottom: 24%; left: -34px; border: 1.5px solid color-mix(in srgb, var(--role-hi) 24%, transparent); }
+
+@media (prefers-reduced-motion: no-preference) {
+  .rb i { transition: translate .9s cubic-bezier(.2, .7, .3, 1); animation: rb-drift 19s ease-in-out infinite alternate; }
+  .rb i:nth-child(1) { --dx: 70px;  --dy: 60px; }
+  .rb i:nth-child(2) { --dx: -60px; --dy: -70px; animation-duration: 23s; animation-delay: -6s; }
+  .rb i:nth-child(3) { --dx: -44px; --dy: 56px;  animation-duration: 16s; animation-delay: -9s; }
+  .rb i:nth-child(4) { --dx: 48px;  --dy: -64px; animation-duration: 13s; animation-delay: -4s; }
+
+  /* ── دخول البطاقات بالتتابع ── */
+  .dx > :not(.dx-cols, :has(.skel-block), .dx-skel),
+  .dx > .dx-cols > :not(:has(.skel-block), .dx-skel),
+  :is(.st-stats, .as-grid, .st-grid-2, .account-grid, .st-list, .ideas-grid, .et-grid, .sup-teams-grid, .mi-list, .jr-list, .rp-list, .sn-list, .sn-summary, .tt-summary, .sup-task-summary, .tt-columns) > :not(:has(.skel-block)) {
+    animation: card-in .34s cubic-bezier(.2, .7, .3, 1) backwards;
+    animation-delay: calc(var(--i, 0) * 40ms);
+  }
+  .dx > :nth-child(2) { --i: 2; } .dx > :nth-child(3) { --i: 3; } .dx > :nth-child(n + 4) { --i: 4; }
+  .dx > .dx-cols > :nth-child(2) { --i: 1; }
+  .dx > .dx-cols:nth-child(n + 2) > :nth-child(2) { --i: 4; }
+  :is(.st-stats, .as-grid, .st-grid-2, .account-grid, .st-list, .ideas-grid, .et-grid, .sup-teams-grid, .mi-list, .jr-list, .rp-list, .sn-list, .sn-summary, .tt-summary, .sup-task-summary, .tt-columns) {
+    > :nth-child(2) { --i: 1; } > :nth-child(3) { --i: 2; } > :nth-child(4) { --i: 3; }
+    > :nth-child(5) { --i: 4; } > :nth-child(n + 6) { --i: 5; }
+  }
+
+  /* ── الأشرطة تمتلئ من اليمين، والأعمدة تطلع من الأسفل ── */
+  .dx-bar > span, .dx-next-bar > span, .dx-split-bar, .st-bar > span, .as-seg, .as-bar, .dc-seg, .et-progress-fill, .idd-team-bar-fill {
+    animation: fill-x .48s cubic-bezier(.3, .8, .3, 1) .16s backwards;
+  }
+  .dx-bar > span, .dx-next-bar > span, .et-progress-fill { transition: width .45s cubic-bezier(.3, .8, .3, 1); }
+  .dx-split-bar > span { transition: flex-grow .45s cubic-bezier(.3, .8, .3, 1); }
+  .dc-col-bar { animation: fill-y .46s cubic-bezier(.3, .8, .3, 1) calc(.1s + var(--d, 0) * 40ms) backwards; }
+  .dc-col-val { animation: fade-in .25s ease calc(.4s + var(--d, 0) * 40ms) backwards; }
+  .dc-col:nth-child(2) { --d: 1; } .dc-col:nth-child(3) { --d: 2; } .dc-col:nth-child(4) { --d: 3; }
+  .dc-col:nth-child(5) { --d: 4; } .dc-col:nth-child(6) { --d: 5; } .dc-col:nth-child(7) { --d: 6; }
+
+  /* ── إنجاز المهمة ── */
+  .done-check.draw circle { animation: check-pop .34s cubic-bezier(.3, 1.5, .6, 1) backwards; transform-origin: center; }
+  .done-check.draw path { animation: check-draw .3s ease-out .2s backwards; }
+}
+
+@keyframes rb-drift { from { transform: translate(0, 0); } to { transform: translate(var(--dx), var(--dy)); } }
+@keyframes card-in { from { opacity: 0; translate: 0 12px; } }
+@keyframes fill-x { from { clip-path: inset(0 0 0 100%); } to { clip-path: inset(0); } }
+@keyframes fill-y { from { clip-path: inset(100% 0 0 0); } to { clip-path: inset(0); } }
+@keyframes fade-in { from { opacity: 0; } }
+@keyframes check-pop { from { transform: scale(0); } }
+@keyframes check-draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }

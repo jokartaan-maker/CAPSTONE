@@ -10,7 +10,17 @@
 
 .fg-total { display: flex; flex-direction: column; align-items: center; gap: 8px; padding-block: 28px; text-align: center; }
 .fg-total-label { font-size: var(--fs-sm); font-weight: 600; color: var(--fg-3); }
-.fg-total-value { font-size: 56px; font-weight: 700; line-height: 1.1; }
-.fg-total-value.ok { color: var(--success-fg); }
-.fg-total-value.no { color: var(--danger-fg); }
+.fg-ring { position: relative; display: grid; place-items: center; width: 176px; height: 176px; margin-block: 8px; color: var(--success-fg); }
+.fg-ring.no { color: var(--danger-fg); }
+.fg-ring svg { position: absolute; inset: 0; }
+.fg-ring circle { fill: none; stroke-width: 8; }
+.fg-ring .track { stroke: var(--surface-4); }
+.fg-ring .fill { stroke: currentColor; stroke-linecap: round; }
+.fg-total-value { font-size: 46px; font-weight: 700; line-height: 1.1; font-variant-numeric: tabular-nums; }
+@media (prefers-reduced-motion: no-preference) {
+  .fg-ring .fill { animation: fg-fill .5s cubic-bezier(.33, 1, .68, 1) backwards; }
+}
+@keyframes fg-fill { from { stroke-dasharray: 0 100; } }
 .fg-total-date { margin-top: 6px; font-size: var(--fs-xs); color: var(--fg-4); }
+/* على الموبايل: النتيجة أولاً ثم تفصيلها */
+@media screen and (max-width: 1000px) { .st-grid-2 > .sl-card:has(> .fg-total) { order: -1; } }

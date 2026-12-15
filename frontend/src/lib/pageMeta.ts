@@ -1,5 +1,6 @@
 import { useEffect } from 'react'
 import { matchPath, useLocation } from 'react-router-dom'
+import { cssColor } from './cssColor'
 
 /** عنوان تبويب المتصفح لكل صفحة. الأدق أولاً: /teams/:id/tasks قبل /teams/:id */
 const TITLES: [string, string][] = [
@@ -25,20 +26,11 @@ const TITLES: [string, string][] = [
   ['/admin/committee', 'أعضاء اللجنة'], ['/admin/terms', 'الفصول الدراسية'],
 ]
 
-const rgb = (c: string) => {
-  const p = c.match(/-?[\d.]+(?:e-?\d+)?/g)!.slice(0, 3).map(Number)
-  return `rgb(${p.map(v => Math.round(c.startsWith('color(') ? v * 255 : v)).join(',')})`
-}
-
 /** الشعار بألوان البوابة الحالية (نفس متغيرات CapstoneMark) */
 function drawIcon() {
   const link = document.querySelector<HTMLLinkElement>('link[rel="icon"]')
   if (!link) return
-  const probe = document.createElement('i')
-  document.body.append(probe)
-  const read = (v: string) => { probe.style.color = `var(${v})`; return rgb(getComputedStyle(probe).color) }
-  const a = read('--mark-a'), b = read('--mark-b'), accent = read('--mark-accent')
-  probe.remove()
+  const a = cssColor('--mark-a'), b = cssColor('--mark-b'), accent = cssColor('--mark-accent')
   link.href = 'data:image/svg+xml,' + encodeURIComponent(
     `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40"><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop stop-color="${a}"/><stop offset="1" stop-color="${b}"/></linearGradient>` +
     `<rect width="40" height="40" rx="11" fill="url(#g)"/><path d="M20 6.6 35 13.4 20 20.2 5 13.4Z" fill="#fff"/><path d="M11.5 16.8v5c0 2.1 3.8 3.8 8.5 3.8s8.5-1.7 8.5-3.8v-5L20 20.7Z" fill="#fff" fill-opacity=".78"/>` +

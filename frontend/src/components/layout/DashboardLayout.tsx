@@ -4,6 +4,8 @@ import { CapstoneLogotype } from '../../components/ui/CapstoneLogotype'
 import { NotificationsProvider } from '../../context/NotificationsContext'
 import { CommandPalette } from '../ui/CommandPalette'
 import { AppShell } from './AppShell'
+import { NavMarker } from './NavMarker'
+import { Tour } from '../tour/Tour'
 import { UserMenu } from './UserMenu'
 import { PageOutlet } from '../ErrorBoundary'
 import { Icon, type IconName } from '../ui/icons'
@@ -82,6 +84,7 @@ export function DashboardLayout() {
               ))}
             </div>
           ))}
+          <NavMarker />
         </nav>
 
         <UserMenu name={student?.name} email={student?.email} roleLabel="طالب"
@@ -95,6 +98,7 @@ export function DashboardLayout() {
       </div>
 
     </AppShell>
+    <Tour role="student" userId={student?.id} />
     </NotificationsProvider>
   )
 }

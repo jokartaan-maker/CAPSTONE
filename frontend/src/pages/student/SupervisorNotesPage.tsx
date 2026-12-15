@@ -3,6 +3,7 @@ import { Link, useParams, useNavigate } from 'react-router-dom'
 import './SupervisorNotesPage.css'
 import { notesApi } from '../../api/notes'
 import { teamsApi } from '../../api/teams'
+import { useUnsaved } from '../../lib/unsaved'
 import { ApiError } from '../../api/client'
 import type { SupervisorNote, NoteReply } from '../../types/api'
 import { HeaderBrand } from '../../components/ui/HeaderBrand'
@@ -11,6 +12,7 @@ import { Button } from '../../components/ui/Button'
 import { useToastMessage } from '../../components/ui/Toast'
 import { useConfirm } from '../../components/ui/ConfirmDialog'
 
+import { CountUp } from '../../components/ui/CountUp'
 import { EmptyState } from '../../components/ui/EmptyState'
 import { formatDayMonth, formatDayMonthTime } from '../../lib/format'
 /* ── Priority badge ── */
@@ -42,6 +44,7 @@ function NoteDetail({ id }: { id: number }) {
   const [error,    setError]    = useState('')
   const [reply,    setReply]    = useState('')
   const [sending,  setSending]  = useState(false)
+  useUnsaved(!!reply.trim())
   const [,      setMsg]      = useToastMessage()
   const [resolving,setResolving]= useState(false)
   /* تعليم الملاحظة كمُعالَجة متاح لقائد الفريق فقط (الخادم يرد 403 لغيره) */
@@ -318,15 +321,15 @@ export function SupervisorNotesPage() {
               {/* Summary stats */}
               <div className="sn-summary">
                 <div className={`sn-summary-card${summary.urgent_open > 0 ? ' urgent' : ''}`}>
-                  <div className="sn-summary-val">{summary.open}</div>
+                  <div className="sn-summary-val"><CountUp value={summary.open} /></div>
                   <div className="sn-summary-label">مفتوحة</div>
                 </div>
                 <div className={`sn-summary-card${summary.urgent_open > 0 ? ' urgent' : ''}`}>
-                  <div className="sn-summary-val">{summary.urgent_open}</div>
+                  <div className="sn-summary-val"><CountUp value={summary.urgent_open} /></div>
                   <div className="sn-summary-label">عاجلة</div>
                 </div>
                 <div className="sn-summary-card">
-                  <div className="sn-summary-val">{summary.resolved}</div>
+                  <div className="sn-summary-val"><CountUp value={summary.resolved} /></div>
                   <div className="sn-summary-label">مُعالَجة</div>
                 </div>
               </div>

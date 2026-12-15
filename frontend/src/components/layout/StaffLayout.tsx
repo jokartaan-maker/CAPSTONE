@@ -5,6 +5,8 @@ import { CapstoneLogotype } from '../ui/CapstoneLogotype'
 import { NotificationsProvider } from '../../context/NotificationsContext'
 import { CommandPalette } from '../ui/CommandPalette'
 import { AppShell } from './AppShell'
+import { NavMarker } from './NavMarker'
+import { Tour } from '../tour/Tour'
 import { UserMenu } from './UserMenu'
 import { PageOutlet } from '../ErrorBoundary'
 import { Icon, type IconName } from '../ui/icons'
@@ -77,6 +79,7 @@ export function StaffLayout({ role }: { role: StaffRole }) {
                 ))}
               </div>
             ))}
+            <NavMarker />
           </nav>
 
           <UserMenu name={user?.name} email={user?.email} roleLabel={roleLabel}
@@ -85,6 +88,7 @@ export function StaffLayout({ role }: { role: StaffRole }) {
 
         <div className="sl-main"><PageOutlet /></div>
       </AppShell>
+      <Tour role={role} userId={user?.id} />
     </NotificationsProvider>
   )
 }

@@ -199,12 +199,12 @@ function InviteMemberModal({ onClose, onInvited, onExternalAdded, existingEmails
         />
       </div>
 
-      <div className="filter-row" style={{ marginBottom: 14 }}>
+      <div className="filter-row" data-unsaved="off" style={{ marginBottom: 14 }}>
         <FilterSelect label="التخصص" value={major} options={majors.map(m => ({ value: m, label: m }))}
           onChange={v => { setMajor(v); void loadStudents(search, v) }} />
       </div>
 
-      <div className="field" style={{ marginBottom: 14 }}>
+      <div className="field" data-unsaved={invited.length ? 'off' : undefined} style={{ marginBottom: 14 }}>
         <label className="field-label" htmlFor="invite-message">رسالة مع الدعوة (اختياري)</label>
         <textarea id="invite-message" className="control no-icon" rows={2} maxLength={500}
           placeholder="مثال: نحتاج شخصاً للواجهات، ورأينا مهاراتك مناسبة"

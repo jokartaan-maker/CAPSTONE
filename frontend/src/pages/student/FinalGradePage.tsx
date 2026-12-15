@@ -1,10 +1,13 @@
+import { useEffect, useRef, useState } from 'react'
 import { finalGradeApi } from '../../api/finalGrade'
 import type { FinalGrade } from '../../types/api'
 import { useLoad } from '../../hooks/useLoad'
 import { formatDateTime } from '../../lib/format'
 import { StaffPage, LoadState, Badge } from '../../components/layout/StaffPage'
 import { EmptyState } from '../../components/ui/EmptyState'
+import { CountUp } from '../../components/ui/CountUp'
 import { PrintButton, PrintHeader } from '../../components/ui/Print'
+import { confetti } from '../../lib/confetti'
 import { useAuth } from '../../context/AuthContext'
 import './FinalGradePage.css'
 
@@ -24,6 +27,39 @@ function Part({ label, score, weight }: { label: string; score: number; weight: 
       </div>
       <Bar value={score} max={100} />
       <div className="st-cell-sub">أضافت {num(Number(score) * weight / 100)} إلى علامتك النهائية</div>
+    </div>
+  )
+}
+
+const SEEN = 'capstone_grade_seen'
+
+/** العلامة داخل دائرة تمتلئ. أول مرة يراها الناجح: حركة أطول وقصاصات ملوّنة. */
+function GradeRing({ grade: g }: { grade: FinalGrade }) {
+  const ref = useRef<HTMLDivElement>(null)
+  const { student } = useAuth()
+  const mark = `${student?.id}:${g.finalized_at}`
+  const [first] = useState(() => g.passed && localStorage.getItem(SEEN) !== mark)
+  const ms = first ? 1400 : 500
+  const score = Number(g.final_score)
+
+  useEffect(() => {
+    if (!first) return
+    let stop = () => {}
+    const timer = setTimeout(() => {
+      localStorage.setItem(SEEN, mark)
+      if (ref.current) stop = confetti(ref.current)
+    }, ms)
+    return () => { clearTimeout(timer); stop() }
+  }, [])
+
+  return (
+    <div ref={ref} className={`fg-ring ${g.passed ? 'ok' : 'no'}`}>
+      <svg viewBox="0 0 120 120" aria-hidden="true">
+        <circle cx="60" cy="60" r="54" className="track" />
+        {score > 0 && <circle cx="60" cy="60" r="54" className="fill" pathLength={100} transform="rotate(-90 60 60)"
+          strokeDasharray={`${Math.min(score, 100)} 100`} style={{ animationDuration: `${ms}ms` }} />}
+      </svg>
+      <div className="fg-total-value"><CountUp value={score} duration={ms} decimals={2} /></div>
     </div>
   )
 }
@@ -70,7 +106,7 @@ function Grade({ grade: g }: { grade: FinalGrade }) {
       <section className="sl-card">
         <div className="sl-card-body fg-total">
           <div className="fg-total-label">علامتك النهائية</div>
-          <div className={`fg-total-value ${g.passed ? 'ok' : 'no'}`}>{num(g.final_score)}</div>
+          <GradeRing grade={g} />
           <div className="st-cell-sub">من 100 · النجاح من {g.pass_mark}</div>
           <Badge tone={g.passed ? 'success' : 'danger'}>{g.result_label}</Badge>
           {g.finalized_at && <div className="fg-total-date">اعتُمدت {formatDateTime(g.finalized_at)}</div>}

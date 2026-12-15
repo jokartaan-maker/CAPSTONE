@@ -4,6 +4,8 @@ import { CapstoneLogotype } from '../../components/ui/CapstoneLogotype'
 import { NotificationsProvider } from '../../context/NotificationsContext'
 import { CommandPalette } from '../ui/CommandPalette'
 import { AppShell } from './AppShell'
+import { NavMarker } from './NavMarker'
+import { Tour } from '../tour/Tour'
 import { UserMenu } from './UserMenu'
 import { PageOutlet } from '../ErrorBoundary'
 import { Icon, type IconName } from '../ui/icons'
@@ -72,6 +74,7 @@ export function SupervisorLayout() {
               ))}
             </div>
           ))}
+          <NavMarker />
         </nav>
 
         <UserMenu name={supervisor?.name} email={supervisor?.email} roleLabel={supervisor?.academic_title_label ?? 'مشرف أكاديمي'}
@@ -85,6 +88,7 @@ export function SupervisorLayout() {
       </div>
 
     </AppShell>
+    <Tour role="supervisor" userId={supervisor?.id} />
     </NotificationsProvider>
   )
 }

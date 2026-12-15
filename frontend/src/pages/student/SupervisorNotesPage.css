@@ -16,7 +16,7 @@
   box-shadow: 0 1px 3px rgba(var(--shadow-rgb),.04);
   transition: border-color .15s;
 }
-.sn-summary-card.urgent { border-color: var(--danger-line); background: var(--danger-bg); }
+.sn-summary-card.urgent { border-color: var(--danger-line); }
 .sn-summary-val   { font-size: var(--fs-3xl); font-weight: 700; color: var(--fg-1); line-height: 1; }
 .sn-summary-label { font-size: var(--fs-2xs); font-weight: 600; color: var(--fg-4); text-transform: uppercase; }
 .sn-summary-card.urgent .sn-summary-val { color: var(--danger-fg); }
@@ -52,7 +52,7 @@
   transition: box-shadow .18s, transform .18s, border-color .15s;
 }
 .sn-card:hover { box-shadow: 0 6px 20px rgba(var(--shadow-rgb),.09); transform: translateY(-1px); }
-.sn-card-urgent { border-color: var(--danger-line); background: var(--danger-bg); }
+.sn-card-urgent { border-color: var(--danger-line); }
 
 .sn-card-head {
   display: flex; align-items: flex-start;

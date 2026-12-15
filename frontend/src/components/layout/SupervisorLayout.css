@@ -76,11 +76,7 @@
   text-decoration: none;
 }
 .sl-nav-link.active {
-  background: rgba(255,255,255,.11); color: #fff; font-weight: 600;
-}
-.sl-nav-link.active::before {
-  content: ''; position: absolute; left: 0; top: 20%; height: 60%; width: 3px;
-  border-radius: 999px; background: var(--role-hi);
+  background: none; color: #fff; font-weight: 600;
 }
 
 .sl-nav-link svg { flex-shrink: 0; opacity: .72; }

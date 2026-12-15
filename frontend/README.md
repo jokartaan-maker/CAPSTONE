@@ -31,6 +31,7 @@ npm run dev
 npm run build      # فحص الأنواع ثم بناء الإنتاج إلى dist/
 npm run preview    # معاينة نسخة الإنتاج محلياً
 npm run typecheck   # فحص الأنواع فقط
+npm test            # الاختبارات التلقائية (src/test)
 ```
 
 ## الإعدادات

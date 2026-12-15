@@ -10,6 +10,7 @@
 import { useState, useCallback, useRef } from 'react'
 import { createPortal } from 'react-dom'
 import { useDialog } from '../../hooks/useDialog'
+import { Icon, type IconName } from './icons'
 import './ConfirmDialog.css'
 
 interface ConfirmOptions {
@@ -18,6 +19,8 @@ interface ConfirmOptions {
   confirmLabel?: string
   cancelLabel?:  string
   danger?:       boolean
+  /** بدل سلة الحذف أو علامة المعلومة */
+  icon?:         IconName
 }
 
 interface DialogState extends ConfirmOptions {
@@ -34,7 +37,7 @@ function ConfirmBox({ state, onConfirm, onCancel }: { state: ConfirmOptions; onC
 
         {/* Icon */}
         <div className={`cd-icon-wrap ${state.danger ? 'danger' : 'info'}`}>
-          {state.danger ? (
+          {state.icon ? <Icon name={state.icon} size={22} /> : state.danger ? (
             <svg width="22" height="22" viewBox="0 0 24 24" fill="none"
               stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
               <polyline points="3 6 5 6 21 6"/>

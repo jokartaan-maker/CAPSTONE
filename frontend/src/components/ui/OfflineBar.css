@@ -1,0 +1,23 @@
+/* شريط انقطاع الإنترنت: داكن في الوضعين ليبان فوق أي صفحة */
+.net-wrap {
+  position: fixed; inset-inline: 0; bottom: 20px; z-index: 10060; padding: 0 16px;
+  display: flex; justify-content: center; pointer-events: none;
+}
+.net-bar {
+  display: flex; align-items: center; gap: 10px; padding: 11px 18px; border-radius: 12px; pointer-events: auto;
+  background: #20262e; border: 1px solid rgba(255, 255, 255, .14); color: #e9edf2;
+  font-size: var(--fs-sm); line-height: 1.6; box-shadow: 0 10px 30px rgba(0, 0, 0, .3);
+}
+.net-bar svg { flex-shrink: 0; color: #ffb454; }
+.net-bar--back svg { color: #5fd39a; }
+.net-bar button {
+  min-height: 30px; padding: 0 10px; border: 1px solid rgba(255, 255, 255, .25); border-radius: 8px; background: none;
+  color: #fff; font: inherit; font-size: var(--fs-xs); font-weight: 600; cursor: pointer;
+}
+.net-bar button:hover { background: rgba(255, 255, 255, .1); }
+body:has(.net-bar) .toaster { bottom: 84px; }
+@media (prefers-reduced-motion: no-preference) {
+  .net-bar { animation: net-in .22s ease-out; }
+  .toaster { transition: bottom .2s; }
+}
+@keyframes net-in { from { opacity: 0; transform: translateY(12px); } }

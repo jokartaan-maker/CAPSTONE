@@ -115,20 +115,9 @@
   text-decoration: none;
 }
 .ds-nav-link.active {
-  background: rgba(255,255,255,.11);
+  background: none;   /* خلفيته .nav-marker في AppShell.css */
   color: #fff;
   font-weight: 600;
-}
-/* left accent bar on active */
-.ds-nav-link.active::before {
-  content: '';
-  position: absolute;
-  left: 0;
-  top: 20%;
-  height: 60%;
-  width: 3px;
-  border-radius: 999px;
-  background: var(--role-hi);
 }
 
 .ds-nav-link svg { flex-shrink: 0; opacity: .72; }

@@ -32,6 +32,14 @@ export function useLoad<T>(fn: () => Promise<T>, deps: DependencyList) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, deps)
 
+  // صفحة فشل تحميلها بسبب الانقطاع تعيد المحاولة وحدها عند عودة الإنترنت
+  useEffect(() => {
+    if (!error) return
+    const retry = () => { void reload() }
+    window.addEventListener('online', retry)
+    return () => window.removeEventListener('online', retry)
+  }, [error, reload])
+
   return { data, setData, loading, error, reload }
 }
 

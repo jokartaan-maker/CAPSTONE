@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import './TeamDetailPage.css'
 import { supTeamsApi } from '../../api/supervisor/teams'
+import { useUnsaved } from '../../lib/unsaved'
 import { ApiError } from '../../api/client'
 import type { SupTeamDetail } from '../../types/supervisor'
 import { HeaderBrand } from '../../components/ui/HeaderBrand'
@@ -27,6 +28,7 @@ export function SupervisorTeamDetailPage() {
   const [rejecting,  setRejecting]  = useState(false)
   const [rejectReason, setRejectReason] = useState('')
   const [showReject, setShowReject] = useState(false)
+  useUnsaved(showReject && !!rejectReason.trim())
 
   const loadTeam = async () => {
     try {

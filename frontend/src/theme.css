@@ -2,6 +2,11 @@
    CAPSTONE — Theme tokens (light / dark)
    The active theme is set on <html data-theme="light|dark">
    by the inline boot script in index.html + ThemeContext.
+
+   الرماديات كلها من درجة لون واحدة (--h) يحددها الدور في roles.css،
+   وبسلّم إضاءة ثابت: oklch(إضاءة تشبّع درجة). لتغيير لون بوابة غيّر --h و --c فقط.
+   النهاري: الخلفية أغمق من البطاقة. الليلي: كل طبقة أعلى أفتح مما تحتها.
+   fg-1 إلى fg-4 نصوص مقروءة (تباين 4.5 فأكثر). fg-5 للزخرفة والمعطّل فقط.
    ============================================================ */
 
 :root,
@@ -9,60 +14,45 @@
   color-scheme: light;
 
   /* surfaces */
-  --bg-app:        #f0f2f5;
+  --bg-app:        oklch(.972 .005 var(--h));
   --surface:       #ffffff;
-  --surface-2:     #f7f8fa;
-  --surface-3:     #f0f2f5;
-  --surface-4:     #e8eaed;
-  --surface-5:     #c8d2d9;
+  --surface-2:     oklch(.982 .004 var(--h));
+  --surface-3:     oklch(.957 .007 var(--h));
+  --surface-4:     oklch(.925 .009 var(--h));
+  --surface-5:     oklch(.84 .014 var(--h));
   --glass:         rgba(255, 255, 255, .78);
 
   /* text */
-  --fg-1:          #0b1f35;
-  --fg-2:          #4a6070;
-  --fg-3:          #6b7c88;
-  --fg-4:          #9aabb5;
-  --fg-5:          #c0ccd4;
+  --fg-1:          oklch(.235 .028 var(--h));
+  --fg-2:          oklch(.41 .026 var(--h));
+  --fg-3:          oklch(.49 .022 var(--h));
+  --fg-4:          oklch(.53 .02 var(--h));
+  --fg-5:          oklch(.8 .015 var(--h));
 
   /* lines */
-  --line:          #e8eaed;
-  --line-soft:     #f0f2f5;
-  --line-strong:   #c8d4de;
-
-  /* brand */
-  --primary:       #0b1f35;
-  --primary-hover: #1a4a73;
-  --brand-fg:      #1a4a73;
-  --accent:        #3b7dd8;
+  --line:          oklch(.915 .009 var(--h));
+  --line-soft:     oklch(.945 .007 var(--h));
+  --line-strong:   oklch(.84 .016 var(--h));
 
   /* status */
-  --success-fg:    #1a7a4a;   --success-bg: #e8f5ee;   --success-line: #a8dfc5;
-  --danger-fg:     #c0392b;   --danger-bg:  #fdecea;   --danger-line:  #f5c6c2;
-  --danger-solid:  #c0392b;
-  --warning-fg:    #856404;   --warning-bg: #fef5e6;   --warning-line: #f0d898;
-  --info-bg:       #e8f0fb;   --info-line:  #c4d8f0;
+  --success-fg:    #14713f;   --success-bg: #e7f6ee;   --success-line: #b3dfc7;
+  --danger-fg:     #b5302a;   --danger-bg:  #fdeeed;   --danger-line:  #f2c3bf;
+  --danger-solid:  #bf362f;
+  --warning-fg:    #7d5a00;   --warning-bg: #fdf3dc;   --warning-line: #ecd49a;
   --mark-good:     #1a7a4a;   --mark-warn:  #d9981c;   --mark-bad:     #c0392b;   /* أجزاء الرسوم، متحقَّق منها لعمى الألوان */
-  --purple-fg:     #6d28d9;   --purple-bg:  #f0ebfb;   --purple-line:  #d4c4f0;
-  --teal-fg:       #0d6060;   --teal-bg:    #e6f7f7;   --teal-line:    #a8dfe0;
+  --purple-fg:     #6336c0;   --purple-bg:  #f0ebfb;   --purple-line:  #d4c4f0;
+  --teal-fg:       #0b5f60;   --teal-bg:    #e6f7f7;   --teal-line:    #a8dfe0;
 
   /* rgb channels for rgba(var(--x-rgb), a) */
   --shadow-rgb:    13, 34, 52;
   --tint-rgb:      13, 34, 52;
-  --brand-rgb:     18, 59, 91;
   --danger-rgb:    192, 57, 43;
   --success-rgb:   26, 122, 74;
   --warning-rgb:   133, 100, 4;
   --teal-rgb:      13, 96, 96;
 
-  --scroll-thumb:  #c8d2d9;
+  --scroll-thumb:  oklch(.84 .014 var(--h));
   --icon-filter:   brightness(0);
-
-  /* brand chrome (sidebar / auth panel / splash) */
-  --chrome-1: #0b1f35;
-  --chrome-2: #0e2d4f;
-  --chrome-3: #071c32;
-  --chrome-glow-a: rgba(59, 130, 246, .14);
-  --chrome-glow-b: rgba(99, 102, 241, .10);
 
   /* legacy aliases still referenced from inline styles */
   --navy:        var(--fg-1);
@@ -80,54 +70,42 @@
 :root[data-theme='dark'] {
   color-scheme: dark;
 
-  --bg-app:        #131519;
-  --surface:       #1c1f24;
-  --surface-2:     #181a1f;
-  --surface-3:     #25292f;
-  --surface-4:     #2f343b;
-  --surface-5:     #424850;
-  --glass:         rgba(28,31,36,.78);
+  --bg-app:        oklch(.178 .011 var(--h));
+  --surface:       oklch(.226 .014 var(--h));
+  --surface-2:     oklch(.2 .012 var(--h));
+  --surface-3:     oklch(.268 .016 var(--h));
+  --surface-4:     oklch(.315 .018 var(--h));
+  --surface-5:     oklch(.42 .02 var(--h));
+  --glass:         oklch(.226 .014 var(--h) / .8);
 
-  --fg-1:          #e8eaed;
-  --fg-2:          #c4c9d0;
-  --fg-3:          #a0a7b0;
-  --fg-4:          #858d98;
-  --fg-5:          #585f69;
+  --fg-1:          oklch(.955 .006 var(--h));
+  --fg-2:          oklch(.84 .012 var(--h));
+  --fg-3:          oklch(.735 .015 var(--h));
+  --fg-4:          oklch(.665 .016 var(--h));
+  --fg-5:          oklch(.46 .018 var(--h));
 
-  --line:          #2b2f36;
-  --line-soft:     #24282e;
-  --line-strong:   #3d434c;
+  --line:          oklch(.298 .016 var(--h));
+  --line-soft:     oklch(.264 .014 var(--h));
+  --line-strong:   oklch(.38 .02 var(--h));
 
-  --primary:       #3f6ea6;
-  --primary-hover: #4c7db8;
-  --brand-fg:      #a6c5e8;
-  --accent:        #7ba6d6;
-
-  --success-fg:    #78c79c;   --success-bg: rgba(120,199,156,.11);  --success-line: rgba(120,199,156,.26);
-  --danger-fg:     #e99a90;   --danger-bg:  rgba(233,130,118,.10);  --danger-line:  rgba(233,130,118,.28);
-  --danger-solid:  #b9493c;
-  --warning-fg:    #dfbd78;   --warning-bg: rgba(223,189,120,.10);  --warning-line: rgba(223,189,120,.26);
-  --info-bg:       rgba(150,185,225,.11);  --info-line: rgba(150,185,225,.26);
+  --success-fg:    #6fd3a0;   --success-bg: rgba(111,211,160,.12);  --success-line: rgba(111,211,160,.26);
+  --danger-fg:     #f4978e;   --danger-bg:  rgba(244,125,114,.13);  --danger-line:  rgba(244,125,114,.32);
+  --danger-solid:  #c2483d;
+  --warning-fg:    #ebc46d;   --warning-bg: rgba(235,196,109,.12);  --warning-line: rgba(235,196,109,.28);
   --mark-good:     #268f5b;   --mark-warn:  #c8932a;   --mark-bad:     #d8483a;
-  --purple-fg:     #bdb0e6;   --purple-bg:  rgba(175,160,225,.12); --purple-line:  rgba(175,160,225,.27);
+  --purple-fg:     #c3b2f5;   --purple-bg:  rgba(175,160,225,.12); --purple-line:  rgba(175,160,225,.27);
   --teal-fg:       #86c9c3;   --teal-bg:    rgba(134,201,195,.11);  --teal-line:    rgba(134,201,195,.26);
 
   --shadow-rgb:    0, 0, 0;
   --tint-rgb:      220, 226, 235;
-  --brand-rgb:     150, 185, 225;
   --danger-rgb:    233, 130, 118;
   --success-rgb:   120, 199, 156;
   --warning-rgb:   223, 189, 120;
   --teal-rgb:      134, 201, 195;
 
-  --scroll-thumb:  #424850;
+  --scroll-thumb:  oklch(.42 .02 var(--h));
   --icon-filter:   brightness(0) invert(.9);
 
-  --chrome-1: #22272e;
-  --chrome-2: #1c2026;
-  --chrome-3: #16191d;
-  --chrome-glow-a: rgba(255,255,255,.03);
-  --chrome-glow-b: transparent;
 }
 
 /* ── Dark-mode refinements that tokens alone can't express ── */

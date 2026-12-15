@@ -4,7 +4,7 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="color-scheme" content="light dark" />
-    <meta name="theme-color" content="#f0f2f5" />
+    <meta name="theme-color" content="#f4f6f9" />
     <title>Capstone — نظام إدارة مشاريع التخرج</title>
 
     <!-- Apply the saved / system theme before first paint (no flash) -->
@@ -17,7 +17,7 @@
         }
         document.documentElement.setAttribute('data-theme', t)
         var m = document.querySelector('meta[name="theme-color"]')
-        if (m) m.setAttribute('content', t === 'dark' ? '#131519' : '#f0f2f5')
+        if (m) m.setAttribute('content', t === 'dark' ? '#0e1217' : '#f4f6f9')
         // لون الدور (roles.css) من أول لحظة، قبل أن يعمل usePortalRole
         var r = location.pathname.split('/')[1]
         if (/^(student|supervisor|committee|admin)$/.test(r)) document.documentElement.setAttribute('data-role', r)
@@ -34,7 +34,7 @@
     <style>
       /* ── App Boot Splash (mirrors the React <Spinner variant="page">) ── */
       #boot-splash {
-        --bs-bg: #f0f2f5; --bs-fg: #0b1f35; --bs-fg2: #4a6070; --bs-fg4: #9aabb5;
+        --bs-bg: #f4f6f9; --bs-fg: #14202e; --bs-fg2: #425062; --bs-fg4: #687484;
         --bs-track: #e8eaed; --bs-line: #e2e7ec; --bs-accent: var(--role-accent, #3b7dd8); --bs-hi: var(--role-hi, #8b6cf6); --bs-glow: rgba(var(--role-rgb, 18,59,91), .16);
         --bs-dot: rgba(13,34,52,.10);
         --mark-a: var(--role-mark-a, #2a6aab); --mark-b: var(--role-mark-b, #0b1f35); --mark-accent: var(--role-mark-accent, #5fd39a);
@@ -48,7 +48,7 @@
         transition: opacity .45s ease, visibility .45s ease, transform .45s ease;
       }
       html[data-theme='dark'] #boot-splash {
-        --bs-bg: #131519; --bs-fg: #e8eaed; --bs-fg2: #c4c9d0; --bs-fg4: #858d98;
+        --bs-bg: #0e1217; --bs-fg: #eef1f4; --bs-fg2: #c5ccd5; --bs-fg4: #8b95a1;
         --bs-track: #2f343b; --bs-line: #2b2f36; --bs-accent: var(--role-accent, #7ba6d6); --bs-glow: rgba(var(--role-rgb, 150,185,225), .08);
         --bs-dot: rgba(170,200,240,.10);
         --mark-a: var(--role-mark-a, #5685bd); --mark-b: var(--role-mark-b, #24405f); --mark-accent: var(--role-mark-accent, #86d3a9);

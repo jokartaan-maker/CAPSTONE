@@ -3,6 +3,7 @@ import { Link, useNavigate, useParams } from 'react-router-dom'
 import './ReportsPage.css'
 import { deadlinesApi } from '../../api/deadlines'
 import { teamsApi } from '../../api/teams'
+import { useUnsaved } from '../../lib/unsaved'
 import { ApiError, downloadFile } from '../../api/client'
 import type { Deadline, DeadlineStatus, Submission, TeamReviewStatus } from '../../types/api'
 import { HeaderBrand } from '../../components/ui/HeaderBrand'
@@ -119,6 +120,7 @@ function DeadlineDetail({ id }: { id: number }) {
   const [file,     setFile]     = useState<File | null>(null)
   const [notes,    setNotes]    = useState('')
   const [uploading,setUploading]= useState(false)
+  useUnsaved(!!file || !!notes.trim())
   const [,      setMsg]      = useToastMessage()
   const [teamStatus, setTeamStatus] = useState<TeamReviewStatus | null>(null)
 

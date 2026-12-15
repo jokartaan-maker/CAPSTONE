@@ -103,7 +103,12 @@ export async function downloadFile(urlOrPath: string, filename: string): Promise
   const res = await fetch(`${BASE_URL}${path}`, { headers })
   if (!res.ok) handleError(res, await parseJson(res), path, headers)
 
-  const blobUrl = URL.createObjectURL(await res.blob())
+  saveBlob(await res.blob(), filename)
+}
+
+/** يحفظ ملفاً جاهزاً في الذاكرة على جهاز المستخدم */
+export function saveBlob(blob: Blob, filename: string): void {
+  const blobUrl = URL.createObjectURL(blob)
   const a = document.createElement('a')
   a.href = blobUrl
   a.download = filename
