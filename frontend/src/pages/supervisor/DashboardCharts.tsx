@@ -6,6 +6,7 @@ import { supTasksApi } from '../../api/supervisor/tasks'
 import { Panel, Quiet, Tag } from '../../components/dash/Dash'
 import { AR, countAr, dayKey, formatDate, formatDayMonth, parseDate, toDate } from '../../lib/format'
 import type { SupDashWorkload, SupTeam, SupSubmission, SupTeamDeadline } from '../../types/supervisor'
+import { CountUp } from '../../components/ui/CountUp'
 import './DashboardCharts.css'
 
 /* ════════════════════════════════════════
@@ -146,7 +147,7 @@ function OnTimeChart({ onTime, late }: { onTime: number; late: number }) {
       ) : (
         <div className="dc-ontime">
           <div className="dc-hero">
-            <span className="dc-hero-val">{pct}%</span>
+            <span className="dc-hero-val"><CountUp value={pct} />%</span>
             <span className="dc-hero-label">من التسليمات في وقتها</span>
           </div>
           <div className="dc-seg" aria-hidden>

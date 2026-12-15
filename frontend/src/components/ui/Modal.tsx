@@ -1,11 +1,13 @@
 import { useId, useRef, type FormEvent, type ReactNode } from 'react'
 import { createPortal } from 'react-dom'
 import { useDialog } from '../../hooks/useDialog'
+import { useFormDirty, useUnsaved } from '../../lib/unsaved'
 import { Icon } from './icons'
 
 /**
  * نافذة منبثقة بنفس تنسيق .modal-* الموجود في index.css.
  * مع onSubmit تصبح نموذجاً: Enter يرسل، والأزرار في footer.
+ * علامة الإغلاق وEscape والضغط خارج النافذة تسأل أولاً إذا كُتب شيء، أما زر «إلغاء» فقرار صريح.
  */
 export function Modal({ title, sub, onClose, onSubmit, footer, width = 540, children }: {
   title:     ReactNode
@@ -18,7 +20,9 @@ export function Modal({ title, sub, onClose, onSubmit, footer, width = 540, chil
 }) {
   const boxRef  = useRef<HTMLDivElement>(null)
   const titleId = useId()
-  useDialog(boxRef, onClose)
+  const guard   = useUnsaved(useFormDirty(boxRef))
+  const dismiss = () => guard(onClose)
+  useDialog(boxRef, dismiss)
 
   const inner = <>
     <div className="modal-body">{children}</div>
@@ -26,14 +30,14 @@ export function Modal({ title, sub, onClose, onSubmit, footer, width = 540, chil
   </>
 
   return createPortal(
-    <div className="modal-overlay" dir="rtl" onMouseDown={e => { if (e.target === e.currentTarget) onClose() }}>
+    <div className="modal-overlay" dir="rtl" onMouseDown={e => { if (e.target === e.currentTarget) dismiss() }}>
       <div className="modal-box" style={{ maxWidth: width, outline: 'none' }} ref={boxRef} tabIndex={-1} role="dialog" aria-modal="true" aria-labelledby={titleId}>
         <div className="modal-header">
           <div>
             <h2 className="modal-title" id={titleId}>{title}</h2>
             {sub && <p className="modal-sub">{sub}</p>}
           </div>
-          <button type="button" className="modal-close" onClick={onClose} aria-label="إغلاق">
+          <button type="button" className="modal-close" onClick={dismiss} aria-label="إغلاق">
             <Icon name="x" size={16} strokeWidth={2.5} />
           </button>
         </div>

@@ -19,6 +19,8 @@ import { committeeApi } from '../../api/committee'
 import { adminApi } from '../../api/admin'
 import { useTheme } from '../../context/ThemeContext'
 import { normalizeAr, formatDate, parseDate } from '../../lib/format'
+import { safeLogout } from '../../lib/unsaved'
+import { startTour } from '../tour/events'
 import { Icon, type IconName } from './icons'
 import './CommandPalette.css'
 
@@ -249,8 +251,10 @@ export function CommandPalette({ role, onLogout }: { role: AuthRole; onLogout: (
         keywords: 'ثيم وضع ليلي نهاري داكن فاتح dark light theme', run: () => toggleTheme() },
       { id: 'a-refresh', group: 'إجراءات', icon: 'refresh', title: 'تحديث نتائج البحث',
         keywords: 'تحديث refresh', run: () => { loadedAt.current = 0; setOpen(false); setTimeout(() => setOpen(true), 50) } },
+      { id: 'a-tour', group: 'إجراءات', icon: 'compass', title: 'جولة تعريفية',
+        keywords: 'شرح مساعدة tour help guide', run: startTour },
       { id: 'a-logout', group: 'إجراءات', icon: 'logout', title: 'تسجيل الخروج',
-        keywords: 'خروج logout signout', run: onLogout },
+        keywords: 'خروج logout signout', run: () => void safeLogout(onLogout) },
     ]
     return [...pages, ...actions, ...data]
   }, [role, theme, toggleTheme, onLogout, data])

@@ -5,6 +5,7 @@ import { supNotesApi } from '../../api/supervisor/notes'
 import { supTeamsApi } from '../../api/supervisor/teams'
 import { supSubmissionsApi } from '../../api/supervisor/submissions'
 import { supTasksApi } from '../../api/supervisor/tasks'
+import { useUnsaved } from '../../lib/unsaved'
 import { ApiError } from '../../api/client'
 import type { SupNote, SupTeam } from '../../types/supervisor'
 import { HeaderBrand } from '../../components/ui/HeaderBrand'
@@ -13,6 +14,7 @@ import { Button } from '../../components/ui/Button'
 import { useToastMessage } from '../../components/ui/Toast'
 import { useConfirm } from '../../components/ui/ConfirmDialog'
 
+import { CountUp } from '../../components/ui/CountUp'
 import { EmptyState } from '../../components/ui/EmptyState'
 import { deleteWithUndo, useHidden } from '../../lib/undo'
 import { formatDayMonth } from '../../lib/format'
@@ -78,6 +80,7 @@ function NoteDetail({ id, onBack }: { id: number; onBack: () => void }) {
   const [,     setMsg]     = useToastMessage()
   const [reply,   setReply]   = useState('')
   const [sending, setSending] = useState(false)
+  useUnsaved(!!reply.trim())
 
   const load = async () => {
     try { const r = await supNotesApi.show(id); setNote(r.note) }
@@ -186,6 +189,9 @@ export function SupervisorNotesPage() {
   const [editLink,  setEditLink]  = useState('')
   const [prio,      setPrio]      = useState('')
   const [saving,    setSaving]    = useState(false)
+  const original = editing && allNotes.find(n => n.id === editing.id)
+  useUnsaved((showNew && !!(newTitle.trim() || newBody.trim()))
+    || (!!editing && !!original && (editing.title !== original.title || editing.body !== original.body || editing.priority !== original.priority)))
 
   const load = async (s = filter, p = prio) => {
     setLoading(true); setError('')
@@ -343,9 +349,9 @@ export function SupervisorNotesPage() {
               )}
 
               <div className="sn-summary" style={{ marginBottom:14 }}>
-                <div className="sn-summary-card"><div className="sn-summary-val">{summary.open}</div><div className="sn-summary-label">مفتوحة</div></div>
-                <div className={`sn-summary-card${summary.urgent_open>0?' urgent':''}`}><div className="sn-summary-val">{summary.urgent_open}</div><div className="sn-summary-label">عاجلة</div></div>
-                <div className="sn-summary-card"><div className="sn-summary-val">{summary.resolved}</div><div className="sn-summary-label">مُغلقة</div></div>
+                <div className="sn-summary-card"><div className="sn-summary-val"><CountUp value={summary.open} /></div><div className="sn-summary-label">مفتوحة</div></div>
+                <div className={`sn-summary-card${summary.urgent_open>0?' urgent':''}`}><div className="sn-summary-val"><CountUp value={summary.urgent_open} /></div><div className="sn-summary-label">عاجلة</div></div>
+                <div className="sn-summary-card"><div className="sn-summary-val"><CountUp value={summary.resolved} /></div><div className="sn-summary-label">مُغلقة</div></div>
               </div>
 
               <div className="filter-row" style={{ marginBottom:14 }}>

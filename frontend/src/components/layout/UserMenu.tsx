@@ -2,7 +2,8 @@ import { useEffect, useId, useRef, useState, type KeyboardEvent } from 'react'
 import { Link } from 'react-router-dom'
 import { Icon } from '../ui/icons'
 import { initials } from '../../lib/utils'
-import { flushDeletes } from '../../lib/undo'
+import { safeLogout } from '../../lib/unsaved'
+import { startTour } from '../tour/events'
 import './UserMenu.css'
 
 interface Props {
@@ -46,7 +47,7 @@ export function UserMenu({ name, email, roleLabel, profileTo, profileLabel, onLo
 
   const leave = async () => {
     setLeaving(true)
-    try { await flushDeletes(); await onLogout() } finally { setLeaving(false) }
+    try { await safeLogout(onLogout) } finally { setLeaving(false); setOpen(false) }
   }
 
   return (
@@ -60,6 +61,9 @@ export function UserMenu({ name, email, roleLabel, profileTo, profileLabel, onLo
           <Link to={profileTo} role="menuitem" className="um-item" onClick={() => setOpen(false)}>
             <Icon name="user" size={17} strokeWidth={1.8} />{profileLabel}
           </Link>
+          <button type="button" role="menuitem" className="um-item" onClick={() => { setOpen(false); startTour() }}>
+            <Icon name="compass" size={17} strokeWidth={1.8} />جولة تعريفية
+          </button>
           <button type="button" role="menuitem" className="um-item um-item--danger" disabled={leaving} onClick={() => void leave()}>
             <Icon name="logout" size={17} strokeWidth={1.8} />{leaving ? 'جارٍ تسجيل الخروج...' : 'تسجيل الخروج'}
           </button>

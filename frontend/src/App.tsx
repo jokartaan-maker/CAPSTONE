@@ -6,6 +6,7 @@ import {
 } from './components/ProtectedRoute'
 import { ErrorBoundary } from './components/ErrorBoundary'
 import { usePortalRole } from './components/auth/roles'
+import { UnsavedGuard } from './components/UnsavedGuard'
 import { PageProgress } from './components/ui/PageProgress'
 import { Spinner } from './components/ui/Spinner'
 import { usePageMeta } from './lib/pageMeta'
@@ -89,6 +90,7 @@ export function App() {
   return (
     <>
       <PageProgress />
+      <UnsavedGuard />
       <ErrorBoundary full resetKey={pathname}>
       <Suspense fallback={<Spinner variant="page" />}>
       <Routes>

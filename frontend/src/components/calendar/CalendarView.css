@@ -2,8 +2,8 @@
    CalendarView
    ============================================================ */
 .cal {
-  --k-deadline: #e0662a;
-  --k-deadline-bg: rgba(224, 102, 42, .11);
+  --k-deadline: #b0460f;
+  --k-deadline-bg: rgba(200, 82, 24, .11);
   --k-task: var(--accent);
   --k-task-bg: rgba(var(--brand-rgb), .10);
 }
@@ -32,7 +32,10 @@
 }
 .cal-nav-btn { width: 36px; }
 .cal-today-btn { padding: 0 14px; margin-right: 8px; }
-.cal-nav-btn:hover, .cal-today-btn:hover { background: var(--surface-3); border-color: var(--line-strong); color: var(--fg-1); }
+.cal-tools { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
+.cal-today-btn.cal-export { display: inline-flex; align-items: center; gap: 6px; margin-right: 0; white-space: nowrap; }
+.cal-today-btn:disabled { opacity: .5; cursor: default; }
+.cal-nav-btn:hover, .cal-today-btn:not(:disabled):hover { background: var(--surface-3); border-color: var(--line-strong); color: var(--fg-1); }
 
 .cal-filters {
   display: inline-flex; gap: 3px; padding: 3px;

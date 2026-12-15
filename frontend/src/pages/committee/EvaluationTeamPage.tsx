@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { useParams } from 'react-router-dom'
 import { committeeApi } from '../../api/committee'
+import { useUnsaved } from '../../lib/unsaved'
 import { ApiError } from '../../api/client'
 import { useCommitteeAuth } from '../../context/StaffAuthContext'
 import type { CmEvalStudent, CmEvaluationInput, CmRules, CmTeamEvaluation, CmTeamEvaluationAction, CriterionKey } from '../../types/committee'
@@ -105,6 +106,7 @@ function TeamEvaluation({ data, onUpdate, reload }: { data: CmTeamEvaluation; on
 
   const draftOf = (s: CmEvalStudent) => drafts[s.id] ?? toDraft(s)
   const changed = students.filter(s => !same(draftOf(s), toDraft(s)))
+  useUnsaved(!team.is_finalized && changed.length > 0)
 
   const run = async (kind: 'save' | 'finalize' | 'reopen', fn: () => Promise<CmTeamEvaluationAction>) => {
     setBusy(kind); setError('')

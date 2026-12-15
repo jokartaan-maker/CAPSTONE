@@ -1,6 +1,7 @@
 import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from 'react'
 import { useLocation } from 'react-router-dom'
 import { Icon } from '../ui/icons'
+import { onStartTour } from '../tour/events'
 import './AppShell.css'
 
 const NavContext = createContext<{ open: boolean; toggle: () => void } | null>(null)
@@ -12,6 +13,7 @@ export function AppShell({ className, children }: { className: string; children:
   const ref = useRef<HTMLDivElement>(null)
 
   useEffect(() => setOpen(false), [pathname])
+  useEffect(() => onStartTour(() => setOpen(false)), [])
 
   useEffect(() => {
     if (!open) return

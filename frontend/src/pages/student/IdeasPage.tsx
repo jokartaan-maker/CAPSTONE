@@ -5,6 +5,7 @@ import { authApi } from '../../api/auth'
 import { useDialog } from '../../hooks/useDialog'
 import { ideasApi } from '../../api/ideas'
 import { supervisorsApi } from '../../api/supervisors'
+import { useUnsaved } from '../../lib/unsaved'
 import { ApiError } from '../../api/client'
 import type { Idea, IdeaFilters, Supervisor, StoreIdeaPayload } from '../../types/api'
 import { HeaderBrand } from '../../components/ui/HeaderBrand'
@@ -183,7 +184,10 @@ function SubmitIdeaModal({ onClose, onSubmitted }: {
   }, [])
 
   const boxRef = useRef<HTMLDivElement>(null)
-  useDialog(boxRef, onClose)
+  const guard = useUnsaved(!submitted && (!!(title || field || description || problem || supervisorId)
+    || features.length + requirements.length + techStack.length > 0))
+  const dismiss = () => guard(onClose)
+  useDialog(boxRef, dismiss)
 
   const validate1 = () => {
     const e: Record<string, string> = {}
@@ -260,14 +264,14 @@ function SubmitIdeaModal({ onClose, onSubmitted }: {
   )
 
   return (
-    <div className="pi-overlay" onClick={onClose}>
+    <div className="pi-overlay" onClick={dismiss}>
       <div className="pi-modal" ref={boxRef} tabIndex={-1} role="dialog" aria-modal="true" aria-label="طرح فكرة مشروع" style={{ outline: 'none' }} onClick={e => e.stopPropagation()}>
         <div className="pi-header">
           <div>
             <h2 className="pi-title">طرح فكرة مشروع</h2>
             <p className="pi-sub">ستمر فكرتك بمسار مراجعة اللجنة العلمية قبل الاعتماد</p>
           </div>
-          <button type="button" className="pi-close" onClick={onClose} aria-label="إغلاق">
+          <button type="button" className="pi-close" onClick={dismiss} aria-label="إغلاق">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
               strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
               <line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>

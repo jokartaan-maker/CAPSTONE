@@ -7,6 +7,7 @@ import { useAuth } from '../../context/AuthContext'
 import { useLoad } from '../../hooks/useLoad'
 import { StaffPage } from '../../components/layout/StaffPage'
 import { EmptyState } from '../../components/ui/EmptyState'
+import { CountUp } from '../../components/ui/CountUp'
 import { Icon } from '../../components/ui/icons'
 import {
   DashSkeleton, Figures, NextUp, Panel, Quiet, Split, StageRail, Tag, WorkQueue, todayLine,
@@ -130,7 +131,7 @@ function WithTeam({ data, deadlines, team }: { data: DashboardWithTeam; deadline
             {t.supervisor && <span><Icon name="user" size={15} />المشرف {t.supervisor}</span>}
           </p>
           <div className="dx-project-progress">
-            <div><span>{progress.total > 0 ? `مهام الفريق: أُنجز ${progress.done} من ${progress.total}` : 'لا توجد مهام بعد'}</span><strong>{progress.percent}%</strong></div>
+            <div><span>{progress.total > 0 ? `مهام الفريق: أُنجز ${progress.done} من ${progress.total}` : 'لا توجد مهام بعد'}</span><strong><CountUp value={progress.percent} />%</strong></div>
             <Split label="مهام الفريق" parts={[
               { label: 'منجزة',       value: progress.done,        tone: 'good' },
               { label: 'قيد التنفيذ', value: progress.in_progress, tone: 'main' },

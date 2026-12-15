@@ -1,8 +1,9 @@
-import { type ReactNode } from 'react'
+import { useRef, type ReactNode } from 'react'
 import { Link } from 'react-router-dom'
 import { CapstoneLogotype } from '../ui/CapstoneLogotype'
 import { ThemeToggle } from '../ui/ThemeToggle'
 import { Icon } from '../ui/icons'
+import { RoleBackdrop, usePointerDrift } from '../auth/RoleBackdrop'
 import { RoleScene } from '../auth/RoleScene'
 import { ROLES, type RoleKey } from '../auth/roles'
 import './AuthLayout.css'
@@ -18,9 +19,12 @@ export function AuthLayout({ role, back, footer, next, wide = false, children }:
   children: ReactNode
 }) {
   const info = ROLES[role]
+  const panel = useRef<HTMLElement>(null)
+  usePointerDrift(panel)
   return (
     <div className="al-shell">
-      <aside className="al-panel">
+      <aside ref={panel} className="al-panel">
+        <RoleBackdrop />
         <div className="al-panel-top">
           <Link to="/" aria-label="Capstone، الصفحة الأولى"><CapstoneLogotype variant="white" height={38} /></Link>
           <span className="al-portal"><Icon name={info.icon} size={14} />{info.portal}</span>

@@ -1,9 +1,10 @@
-import { useEffect, type ReactNode } from 'react'
-import { Link, useNavigate } from 'react-router-dom'
+import { useEffect, useRef, useState, type MouseEvent, type ReactNode } from 'react'
+import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { HeaderBrand } from '../components/ui/HeaderBrand'
+import { Icon, type IconName } from '../components/ui/icons'
+import { formatDate } from '../lib/format'
 import './LegalPage.css'
 
-import { formatDate } from '../lib/format'
 /* ════════════════════════════════════════
    سياسة الخصوصية وشروط الاستخدام
    المحتوى مكتوب حسب ما تجمعه المنصة وتفعله فعلياً (حقول التسجيل، الملفات، الجلسات، رمز الاستعادة).
@@ -16,6 +17,20 @@ interface Section { id: string; title: string; body: ReactNode }
 
 const LAST_UPDATED = '2026-12-13'
 
+/** صفوف «العنوان: الشرح» داخل القسم */
+function Rows({ items }: { items: { icon: IconName; term: string; desc: ReactNode }[] }) {
+  return (
+    <dl className="lg-rows">
+      {items.map(i => (
+        <div key={i.term}>
+          <dt><span className="lg-row-icon"><Icon name={i.icon} size={17} /></span>{i.term}</dt>
+          <dd>{i.desc}</dd>
+        </div>
+      ))}
+    </dl>
+  )
+}
+
 const PRIVACY: Section[] = [
   {
     id: 'intro', title: 'مقدّمة',
@@ -26,12 +41,12 @@ const PRIVACY: Section[] = [
   },
   {
     id: 'data', title: 'البيانات التي نجمعها',
-    body: <>
-      <p><strong>للطلاب:</strong> الاسم، البريد الإلكتروني، الرقم الجامعي، القسم، السنة الدراسية، المهارات، ورقم الهاتف إن أضفته.</p>
-      <p><strong>للمشرفين:</strong> الاسم، البريد الإلكتروني، الرقم الوظيفي، اللقب العلمي، القسم، التخصص والاهتمامات البحثية، ورقم الهاتف إن أضفته.</p>
-      <p><strong>بيانات العمل على المشروع:</strong> الفرق وأعضاؤها، الأفكار المقترحة، المهام وحالاتها، ملفات التسليم وملاحظاتها، ملاحظات المشرف والردود عليها، والتقييمات.</p>
-      <p><strong>بيانات تقنية:</strong> رمز جلسة الدخول، وتفضيل المظهر (فاتح أو داكن) المحفوظ في متصفحك.</p>
-    </>,
+    body: <Rows items={[
+      { icon: 'user',     term: 'للطلاب',               desc: 'الاسم، البريد الإلكتروني، الرقم الجامعي، القسم، السنة الدراسية، المهارات، ورقم الهاتف إن أضفته.' },
+      { icon: 'shield',   term: 'للمشرفين',             desc: 'الاسم، البريد الإلكتروني، الرقم الوظيفي، اللقب العلمي، القسم، التخصص والاهتمامات البحثية، ورقم الهاتف إن أضفته.' },
+      { icon: 'file',     term: 'بيانات العمل على المشروع', desc: 'الفرق وأعضاؤها، الأفكار المقترحة، المهام وحالاتها، ملفات التسليم وملاحظاتها، ملاحظات المشرف والردود عليها، والتقييمات.' },
+      { icon: 'info',     term: 'بيانات تقنية',          desc: 'رمز جلسة الدخول، وتفضيل المظهر (فاتح أو داكن) المحفوظ في متصفحك.' },
+    ]} />,
   },
   {
     id: 'use', title: 'كيف نستخدم البيانات',
@@ -44,12 +59,12 @@ const PRIVACY: Section[] = [
   },
   {
     id: 'visibility', title: 'من يرى بياناتك',
-    body: <ul>
-      <li><strong>الطلاب الآخرون:</strong> يرون اسمك وقسمك وسنتك ومهاراتك عند البحث عن أعضاء للفرق، ولا يرون رقم هاتفك.</li>
-      <li><strong>أعضاء فريقك:</strong> يرون بريدك الإلكتروني ومهامك وتسليمات الفريق.</li>
-      <li><strong>مشرف الفريق:</strong> يرى بيانات أعضاء فرقه وتسليماتهم ومهامهم فقط، وليس فرق المشرفين الآخرين.</li>
-      <li><strong>ملفات التسليم:</strong> محفوظة في مساحة خاصة على الخادم، ولا يحمّلها إلا أعضاء الفريق ومشرفه.</li>
-    </ul>,
+    body: <Rows items={[
+      { icon: 'users',  term: 'الطلاب الآخرون', desc: 'يرون اسمك وقسمك وسنتك ومهاراتك عند البحث عن أعضاء للفرق، ولا يرون رقم هاتفك.' },
+      { icon: 'home',   term: 'أعضاء فريقك',    desc: 'يرون بريدك الإلكتروني ومهامك وتسليمات الفريق.' },
+      { icon: 'shield', term: 'مشرف الفريق',    desc: 'يرى بيانات أعضاء فرقه وتسليماتهم ومهامهم فقط، وليس فرق المشرفين الآخرين.' },
+      { icon: 'file',   term: 'ملفات التسليم',  desc: 'محفوظة في مساحة خاصة على الخادم، ولا يحمّلها إلا أعضاء الفريق ومشرفه.' },
+    ]} />,
   },
   {
     id: 'security', title: 'حماية البيانات',
@@ -137,63 +152,190 @@ const TERMS: Section[] = [
   },
 ]
 
-const CONTENT: Record<LegalKind, { title: string; sub: string; sections: Section[] }> = {
-  privacy: { title: 'سياسة الخصوصية', sub: 'ما البيانات التي نجمعها، ومن يراها، وكيف نحميها.', sections: PRIVACY },
-  terms:   { title: 'شروط الاستخدام', sub: 'القواعد التي تنظّم استخدام منصة مشاريع التخرج.',   sections: TERMS },
+interface Page { title: string; sub: string; sections: Section[]; brief: { icon: IconName; title: string; text: string; to: string }[] }
+
+/* «باختصار»: كل بطاقة تلخّص بنداً موجوداً في النص وتأخذ إليه */
+const CONTENT: Record<LegalKind, Page> = {
+  privacy: {
+    title: 'سياسة الخصوصية', sub: 'ما البيانات التي نجمعها، ومن يراها، وكيف نحميها.', sections: PRIVACY,
+    brief: [
+      { icon: 'user',   title: 'هاتفك مخفي',        text: 'الطلاب الآخرون لا يرون رقمك',       to: 'visibility' },
+      { icon: 'file',   title: 'ملفاتكم لكم',       text: 'يحمّلها أعضاء الفريق ومشرفه فقط',   to: 'visibility' },
+      { icon: 'shield', title: 'كلمة مرورك مشفّرة', text: 'لا تقرؤها حتى إدارة المنصة',        to: 'security' },
+      { icon: 'check',  title: 'التصحيح حقك',       text: 'عدّل بياناتك أو اطلب حذفها',        to: 'rights' },
+    ],
+  },
+  terms: {
+    title: 'شروط الاستخدام', sub: 'القواعد التي تنظّم استخدام منصة مشاريع التخرج.', sections: TERMS,
+    brief: [
+      { icon: 'shield', title: 'حسابك مسؤوليتك',   text: 'وكل ما يحدث منه',                  to: 'accounts' },
+      { icon: 'users',  title: 'فريق واحد',        text: 'لكل طالب في الفصل الدراسي',        to: 'teams' },
+      { icon: 'file',   title: 'العمل عملكم',      text: 'مع الإشارة إلى أي مصدر خارجي',     to: 'submissions' },
+      { icon: 'clock',  title: 'التأخير يُسجَّل',  text: 'ويُقبل فقط إذا سمحت المرحلة',      to: 'submissions' },
+    ],
+  },
+}
+
+/** رسم توضيحي: ما يراه طالب آخر من حسابك / وثيقة الشروط */
+function Scene({ kind }: { kind: LegalKind }) {
+  return (
+    <div className="lg-scene" aria-hidden="true">
+      {kind === 'privacy' ? (
+        <div className="lg-paper">
+          <span className="lg-paper-cap">ما يراه الطلاب الآخرون</span>
+          <div className="lg-person"><i>س أ</i><b>سارة أحمد<small>هندسة البرمجيات، السنة الخامسة</small></b></div>
+          <ul>
+            <li>المهارات<em>React، تصميم</em></li>
+            <li className="off">رقم الهاتف<em><Icon name="shield" size={13} />مخفي</em></li>
+            <li className="off">كلمة المرور<em><Icon name="shield" size={13} />مشفّرة</em></li>
+          </ul>
+        </div>
+      ) : (
+        <div className="lg-paper">
+          <span className="lg-paper-cap">اتفاق استخدام المنصة</span>
+          {['بيانات تسجيل صحيحة', 'عمل الفريق ومصادره', 'احترام في الردود'].map(x => (
+            <div key={x} className="lg-tick"><i><Icon name="check" size={12} strokeWidth={3} /></i>{x}</div>
+          ))}
+          <div className="lg-sign"><span>التوقيع</span><svg viewBox="0 0 120 34" width="120" height="34" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round"><path d="M112 20c-8-16-18-14-17-3s12 9 8-2-22-8-24 4-9 7-11 0-9-5-12 1-9 5-13 0-10-6-15 1-9 4-22 3" /></svg></div>
+        </div>
+      )}
+    </div>
+  )
+}
+
+/**
+ * القسم الذي يقرؤه المستخدم الآن. خط القراءة ينزل مع التمرير حتى يأخذ كل قسم دوره، حتى الأقسام القصيرة آخر الصفحة.
+ * القسم المختار من الفهرس يبقى محدداً إلى أن يمرّر المستخدم بنفسه.
+ */
+function useActiveSection(sections: Section[]) {
+  const [active, setActive] = useState(sections[0].id)
+  const picked = useRef(false)
+  useEffect(() => {
+    picked.current = false
+    const update = () => {
+      if (picked.current) return
+      const max = document.documentElement.scrollHeight - window.innerHeight
+      const line = 180 + (max > 0 ? window.scrollY / max : 0) * (window.innerHeight - 180)
+      const passed = sections.filter(s => (document.getElementById(s.id)?.getBoundingClientRect().top ?? Infinity) < line)
+      setActive((passed[passed.length - 1] ?? sections[0]).id)
+    }
+    const release = () => { picked.current = false }
+    update()
+    window.addEventListener('scroll', update, { passive: true })
+    window.addEventListener('resize', update)
+    for (const e of ['wheel', 'touchmove', 'keydown', 'pointerdown']) window.addEventListener(e, release, { passive: true })
+    return () => {
+      window.removeEventListener('scroll', update)
+      window.removeEventListener('resize', update)
+      for (const e of ['wheel', 'touchmove', 'keydown', 'pointerdown']) window.removeEventListener(e, release)
+    }
+  }, [sections])
+  const pick = (id: string) => { picked.current = true; setActive(id) }
+  return [active, pick] as const
 }
 
 export function LegalPage({ kind }: { kind: LegalKind }) {
   const navigate = useNavigate()
-  const { title, sub, sections } = CONTENT[kind]
+  const { key, hash } = useLocation()
+  const { title, sub, sections, brief } = CONTENT[kind]
+  const other = kind === 'privacy' ? 'terms' : 'privacy'
+  const [active, pick] = useActiveSection(sections)
+  const toc = useRef<HTMLOListElement>(null)
 
+  // رابط مباشر لقسم (‎/terms#teams) يفتح عنده، وإلا من أعلى الصفحة
   useEffect(() => {
-    window.scrollTo(0, 0)
-  }, [title])
+    const target = hash && document.getElementById(hash.slice(1))
+    if (target) { pick(target.id); target.scrollIntoView() }
+    else window.scrollTo(0, 0)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [kind])
+
+  // على الجوال الفهرس شريط أفقي: يبقى القسم الحالي ظاهراً فيه
+  useEffect(() => {
+    const list = toc.current
+    const item = list?.querySelector<HTMLElement>('[aria-current]')
+    if (!list || !item || list.scrollWidth <= list.clientWidth) return
+    const [l, r] = [list.getBoundingClientRect(), item.getBoundingClientRect()]
+    list.scrollBy({ left: r.left + r.width / 2 - (l.left + l.width / 2) })
+  }, [active])
+
+  const jump = (e: MouseEvent, id: string) => {
+    e.preventDefault()
+    pick(id)
+    navigate(`#${id}`, { replace: true })
+    const calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    const section = document.getElementById(id)
+    section?.scrollIntoView({ behavior: calm ? 'auto' : 'smooth' })
+    section?.focus({ preventScroll: true })
+  }
 
   return (
     <div className="lg-shell">
       <header className="lg-topbar">
-        <button type="button" className="lg-back" onClick={() => navigate(-1)}>
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
-            <path d="M19 12H5M12 5l-7 7 7 7"/>
-          </svg>
-          رجوع
+        {/* صفحة التسجيل تفتح الشروط في تبويب جديد: لا صفحة سابقة فيه */}
+        <button type="button" className="lg-back" onClick={() => key === 'default' ? navigate('/') : navigate(-1)}>
+          <Icon name="arrowL" size={15} />رجوع
         </button>
         <HeaderBrand />
       </header>
 
       <main className="lg-main">
-        <nav className="lg-switch" aria-label="الصفحات القانونية">
-          <Link to="/privacy" className={kind === 'privacy' ? 'active' : ''} aria-current={kind === 'privacy' ? 'page' : undefined}>سياسة الخصوصية</Link>
-          <Link to="/terms"   className={kind === 'terms'   ? 'active' : ''} aria-current={kind === 'terms'   ? 'page' : undefined}>شروط الاستخدام</Link>
-        </nav>
-
-        <div className="lg-head">
-          <h1 className="lg-title">{title}</h1>
-          <p className="lg-sub">{sub}</p>
-          <p className="lg-updated">آخر تحديث: {formatDate(LAST_UPDATED)}</p>
+        <div className="lg-hero">
+          <div className="lg-hero-copy">
+            <nav className="lg-switch" aria-label="الصفحات القانونية">
+              {(['privacy', 'terms'] as const).map(k => (
+                <Link key={k} to={`/${k}`} replace aria-current={k === kind ? 'page' : undefined}>{CONTENT[k].title}</Link>
+              ))}
+            </nav>
+            <h1>{title}</h1>
+            <p>{sub}</p>
+            <span className="lg-updated"><Icon name="calendar" size={15} />آخر تحديث: {formatDate(LAST_UPDATED)}</span>
+          </div>
+          <Scene kind={kind} />
         </div>
 
+        <section className="lg-brief" aria-label="باختصار">
+          {brief.map(b => (
+            <a key={b.title} href={`#${b.to}`} onClick={e => jump(e, b.to)}>
+              <Icon name={b.icon} size={20} />
+              <strong>{b.title}</strong>
+              <span>{b.text}</span>
+            </a>
+          ))}
+        </section>
+
         <div className="lg-layout">
-          <aside className="lg-toc" aria-label="محتويات الصفحة">
-            <div className="lg-toc-title">المحتويات</div>
-            <ol>
-              {sections.map(s => <li key={s.id}><a href={`#${s.id}`}>{s.title}</a></li>)}
+          <nav className="lg-toc" aria-label="محتويات الصفحة">
+            <h2>المحتويات</h2>
+            <ol ref={toc}>
+              {sections.map(s => (
+                <li key={s.id}>
+                  <a href={`#${s.id}`} onClick={e => jump(e, s.id)} aria-current={s.id === active ? 'location' : undefined}>{s.title}</a>
+                </li>
+              ))}
             </ol>
-          </aside>
+          </nav>
 
           <article className="lg-article">
             {sections.map((s, i) => (
-              <section key={s.id} id={s.id} className="lg-section">
-                <h2><span className="lg-num">{i + 1}</span>{s.title}</h2>
-                {s.body}
+              <section key={s.id} id={s.id} className="lg-section" tabIndex={-1} aria-labelledby={`${s.id}-t`}>
+                <span className="lg-num" aria-hidden="true">{i + 1}</span>
+                <div>
+                  <h2 id={`${s.id}-t`}>{s.title}</h2>
+                  {s.body}
+                </div>
               </section>
             ))}
-            <p className="lg-contact">
-              لأي استفسار عن هذه الصفحة، تواصل مع إدارة المنصة في الجامعة.
-            </p>
           </article>
         </div>
+
+        <footer className="lg-foot">
+          <div>
+            <strong>عندك سؤال عن هذه الصفحة؟</strong>
+            <p>تواصل مع إدارة المنصة في الجامعة.</p>
+          </div>
+          <Link to={`/${other}`} replace>اقرأ {CONTENT[other].title}<Icon name="arrowL" size={15} /></Link>
+        </footer>
       </main>
     </div>
   )

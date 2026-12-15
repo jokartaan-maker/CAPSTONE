@@ -13,6 +13,8 @@ import { Modal }        from '../../components/ui/Modal'
 import { CustomSelect } from '../../components/ui/controls'
 import { FilterSelect } from '../../components/ui/Dropdown'
 
+import { CountUp } from '../../components/ui/CountUp'
+import { DoneCheck } from '../../components/ui/DoneCheck'
 import { EmptyState } from '../../components/ui/EmptyState'
 import { formatDayMonth, todayKey } from '../../lib/format'
 import { DateField } from '../../components/ui/DateField'
@@ -158,6 +160,7 @@ function SupTaskCard({ task, onEdit, onDelete }: {
     <div className={`sup-tt-task${isOverdue ? ' overdue' : ''}`}>
 
       <div className="sup-tt-task-head">
+        {task.status === 'done' && <DoneCheck />}
         <span className={PRIO_CLS[task.priority] ?? 'tt-priority low'}>
           {task.priority_label}
         </span>
@@ -340,12 +343,12 @@ export function SupervisorTeamTasksPage() {
                 { label:'متأخرة',         val: summary.overdue,     cls:'overdue' },
               ].map(s => (
                 <div key={s.label} className={`tt-summary-card${s.cls?' '+s.cls:''}`}>
-                  <div className="tt-summary-val">{s.val}</div>
+                  <div className="tt-summary-val"><CountUp value={s.val} /></div>
                   <div className="tt-summary-label">{s.label}</div>
                 </div>
               ))}
               <div className="sup-task-progress-card">
-                <div className="sup-task-progress-pct">{summary.progress}%</div>
+                <div className="sup-task-progress-pct"><CountUp value={summary.progress} />%</div>
                 <div className="et-progress-track" style={{ flex:1, margin:'0 12px' }}>
                   <div className="et-progress-fill" style={{ width:`${summary.progress}%`, background:'var(--primary)' }}/>
                 </div>

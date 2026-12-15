@@ -1,4 +1,4 @@
-import { useEffect, useRef, type RefObject } from 'react'
+import { useEffect, useRef, useState, type RefObject } from 'react'
 
 /** النوافذ المفتوحة، الأحدث آخراً: لوحة المفاتيح للنافذة العليا فقط */
 const stack: symbol[] = []
@@ -11,10 +11,12 @@ const FOCUSABLE = 'a[href], button:not(:disabled), input:not(:disabled), select:
 export function useDialog(ref: RefObject<HTMLElement>, onClose: () => void) {
   const close = useRef(onClose)
   close.current = onClose
+  // وقت أول رندر: بعده يكون autoFocus قد نقل التركيز إلى داخل النافذة
+  const [previous] = useState(() => document.activeElement as HTMLElement | null)
 
   useEffect(() => {
     const me = Symbol()
-    const previous = document.activeElement as HTMLElement | null
+    const box = ref.current
     stack.push(me)
     // لا ننقل التركيز إذا وضعه autoFocus على حقل داخل النافذة
     if (!ref.current?.contains(document.activeElement)) ref.current?.focus()
@@ -40,7 +42,7 @@ export function useDialog(ref: RefObject<HTMLElement>, onClose: () => void) {
       stack.splice(stack.indexOf(me), 1)
       document.removeEventListener('keydown', onKey)
       document.body.style.overflow = overflow
-      previous?.focus?.()
+      if (!box?.isConnected) previous?.focus?.()
     }
-  }, [ref])
+  }, [ref, previous])
 }

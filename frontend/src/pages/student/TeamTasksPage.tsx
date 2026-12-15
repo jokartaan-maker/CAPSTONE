@@ -13,6 +13,8 @@ import { CustomSelect } from '../../components/ui/controls'
 import { FilterSelect } from '../../components/ui/Dropdown'
 import { useToastMessage } from '../../components/ui/Toast'
 
+import { CountUp } from '../../components/ui/CountUp'
+import { DoneCheck } from '../../components/ui/DoneCheck'
 import { EmptyState } from '../../components/ui/EmptyState'
 import { formatDayMonth, todayKey } from '../../lib/format'
 import { DateField } from '../../components/ui/DateField'
@@ -38,9 +40,10 @@ interface TaskPerms {
 /** مهمة أنشأها المشرف: القائد يغيّر حالتها فقط، ولا يعدّلها ولا يحذفها */
 const bySupervisor = (t: Task) => t.created_by?.type === 'supervisor'
 
-function TaskCard({ task, perms, onStatusChange, onEdit, onDelete, dnd }: {
+function TaskCard({ task, perms, justDone, onStatusChange, onEdit, onDelete, dnd }: {
   task: Task
   perms: TaskPerms
+  justDone: boolean
   onStatusChange: (id: number, status: TaskStatus) => void
   onEdit: (task: Task) => void
   onDelete: (id: number) => void
@@ -65,6 +68,7 @@ function TaskCard({ task, perms, onStatusChange, onEdit, onDelete, dnd }: {
       title={dnd && canChangeStatus ? 'اسحب المهمة لعمود آخر لتغيير حالتها' : undefined}
     >
       <div className="tt-task-head">
+        {task.status === 'done' && <DoneCheck draw={justDone} />}
         <span className={`tt-priority ${p.cls}`}>{p.label}</span>
         {isOverdue && <span className="tt-overdue-badge">متأخرة</span>}
         {bySupervisor(task) && <span className="tt-sup-badge">من المشرف</span>}
@@ -259,6 +263,7 @@ export function TeamTasksPage() {
   const [members,  setMembers] = useState<MyTeamMember[]>([])
 
   const [assignee, setAssignee] = useState('')
+  const [justDone, setJustDone] = useState<number | null>(null)
 
   const load = async (a = assignee) => {
     setLoading(true); setError('')
@@ -280,6 +285,7 @@ export function TeamTasksPage() {
     if (!before || before.status === status) return
     // تحديث فوري في الواجهة (المهمة تنتقل لعمودها مباشرة)، والتراجع إذا رفض الخادم
     setTasks(prev => prev.map(t => t.id === id ? { ...t, status } : t))
+    if (status === 'done') { setJustDone(id); setTimeout(() => setJustDone(d => d === id ? null : d), 1000) }
     try {
       const res = await tasksApi.updateStatus(id, { status })
       setTasks(prev => prev.map(t => t.id === id ? res.task : t))
@@ -356,10 +362,20 @@ export function TeamTasksPage() {
                 { label: 'متأخرة',         val: summary.overdue,     cls: 'overdue' },
               ].map(s => (
                 <div key={s.label} className={`tt-summary-card${s.cls?' '+s.cls:''}`}>
-                  <div className="tt-summary-val">{s.val}</div>
+                  <div className="tt-summary-val"><CountUp value={s.val} /></div>
                   <div className="tt-summary-label">{s.label}</div>
                 </div>
               ))}
+            </div>
+          )}
+
+          {summary && summary.total > 0 && (
+            <div className="sup-task-progress-card tt-progress">
+              <div className="sup-task-progress-pct"><CountUp value={summary.progress} />%</div>
+              <div className="et-progress-track" role="img" aria-label={`أُنجز ${summary.progress}% من المهام`}>
+                <div className="et-progress-fill" style={{ width: `${summary.progress}%`, background: 'var(--primary)' }} />
+              </div>
+              <div className="sup-task-progress-label">الإنجاز</div>
             </div>
           )}
 
@@ -417,7 +433,7 @@ export function TeamTasksPage() {
           ) : filter !== 'all' ? (
             <div className="tt-flat-list">
               {filtered.map(t => (
-                <TaskCard key={t.id} task={t} perms={perms} onStatusChange={handleStatusChange} onEdit={setEditing} onDelete={handleDelete} />
+                <TaskCard key={t.id} task={t} perms={perms} justDone={justDone === t.id} onStatusChange={handleStatusChange} onEdit={setEditing} onDelete={handleDelete} />
               ))}
             </div>
           ) : (
@@ -439,7 +455,7 @@ export function TeamTasksPage() {
                       <div className="tt-col-empty">{dragId !== null ? 'أفلت المهمة هنا' : 'لا توجد مهام'}</div>
                     ) : (
                       colTasks.map(t => (
-                        <TaskCard key={t.id} task={t} perms={perms} onStatusChange={handleStatusChange} onEdit={setEditing} onDelete={handleDelete}
+                        <TaskCard key={t.id} task={t} perms={perms} justDone={justDone === t.id} onStatusChange={handleStatusChange} onEdit={setEditing} onDelete={handleDelete}
                           dnd={{ dragging: dragId === t.id, onDragStart: setDragId, onDragEnd: () => { setDragId(null); setOverCol(null) } }} />
                       ))
                     )}

@@ -1,5 +1,4 @@
 import { useLayoutEffect, type MouseEvent } from 'react'
-import { flushSync } from 'react-dom'
 import { useLocation, type NavigateFunction } from 'react-router-dom'
 import type { IconName } from '../ui/icons'
 
@@ -75,7 +74,7 @@ export function usePortalRole() {
  * في المتصفحات التي لا تدعمها، أو عند طلب تقليل الحركة، يعمل الرابط كالمعتاد.
  */
 export function openGate(e: MouseEvent<HTMLAnchorElement>, to: string, navigate: NavigateFunction) {
-  const doc = document as Document & { startViewTransition?: (cb: () => void) => { finished: Promise<void> } }
+  const doc = document as Document & { startViewTransition?: (cb: () => void | Promise<void>) => { finished: Promise<void> } }
   if (!doc.startViewTransition || e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0) return
   if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
   e.preventDefault()
@@ -85,5 +84,9 @@ export function openGate(e: MouseEvent<HTMLAnchorElement>, to: string, navigate:
   root.classList.add('gate-morph')
   if (gate) gate.style.setProperty('view-transition-name', 'auth-panel')
   const done = () => root.classList.remove('gate-morph')
-  doc.startViewTransition(() => flushSync(() => navigate(to))).finished.then(done, done)
+  doc.startViewTransition(async () => {
+    navigate(to)
+    // الانتقال غير متزامن: لقطة «بعد» تؤخذ عندما تختفي البوابة فعلاً
+    for (let i = 0; i < 40 && gate?.isConnected; i++) await new Promise(r => setTimeout(r, 5))
+  }).finished.then(done, done)
 }

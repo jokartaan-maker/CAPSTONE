@@ -38,7 +38,7 @@
   transition: box-shadow .15s;
 }
 .sup-tt-task:hover      { box-shadow: 0 4px 14px rgba(var(--shadow-rgb),.08); }
-.sup-tt-task.overdue    { border-color: var(--danger-line); background: var(--danger-bg); }
+.sup-tt-task.overdue    { border-color: var(--danger-line); }
 
 /* head */
 .sup-tt-task-head {

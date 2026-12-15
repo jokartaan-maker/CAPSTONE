@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom'
 import { HeaderBrand } from '../ui/HeaderBrand'
 import { EmptyState } from '../ui/EmptyState'
 import { Alert } from '../ui/Alert'
+import { CountUp } from '../ui/CountUp'
 
 interface Crumb { label: string; to?: string }
 
@@ -81,7 +82,7 @@ export function StatCards({ items }: { items: { label: string; value: ReactNode;
       {items.map(s => {
         const body = <>
           <div className={`sup-stat-dot sup-stat-dot-${s.tone}`} />
-          <div className="sup-stat-val">{s.value}</div>
+          <div className="sup-stat-val">{typeof s.value === 'number' ? <CountUp value={s.value} /> : s.value}</div>
           <div className="sup-stat-label">{s.label}</div>
           <div className="sup-stat-sub">{s.sub}</div>
         </>

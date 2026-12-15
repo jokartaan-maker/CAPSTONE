@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import './SubmissionsPage.css'
 import { supSubmissionsApi } from '../../api/supervisor/submissions'
+import { useUnsaved } from '../../lib/unsaved'
 import { ApiError, downloadFile } from '../../api/client'
 import type { SupSubmission } from '../../types/supervisor'
 import { HeaderBrand } from '../../components/ui/HeaderBrand'
@@ -106,6 +107,7 @@ export function SupervisorSubmissionsPage() {
   const [returning,setReturning] = useState<number | null>(null)
   const [reason,  setReason]  = useState('')
   const [history, setHistory] = useState<number | null>(null)
+  useUnsaved((grading !== null && !!feedback.trim()) || (returning !== null && !!reason.trim()))
 
   const [team,     setTeam]     = useState('')
   const [deadline, setDeadline] = useState('')

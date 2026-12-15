@@ -30,7 +30,9 @@
   /* العلامة النهائية: النتيجة أولاً، ثم تفصيلها */
   .st-grid-2:has(> .sl-card > .fg-total) { display: flex !important; flex-direction: column-reverse; align-items: stretch !important; gap: 12px !important; }
   .fg-total { padding-block: 16px !important; gap: 4px !important; }
-  .fg-total-value { font-size: 34pt !important; }
+  .fg-row + .fg-row { margin-top: 10px !important; }
+  .fg-ring { width: 27mm !important; height: 27mm !important; margin-block: 0 !important; }
+  .fg-total-value { font-size: 20pt !important; }
 
   .sl-card, .sup-stat-card { break-inside: avoid; border-color: #cfd6dd !important; }
   .st-table-wrap { overflow: visible !important; }

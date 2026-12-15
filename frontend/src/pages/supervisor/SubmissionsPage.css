@@ -5,7 +5,7 @@
   padding: 18px 20px; display: flex; flex-direction: column; gap: 10px;
   box-shadow: 0 1px 4px rgba(var(--shadow-rgb),.04);
 }
-.sup-sub-card.sup-sub-late { border-color: var(--danger-line); background: var(--danger-bg); }
+.sup-sub-card.sup-sub-late { border-color: var(--danger-line); }
 .sup-sub-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
 .sup-sub-team     { font-size: var(--fs-md); font-weight: 700; color: var(--fg-1); }
 .sup-sub-deadline { font-size: var(--fs-xs); color: var(--fg-3); margin-top: 2px; }

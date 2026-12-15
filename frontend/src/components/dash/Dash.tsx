@@ -2,6 +2,7 @@ import { useState, type ReactNode } from 'react'
 import { Link } from 'react-router-dom'
 import { Icon, type IconName } from '../ui/icons'
 import { AR, countAr, daysUntil, formatDate, formatDayMonth, formatTime } from '../../lib/format'
+import { CountUp } from '../ui/CountUp'
 import './Dash.css'
 
 /* ════════════════════════════════════════════════════════════
@@ -126,7 +127,7 @@ export function NextUp({ label = 'الموعد القادم', title, due, childr
     <section className="dx-next">
       <div className="dx-next-label">{label}</div>
       {due && title ? <>
-        <div className="dx-next-big"><strong>{big}</strong>{unit && <span>{unit}</span>}</div>
+        <div className="dx-next-big"><strong>{days !== null && days > 2 ? <CountUp value={days} /> : big}</strong>{unit && <span>{unit}</span>}</div>
         <h2>{title}</h2>
         <p>{formatDate(due, { weekday: 'long', day: 'numeric', month: 'long' })}{due.length > 10 && `، ${formatTime(due)}`}</p>
         {children}
@@ -233,7 +234,7 @@ export function Figures({ items }: { items: { label: string; value: ReactNode; s
       {items.map(f => (
         <Link key={f.label} to={f.to}>
           <span className="dx-fig-label">{f.label}</span>
-          <strong>{f.value}</strong>
+          <strong>{typeof f.value === 'number' ? <CountUp value={f.value} /> : f.value}</strong>
           <span className="dx-fig-sub">{f.sub}</span>
         </Link>
       ))}

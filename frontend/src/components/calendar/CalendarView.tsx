@@ -5,6 +5,9 @@
 import { useMemo, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { Icon, type IconName } from '../ui/icons'
+import { toast } from '../ui/Toast'
+import { saveBlob } from '../../api/client'
+import { buildIcs } from '../../lib/ics'
 import { dayKey, formatDate, formatTime } from '../../lib/format'
 import { WEEKDAYS, buildMonth, satIndex } from '../../lib/calendar'
 import './CalendarView.css'
@@ -106,6 +109,14 @@ export function CalendarView({ events, loading }: CalendarViewProps) {
   const move = (delta: number) => setCursor(c => new Date(c.getFullYear(), c.getMonth() + delta, 1))
   const goToday = () => { setCursor(new Date(today.getFullYear(), today.getMonth(), 1)); setSelected(today) }
 
+  /* ما بقي من المواعيد حسب التصفية الحالية */
+  const ahead = visible.filter(e => e.status !== 'done' && dayKey(e.date) >= dayKey(today))
+  const exportIcs = () => {
+    const ics = buildIcs(ahead.map(e => ({ ...e, details: (e.kind === 'task' && e.subtitle) || KIND_LABEL[e.kind] })))
+    saveBlob(new Blob([ics], { type: 'text/calendar;charset=utf-8' }), 'capstone.ics')
+    toast.success('نُزّل ملف المواعيد', { description: 'افتحه لتضيفها إلى تقويم جهازك، مع تذكير قبل كل موعد بيوم.' })
+  }
+
   return (
     <div className="cal">
       {/* ── toolbar ── */}
@@ -121,13 +132,19 @@ export function CalendarView({ events, loading }: CalendarViewProps) {
           <button type="button" className="cal-today-btn" onClick={goToday}>اليوم</button>
         </div>
 
-        <div className="cal-filters" role="tablist" aria-label="تصفية">
-          {([['all', 'الكل'], ['deadline', 'مواعيد التسليم'], ['task', 'المهام']] as const).map(([k, l]) => (
-            <button key={k} role="tab" aria-selected={filter === k} className={filter === k ? 'is-on' : ''} onClick={() => setFilter(k)}>
-              {k !== 'all' && <span className={`cal-legend-dot kind-${k}`} />}
-              {l}
-            </button>
-          ))}
+        <div className="cal-tools">
+          <button type="button" className="cal-today-btn cal-export" disabled={!ahead.length} onClick={exportIcs}
+            title={ahead.length ? 'ملف تضيفه إلى تقويم جوالك أو Google أو Outlook' : 'لا توجد مواعيد قادمة'}>
+            <Icon name="calendar" size={14} />أضف إلى تقويمي
+          </button>
+          <div className="cal-filters" role="tablist" aria-label="تصفية">
+            {([['all', 'الكل'], ['deadline', 'مواعيد التسليم'], ['task', 'المهام']] as const).map(([k, l]) => (
+              <button key={k} role="tab" aria-selected={filter === k} className={filter === k ? 'is-on' : ''} onClick={() => setFilter(k)}>
+                {k !== 'all' && <span className={`cal-legend-dot kind-${k}`} />}
+                {l}
+              </button>
+            ))}
+          </div>
         </div>
       </div>
 

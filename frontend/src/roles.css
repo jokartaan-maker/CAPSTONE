@@ -1,57 +1,75 @@
 /* ============================================================
    ألوان الأدوار — المصدر الوحيد
+   لكل دور درجة لون (--h) وتشبّع (--c)، والباقي محسوب بنفس سلّم الإضاءة للأدوار الأربعة،
+   فتتساوى البوابات في الوضوح والتباين مهما كان لونها.
    data-role على <html> (usePortalRole) يلوّن البوابة كلها، حتى القوائم والنوافذ
    المرسومة في body، وعلى بطاقة في الصفحة الأولى يلوّنها وحدها.
    ألوان الحالات (نجاح، خطر، تنبيه) لا تتغير: لها معنى ثابت في كل البوابات.
    ============================================================ */
 
-/* 1 و2: خلفية البطاقة والقائمة الجانبية — hi: لون بارز فوقها
-   solid: الأزرار — fg: الروابط والنص — accent: المؤشرات والرسوم */
-[data-role='student']    { --role-1: #123a63; --role-2: #0b2440; --role-hi: #8cc0ff; --role-solid: #123a63; --role-hover: #1c5189; --role-fg: #1c5189; --role-accent: #3b7dd8; --role-rgb: 28, 81, 137; }
-[data-role='supervisor'] { --role-1: #0f5452; --role-2: #083534; --role-hi: #7be0d1; --role-solid: #0f5452; --role-hover: #17716e; --role-fg: #11615e; --role-accent: #0b9188; --role-rgb: 15, 84, 82; }
-[data-role='committee']  { --role-1: #66284a; --role-2: #40162d; --role-hi: #f5adcb; --role-solid: #66284a; --role-hover: #833961; --role-fg: #7a3058; --role-accent: #b0487f; --role-rgb: 102, 40, 74; }
-[data-role='admin']      { --role-1: #3a414d; --role-2: #22272f; --role-hi: #f3c877; --role-solid: #3a414d; --role-hover: #505967; --role-fg: #414b5a; --role-accent: #61708a; --role-rgb: 58, 65, 77; }
+:root                    { --h: 256; --c: .135; --role-rgb: 30, 92, 170; }
+[data-role='student']    { --h: 256; --c: .135; --role-rgb: 30, 92, 170; }
+[data-role='supervisor'] { --h: 186; --c: .078; --role-rgb: 10, 106, 102; }
+[data-role='committee']  { --h: 348; --c: .13;  --role-rgb: 140, 48, 100; }
+[data-role='admin']      { --h: 262; --c: .035; --role-rgb: 70, 84, 108; }
 
-/* الليلي: درجات أهدأ وأعمق، حتى لا تتصارع مع الخلفية الفحمية */
-:root[data-theme='dark'] [data-role='student'],    :root[data-theme='dark'][data-role='student']    { --role-1: #24405f; --role-2: #172a40; --role-hi: #a6c5e8; --role-solid: #3f6ea6; --role-hover: #4c7db8; --role-fg: #a6c5e8; --role-accent: #7ba6d6; --role-rgb: 150, 185, 225; }
-:root[data-theme='dark'] [data-role='supervisor'], :root[data-theme='dark'][data-role='supervisor'] { --role-1: #1f4b48; --role-2: #143230; --role-hi: #98d0c8; --role-solid: #2f746e; --role-hover: #38857e; --role-fg: #98d0c8; --role-accent: #2fa89b; --role-rgb: 140, 200, 192; }
-:root[data-theme='dark'] [data-role='committee'],  :root[data-theme='dark'][data-role='committee']  { --role-1: #512f42; --role-2: #361f2c; --role-hi: #e2b6ca; --role-solid: #87506c; --role-hover: #985d7b; --role-fg: #e2b6ca; --role-accent: #bf85a2; --role-rgb: 215, 165, 188; }
-:root[data-theme='dark'] [data-role='admin'],      :root[data-theme='dark'][data-role='admin']      { --role-1: #3a404a; --role-2: #262a31; --role-hi: #dfc48d; --role-solid: #566070; --role-hover: #646f81; --role-fg: #c3cad4; --role-accent: #929dad; --role-rgb: 180, 190, 204; }
+/* 1 و2: خلفية البطاقة الملوّنة ولوحة الدخول — hi: لون بارز فوقها
+   solid: الأزرار (نص أبيض) — fg: الروابط والنص — accent: المؤشرات والرسوم */
+:root, [data-role] {
+  --role-1:      oklch(.39 calc(var(--c) * .82) var(--h));
+  --role-2:      oklch(.26 calc(var(--c) * .56) var(--h));
+  --role-hi:     oklch(.85 calc(var(--c) * .62) var(--h));
+  --role-solid:  oklch(.47 var(--c) var(--h));
+  --role-hover:  oklch(.4 var(--c) var(--h));
+  --role-fg:     oklch(.45 var(--c) var(--h));
+  --role-accent: oklch(.58 calc(var(--c) * 1.15) var(--h));
+}
+/* الليلي: نفس الدرجات، بإضاءة معكوسة وتشبّع أهدأ حتى لا تتوهّج على الخلفية الداكنة */
+:root[data-theme='dark'], :root[data-theme='dark'] [data-role] {
+  --role-1:      oklch(.36 calc(var(--c) * .62) var(--h));
+  --role-2:      oklch(.255 calc(var(--c) * .42) var(--h));
+  --role-hi:     oklch(.85 calc(var(--c) * .55) var(--h));
+  --role-solid:  oklch(.53 calc(var(--c) * .95) var(--h));
+  --role-hover:  oklch(.48 calc(var(--c) * .95) var(--h));
+  --role-fg:     oklch(.81 calc(var(--c) * .62) var(--h));
+  --role-accent: oklch(.7 calc(var(--c) * .9) var(--h));
+}
+:root[data-theme='dark'], :root[data-theme='dark'][data-role='student'],
+:root[data-theme='dark'] [data-role='student']    { --role-rgb: 140, 182, 240; }
+:root[data-theme='dark'][data-role='supervisor'],
+:root[data-theme='dark'] [data-role='supervisor'] { --role-rgb: 118, 204, 196; }
+:root[data-theme='dark'][data-role='committee'],
+:root[data-theme='dark'] [data-role='committee']  { --role-rgb: 232, 160, 196; }
+:root[data-theme='dark'][data-role='admin'],
+:root[data-theme='dark'] [data-role='admin']      { --role-rgb: 176, 190, 214; }
+/* الإدارة رمادية عمداً، ولونها البارز ذهبي */
+[data-role='admin'], :root[data-theme='dark'][data-role='admin'], :root[data-theme='dark'] [data-role='admin'] { --role-hi: oklch(.85 .1 82); }
 
 /* ربط ألوان الدور بمتغيرات الموقع */
-:root[data-role] {
+:root {
   --primary:       var(--role-solid);
   --primary-hover: var(--role-hover);
   --brand-fg:      var(--role-fg);
   --accent:        var(--role-accent);
   --brand-rgb:     var(--role-rgb);
   /* الشعار: a أعلى المربع، b أسفله، accent علامة الصح والشرّابة */
-  --role-mark-a:      color-mix(in srgb, var(--role-accent) 50%, var(--role-hover));
+  --role-mark-a:      var(--role-accent);
   --role-mark-b:      var(--role-2);
   --role-mark-accent: var(--role-hi);
-  --info-bg:       rgba(var(--role-rgb), .09);
+  --info-bg:       rgba(var(--role-rgb), .08);
   --info-line:     rgba(var(--role-rgb), .24);
-  --chrome-1:      var(--role-1);
-  --chrome-2:      color-mix(in srgb, var(--role-1) 55%, var(--role-2));
-  --chrome-3:      var(--role-2);
-  --chrome-glow-a: rgba(255, 255, 255, .05);
+  /* القائمة الجانبية: لون واحد عميق، والتدرّج بالكاد يُرى */
+  --chrome-1:      oklch(.29 calc(var(--c) * .58) var(--h));
+  --chrome-2:      oklch(.275 calc(var(--c) * .56) var(--h));
+  --chrome-3:      oklch(.26 calc(var(--c) * .54) var(--h));
+  --chrome-glow-a: transparent;
   --chrome-glow-b: transparent;
 }
-:root[data-theme='dark'][data-role] {
+:root[data-theme='dark'] {
+  --role-mark-a: oklch(.6 var(--c) var(--h));
   --role-mark-b: var(--role-1);
-  --info-bg: rgba(var(--role-rgb), .11); --info-line: rgba(var(--role-rgb), .26);
-  /* القائمة الجانبية: لون الدور ممزوجاً بالخلفية */
-  --chrome-1:    color-mix(in srgb, var(--role-1) 62%, #16181c);
-  --chrome-2:    color-mix(in srgb, var(--role-2) 78%, #16181c);
-  --chrome-3:    color-mix(in srgb, var(--role-2) 50%, #16181c);
-  --chrome-glow-a: transparent;
-  /* لمسة خفيفة من لون الدور على الخلفيات والخطوط */
-  --bg-app:      color-mix(in srgb, var(--role-1) 7%, #131518);
-  --surface:     color-mix(in srgb, var(--role-1) 9%, #1b1e22);
-  --surface-2:   color-mix(in srgb, var(--role-1) 8%, #17191d);
-  --surface-3:   color-mix(in srgb, var(--role-1) 13%, #24272d);
-  --surface-4:   color-mix(in srgb, var(--role-1) 16%, #2e3238);
-  --line:        color-mix(in srgb, var(--role-1) 14%, #2a2d33);
-  --line-soft:   color-mix(in srgb, var(--role-1) 12%, #23262b);
-  --line-strong: color-mix(in srgb, var(--role-1) 18%, #3c4149);
+  --info-bg: rgba(var(--role-rgb), .12); --info-line: rgba(var(--role-rgb), .28);
+  --chrome-1:    oklch(.205 calc(var(--c) * .26) var(--h));
+  --chrome-2:    oklch(.2 calc(var(--c) * .25) var(--h));
+  --chrome-3:    oklch(.195 calc(var(--c) * .24) var(--h));
 }

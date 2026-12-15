@@ -6,6 +6,7 @@ import type { AppNotification } from '../../api/notifications'
 import './AccountPage.css'
 import { authApi } from '../../api/auth'
 import { profileApi } from '../../api/profile'
+import { useUnsaved } from '../../lib/unsaved'
 import { ApiError, toFieldErrors } from '../../api/client'
 import { useAuth } from '../../context/AuthContext'
 import { Input, PasswordInput, CustomSelect } from '../../components/ui/controls'
@@ -81,6 +82,9 @@ export function AccountPage() {
   const [profFormError, setProfFormError] = useState('')
   const [, setProfSuccess]     = useToastMessage()
   const [saving, setSaving]               = useState(false)
+
+  useUnsaved(editing && !!profile && (name !== profile.name || phone !== (profile.phone ?? '')
+    || studyYear !== String(profile.study_year) || skills.join() !== (profile.skills ?? []).join()))
 
   /* ── password state ── */
   const [current, setCurrent]   = useState('')
