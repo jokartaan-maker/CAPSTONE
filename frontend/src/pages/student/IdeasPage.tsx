@@ -369,7 +369,8 @@ function SubmitIdeaModal({ onClose, onSubmitted }: {
             {step === 1 ? (
               <>
                 <button type="button" className="btn btn-ghost" onClick={onClose}>إلغاء</button>
-                <button type="button" className="btn btn-primary" onClick={nextStep}>
+                {/* key مختلف: بدونه يتحوّل الزر نفسه إلى «إرسال» أثناء الضغطة فيُرسل النموذج فارغاً */}
+                <button key="next" type="button" className="btn btn-primary" onClick={nextStep}>
                   التالي: التفاصيل التقنية →
                 </button>
               </>
@@ -377,7 +378,7 @@ function SubmitIdeaModal({ onClose, onSubmitted }: {
               <>
                 <button type="button" className="btn btn-secondary"
                   onClick={() => { setStep(1); setErrors({}) }}>← السابق</button>
-                <button type="submit" className="btn btn-primary" disabled={submitting}>
+                <button key="send" type="submit" className="btn btn-primary" disabled={submitting}>
                   {submitting ? 'جارٍ الإرسال...' : 'إرسال الفكرة للمراجعة'}
                 </button>
               </>
